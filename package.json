@@ -4,18 +4,23 @@
   "description": "Japanese listening training platform",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "wrangler:dev": "wrangler dev",
+    "wrangler:deploy": "wrangler deploy",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply mimi-train-db",
     "db:studio": "drizzle-kit studio",
-    "db:push": "drizzle-kit push",
-    "build": "wrangler deploy --dry-run"
+    "db:push": "drizzle-kit push"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.2.2",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-slot": "^1.2.3",
+    "@tailwindcss/postcss": "^4.1.13",
+    "autoprefixer": "^10.4.21",
     "bcryptjs": "^2.4.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -24,13 +29,17 @@
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.544.0",
     "nanoid": "^5.0.7",
+    "next": "^15.5.3",
+    "postcss": "^8.5.6",
     "tailwind-merge": "^3.3.1",
+    "tailwindcss": "^4.1.13",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241011.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.7",
+    "@types/react": "19.1.13",
     "drizzle-kit": "^0.24.2",
     "typescript": "^5.6.2",
     "wrangler": "^3.78.12"

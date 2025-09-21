@@ -8,7 +8,7 @@ name = "mimi-train-prod"
 [[d1_databases]]
 binding = "DB"
 database_name = "mimi-train-db"
-database_id = "your-database-id-here"
+database_id = "658db239-8957-445a-8ec5-335bea06ab46"
 
 [[r2_buckets]]
 binding = "BUCKET"
