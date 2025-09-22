@@ -32,7 +32,7 @@ export default function LoginPage() {
   useEffect(() => {
     const checkAuthStatus = async () => {
       try {
-        const response = await fetch('/api/auth/status')
+        const response = await fetch('http://localhost:8787/api/auth/status')
         const data = await response.json() as AuthStatus
         setAuthStatus(data)
       } catch (err) {
@@ -52,7 +52,7 @@ export default function LoginPage() {
     try {
       if (!authStatus?.hasUsers) {
         // 创建超级管理员
-        const response = await fetch('/api/auth/create-admin', {
+        const response = await fetch('http://localhost:8787/api/auth/create-admin', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: data.email, password: data.password })
@@ -76,7 +76,7 @@ export default function LoginPage() {
       }
 
       // 普通登录流程
-      let response = await fetch('/api/auth/login', {
+      let response = await fetch('http://localhost:8787/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -88,7 +88,7 @@ export default function LoginPage() {
         
         if (loginError.error?.includes('Invalid credentials')) {
           // 尝试注册新用户
-          response = await fetch('/api/auth/register', {
+          response = await fetch('http://localhost:8787/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)

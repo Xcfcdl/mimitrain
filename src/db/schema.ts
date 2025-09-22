@@ -141,11 +141,43 @@ export const dataOperationLogs = sqliteTable('data_operation_logs', {
   completedAt: text('completed_at'),
 });
 
+// 播客系列表
+export const podcastSeries = sqliteTable('podcast_series', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description'),
+  author: text('author'),
+  language: text('language').notNull().default('ja'),
+  totalEpisodes: integer('total_episodes').default(0),
+  coverImageR2Key: text('cover_image_r2_key'),
+  metadata: text('metadata'), // JSON: {tags, difficulty, etc}
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
+// 播客集数表
+export const podcastEpisodes = sqliteTable('podcast_episodes', {
+  id: text('id').primaryKey(),
+  seriesId: text('series_id').notNull().references(() => podcastSeries.id),
+  episodeNumber: integer('episode_number').notNull(),
+  title: text('title').notNull(),
+  description: text('description'),
+  audioR2Key: text('audio_r2_key').notNull(),
+  transcriptR2Key: text('transcript_r2_key'),
+  durationSeconds: integer('duration_seconds'),
+  fileSize: integer('file_size'),
+  originalFilename: text('original_filename'),
+  status: text('status').default('processing'), // 'processing' | 'ready' | 'error'
+  metadata: text('metadata'), // JSON: {confidence_scores, etc}
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 // 后台任务队列表
 export const taskQueue = sqliteTable('task_queue', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id),
-  taskType: text('task_type').notNull(), // 'file_processing' | 'data_export' | 'batch_import'
+  taskType: text('task_type').notNull(), // 'file_processing' | 'data_export' | 'batch_import' | 'podcast_import'
   taskData: text('task_data').notNull(), // JSON string with task parameters
   status: text('status').notNull().default('pending'), // 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
   priority: integer('priority').notNull().default(5), // 1-10, lower number = higher priority
@@ -198,6 +230,8 @@ export const tables = {
   trainingSessions,
   fileUploads,
   dataOperationLogs,
+  podcastSeries,
+  podcastEpisodes,
   taskQueue,
   importTemplates,
   systemConfigs,

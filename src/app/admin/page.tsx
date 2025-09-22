@@ -20,6 +20,8 @@ import { FileUpload } from "@/components/file-upload"
 import DataExport from "@/components/data-export"
 import { TaskQueue } from "@/components/task-queue"
 import { SuperAdminOnly } from "@/components/permission-gate"
+import { PodcastBatchUpload } from "@/components/podcast-batch-upload"
+import { PodcastSeriesManager } from "@/components/podcast-series-manager"
 
 interface User {
   id: string
@@ -181,49 +183,49 @@ export default function AdminDashboard() {
       }
 
       // 获取用户列表
-      const usersResponse = await fetch('/api/admin/users', { headers })
+      const usersResponse = await fetch('http://localhost:8787/api/admin/users', { headers })
       if (usersResponse.ok) {
         const usersData = await usersResponse.json() as User[]
         setUsers(usersData)
       }
 
       // 获取激活码列表
-      const codesResponse = await fetch('/api/admin/activation-codes', { headers })
+      const codesResponse = await fetch('http://localhost:8787/api/admin/activation-codes', { headers })
       if (codesResponse.ok) {
         const codesData = await codesResponse.json() as ActivationCode[]
         setActivationCodes(codesData)
       }
 
       // 获取统计数据
-      const statsResponse = await fetch('/api/admin/stats', { headers })
+      const statsResponse = await fetch('http://localhost:8787/api/admin/stats', { headers })
       if (statsResponse.ok) {
         const statsData = await statsResponse.json() as Stats
         setStats(statsData)
       }
 
       // 获取音频材料数据
-      const materialsResponse = await fetch('/api/admin/audio-materials', { headers })
+      const materialsResponse = await fetch('http://localhost:8787/api/admin/audio-materials', { headers })
       if (materialsResponse.ok) {
         const materialsData = await materialsResponse.json() as AudioMaterial[]
         setAudioMaterials(materialsData)
       }
 
       // 获取分类数据
-      const categoriesResponse = await fetch('/api/admin/categories', { headers })
+      const categoriesResponse = await fetch('http://localhost:8787/api/admin/categories', { headers })
       if (categoriesResponse.ok) {
         const categoriesData = await categoriesResponse.json() as Category[]
         setCategories(categoriesData)
       }
 
       // 获取标签数据
-      const tagsResponse = await fetch('/api/admin/tags', { headers })
+      const tagsResponse = await fetch('http://localhost:8787/api/admin/tags', { headers })
       if (tagsResponse.ok) {
         const tagsData = await tagsResponse.json() as Tag[]
         setTags(tagsData)
       }
 
       // 获取训练会话数据
-      const sessionsResponse = await fetch('/api/admin/training-sessions', { headers })
+      const sessionsResponse = await fetch('http://localhost:8787/api/admin/training-sessions', { headers })
       if (sessionsResponse.ok) {
         const sessionsData = await sessionsResponse.json() as TrainingSession[]
         setTrainingSessions(sessionsData)
@@ -237,7 +239,7 @@ export default function AdminDashboard() {
     setIsGeneratingCode(true)
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/admin/activation-codes', {
+      const response = await fetch('http://localhost:8787/api/admin/activation-codes', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -260,7 +262,7 @@ export default function AdminDashboard() {
   const exportActivationCodes = async () => {
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/admin/activation-codes/export', {
+      const response = await fetch('http://localhost:8787/api/admin/activation-codes/export', {
         headers: {
           ...(token && { 'Authorization': `Bearer ${token}` })
         }
@@ -365,7 +367,7 @@ export default function AdminDashboard() {
         ...(token && { 'Authorization': `Bearer ${token}` })
       }
       
-      const response = await fetch('/api/admin/stats', { headers })
+      const response = await fetch('http://localhost:8787/api/admin/stats', { headers })
       if (response.ok) {
         const stats = await response.json() as SystemStats
         setSystemStats(stats)
@@ -383,7 +385,7 @@ export default function AdminDashboard() {
         ...(token && { 'Authorization': `Bearer ${token}` })
       }
       
-      const response = await fetch('/api/admin/logs', { headers })
+      const response = await fetch('http://localhost:8787/api/admin/logs', { headers })
       if (response.ok) {
         const logs = await response.json() as OperationLog[]
         setOperationLogs(logs)
@@ -1272,6 +1274,17 @@ export default function AdminDashboard() {
                         <Activity className="h-4 w-4" />
                         操作日志
                       </button>
+                      <button
+                        onClick={() => setDataManagementTab("podcast")}
+                        className={`flex items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm ${
+                          dataManagementTab === "podcast"
+                            ? "border-blue-500 text-blue-600"
+                            : "border-transparent text-gray-500 hover:text-gray-700"
+                        }`}
+                      >
+                        <Music className="h-4 w-4" />
+                        播客管理
+                      </button>
                     </div>
                   </div>
 
@@ -1402,6 +1415,34 @@ export default function AdminDashboard() {
                               ))
                             )}
                           </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  )}
+
+                  {dataManagementTab === "podcast" && (
+                    <div className="space-y-4">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>播客批量上传</CardTitle>
+                          <CardDescription>
+                            从U盘或本地目录批量导入播客音频文件和转录数据
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                          <PodcastBatchUpload />
+                        </CardContent>
+                      </Card>
+                      
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>播客系列管理</CardTitle>
+                          <CardDescription>
+                            查看和管理已导入的播客系列和集数
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <PodcastSeriesManager />
                         </CardContent>
                       </Card>
                     </div>

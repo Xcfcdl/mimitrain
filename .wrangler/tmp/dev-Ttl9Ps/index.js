@@ -44,14 +44,14 @@ var __publicField = (obj, key, value) => {
   return value;
 };
 
-// .wrangler/tmp/bundle-iMmmp8/strip-cf-connecting-ip-header.js
+// .wrangler/tmp/bundle-CK2aYe/strip-cf-connecting-ip-header.js
 function stripCfConnectingIPHeader(input, init) {
   const request = new Request(input, init);
   request.headers.delete("CF-Connecting-IP");
   return request;
 }
 var init_strip_cf_connecting_ip_header = __esm({
-  ".wrangler/tmp/bundle-iMmmp8/strip-cf-connecting-ip-header.js"() {
+  ".wrangler/tmp/bundle-CK2aYe/strip-cf-connecting-ip-header.js"() {
     "use strict";
     __name(stripCfConnectingIPHeader, "stripCfConnectingIPHeader");
     globalThis.fetch = new Proxy(globalThis.fetch, {
@@ -64,18 +64,1434 @@ var init_strip_cf_connecting_ip_header = __esm({
   }
 });
 
+// node_modules/unenv/dist/runtime/_internal/utils.mjs
+function createNotImplementedError(name) {
+  return new Error(`[unenv] ${name} is not implemented yet!`);
+}
+function notImplemented(name) {
+  const fn = /* @__PURE__ */ __name(() => {
+    throw createNotImplementedError(name);
+  }, "fn");
+  return Object.assign(fn, { __unenv__: true });
+}
+function notImplementedAsync(name) {
+  const fn = notImplemented(name);
+  fn.__promisify__ = () => notImplemented(name + ".__promisify__");
+  fn.native = fn;
+  return fn;
+}
+function notImplementedClass(name) {
+  return class {
+    __unenv__ = true;
+    constructor() {
+      throw new Error(`[unenv] ${name} is not implemented yet!`);
+    }
+  };
+}
+var init_utils = __esm({
+  "node_modules/unenv/dist/runtime/_internal/utils.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    __name(createNotImplementedError, "createNotImplementedError");
+    __name(notImplemented, "notImplemented");
+    __name(notImplementedAsync, "notImplementedAsync");
+    __name(notImplementedClass, "notImplementedClass");
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/perf_hooks/performance.mjs
+var _timeOrigin, _performanceNow, nodeTiming, PerformanceEntry, PerformanceMark, PerformanceMeasure, PerformanceResourceTiming, PerformanceObserverEntryList, Performance, PerformanceObserver, performance;
+var init_performance = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/perf_hooks/performance.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_utils();
+    _timeOrigin = globalThis.performance?.timeOrigin ?? Date.now();
+    _performanceNow = globalThis.performance?.now ? globalThis.performance.now.bind(globalThis.performance) : () => Date.now() - _timeOrigin;
+    nodeTiming = {
+      name: "node",
+      entryType: "node",
+      startTime: 0,
+      duration: 0,
+      nodeStart: 0,
+      v8Start: 0,
+      bootstrapComplete: 0,
+      environment: 0,
+      loopStart: 0,
+      loopExit: 0,
+      idleTime: 0,
+      uvMetricsInfo: {
+        loopCount: 0,
+        events: 0,
+        eventsWaiting: 0
+      },
+      detail: void 0,
+      toJSON() {
+        return this;
+      }
+    };
+    PerformanceEntry = class {
+      __unenv__ = true;
+      detail;
+      entryType = "event";
+      name;
+      startTime;
+      constructor(name, options) {
+        this.name = name;
+        this.startTime = options?.startTime || _performanceNow();
+        this.detail = options?.detail;
+      }
+      get duration() {
+        return _performanceNow() - this.startTime;
+      }
+      toJSON() {
+        return {
+          name: this.name,
+          entryType: this.entryType,
+          startTime: this.startTime,
+          duration: this.duration,
+          detail: this.detail
+        };
+      }
+    };
+    __name(PerformanceEntry, "PerformanceEntry");
+    PerformanceMark = /* @__PURE__ */ __name(class PerformanceMark2 extends PerformanceEntry {
+      entryType = "mark";
+      constructor() {
+        super(...arguments);
+      }
+      get duration() {
+        return 0;
+      }
+    }, "PerformanceMark");
+    PerformanceMeasure = class extends PerformanceEntry {
+      entryType = "measure";
+    };
+    __name(PerformanceMeasure, "PerformanceMeasure");
+    PerformanceResourceTiming = class extends PerformanceEntry {
+      entryType = "resource";
+      serverTiming = [];
+      connectEnd = 0;
+      connectStart = 0;
+      decodedBodySize = 0;
+      domainLookupEnd = 0;
+      domainLookupStart = 0;
+      encodedBodySize = 0;
+      fetchStart = 0;
+      initiatorType = "";
+      name = "";
+      nextHopProtocol = "";
+      redirectEnd = 0;
+      redirectStart = 0;
+      requestStart = 0;
+      responseEnd = 0;
+      responseStart = 0;
+      secureConnectionStart = 0;
+      startTime = 0;
+      transferSize = 0;
+      workerStart = 0;
+      responseStatus = 0;
+    };
+    __name(PerformanceResourceTiming, "PerformanceResourceTiming");
+    PerformanceObserverEntryList = class {
+      __unenv__ = true;
+      getEntries() {
+        return [];
+      }
+      getEntriesByName(_name, _type) {
+        return [];
+      }
+      getEntriesByType(type) {
+        return [];
+      }
+    };
+    __name(PerformanceObserverEntryList, "PerformanceObserverEntryList");
+    Performance = class {
+      __unenv__ = true;
+      timeOrigin = _timeOrigin;
+      eventCounts = /* @__PURE__ */ new Map();
+      _entries = [];
+      _resourceTimingBufferSize = 0;
+      navigation = void 0;
+      timing = void 0;
+      timerify(_fn, _options) {
+        throw createNotImplementedError("Performance.timerify");
+      }
+      get nodeTiming() {
+        return nodeTiming;
+      }
+      eventLoopUtilization() {
+        return {};
+      }
+      markResourceTiming() {
+        return new PerformanceResourceTiming("");
+      }
+      onresourcetimingbufferfull = null;
+      now() {
+        if (this.timeOrigin === _timeOrigin) {
+          return _performanceNow();
+        }
+        return Date.now() - this.timeOrigin;
+      }
+      clearMarks(markName) {
+        this._entries = markName ? this._entries.filter((e) => e.name !== markName) : this._entries.filter((e) => e.entryType !== "mark");
+      }
+      clearMeasures(measureName) {
+        this._entries = measureName ? this._entries.filter((e) => e.name !== measureName) : this._entries.filter((e) => e.entryType !== "measure");
+      }
+      clearResourceTimings() {
+        this._entries = this._entries.filter((e) => e.entryType !== "resource" || e.entryType !== "navigation");
+      }
+      getEntries() {
+        return this._entries;
+      }
+      getEntriesByName(name, type) {
+        return this._entries.filter((e) => e.name === name && (!type || e.entryType === type));
+      }
+      getEntriesByType(type) {
+        return this._entries.filter((e) => e.entryType === type);
+      }
+      mark(name, options) {
+        const entry = new PerformanceMark(name, options);
+        this._entries.push(entry);
+        return entry;
+      }
+      measure(measureName, startOrMeasureOptions, endMark) {
+        let start;
+        let end;
+        if (typeof startOrMeasureOptions === "string") {
+          start = this.getEntriesByName(startOrMeasureOptions, "mark")[0]?.startTime;
+          end = this.getEntriesByName(endMark, "mark")[0]?.startTime;
+        } else {
+          start = Number.parseFloat(startOrMeasureOptions?.start) || this.now();
+          end = Number.parseFloat(startOrMeasureOptions?.end) || this.now();
+        }
+        const entry = new PerformanceMeasure(measureName, {
+          startTime: start,
+          detail: {
+            start,
+            end
+          }
+        });
+        this._entries.push(entry);
+        return entry;
+      }
+      setResourceTimingBufferSize(maxSize) {
+        this._resourceTimingBufferSize = maxSize;
+      }
+      addEventListener(type, listener, options) {
+        throw createNotImplementedError("Performance.addEventListener");
+      }
+      removeEventListener(type, listener, options) {
+        throw createNotImplementedError("Performance.removeEventListener");
+      }
+      dispatchEvent(event) {
+        throw createNotImplementedError("Performance.dispatchEvent");
+      }
+      toJSON() {
+        return this;
+      }
+    };
+    __name(Performance, "Performance");
+    PerformanceObserver = class {
+      __unenv__ = true;
+      _callback = null;
+      constructor(callback) {
+        this._callback = callback;
+      }
+      takeRecords() {
+        return [];
+      }
+      disconnect() {
+        throw createNotImplementedError("PerformanceObserver.disconnect");
+      }
+      observe(options) {
+        throw createNotImplementedError("PerformanceObserver.observe");
+      }
+      bind(fn) {
+        return fn;
+      }
+      runInAsyncScope(fn, thisArg, ...args) {
+        return fn.call(thisArg, ...args);
+      }
+      asyncId() {
+        return 0;
+      }
+      triggerAsyncId() {
+        return 0;
+      }
+      emitDestroy() {
+        return this;
+      }
+    };
+    __name(PerformanceObserver, "PerformanceObserver");
+    __publicField(PerformanceObserver, "supportedEntryTypes", []);
+    performance = globalThis.performance && "addEventListener" in globalThis.performance ? globalThis.performance : new Performance();
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/perf_hooks.mjs
+var init_perf_hooks = __esm({
+  "node_modules/unenv/dist/runtime/node/perf_hooks.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_performance();
+  }
+});
+
+// node_modules/@cloudflare/unenv-preset/dist/runtime/polyfill/performance.mjs
+var init_performance2 = __esm({
+  "node_modules/@cloudflare/unenv-preset/dist/runtime/polyfill/performance.mjs"() {
+    init_perf_hooks();
+    globalThis.performance = performance;
+    globalThis.Performance = Performance;
+    globalThis.PerformanceEntry = PerformanceEntry;
+    globalThis.PerformanceMark = PerformanceMark;
+    globalThis.PerformanceMeasure = PerformanceMeasure;
+    globalThis.PerformanceObserver = PerformanceObserver;
+    globalThis.PerformanceObserverEntryList = PerformanceObserverEntryList;
+    globalThis.PerformanceResourceTiming = PerformanceResourceTiming;
+  }
+});
+
+// node_modules/unenv/dist/runtime/mock/noop.mjs
+var noop_default;
+var init_noop = __esm({
+  "node_modules/unenv/dist/runtime/mock/noop.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    noop_default = Object.assign(() => {
+    }, { __unenv__: true });
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/console.mjs
+import { Writable } from "node:stream";
+var _console, _ignoreErrors, _stderr, _stdout, log, info, trace, debug, table, error, warn, createTask, clear, count, countReset, dir, dirxml, group, groupEnd, groupCollapsed, profile, profileEnd, time, timeEnd, timeLog, timeStamp, Console, _times, _stdoutErrorHandler, _stderrErrorHandler;
+var init_console = __esm({
+  "node_modules/unenv/dist/runtime/node/console.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_noop();
+    init_utils();
+    _console = globalThis.console;
+    _ignoreErrors = true;
+    _stderr = new Writable();
+    _stdout = new Writable();
+    log = _console?.log ?? noop_default;
+    info = _console?.info ?? log;
+    trace = _console?.trace ?? info;
+    debug = _console?.debug ?? log;
+    table = _console?.table ?? log;
+    error = _console?.error ?? log;
+    warn = _console?.warn ?? error;
+    createTask = _console?.createTask ?? /* @__PURE__ */ notImplemented("console.createTask");
+    clear = _console?.clear ?? noop_default;
+    count = _console?.count ?? noop_default;
+    countReset = _console?.countReset ?? noop_default;
+    dir = _console?.dir ?? noop_default;
+    dirxml = _console?.dirxml ?? noop_default;
+    group = _console?.group ?? noop_default;
+    groupEnd = _console?.groupEnd ?? noop_default;
+    groupCollapsed = _console?.groupCollapsed ?? noop_default;
+    profile = _console?.profile ?? noop_default;
+    profileEnd = _console?.profileEnd ?? noop_default;
+    time = _console?.time ?? noop_default;
+    timeEnd = _console?.timeEnd ?? noop_default;
+    timeLog = _console?.timeLog ?? noop_default;
+    timeStamp = _console?.timeStamp ?? noop_default;
+    Console = _console?.Console ?? /* @__PURE__ */ notImplementedClass("console.Console");
+    _times = /* @__PURE__ */ new Map();
+    _stdoutErrorHandler = noop_default;
+    _stderrErrorHandler = noop_default;
+  }
+});
+
+// node_modules/@cloudflare/unenv-preset/dist/runtime/node/console.mjs
+var workerdConsole, assert, clear2, context, count2, countReset2, createTask2, debug2, dir2, dirxml2, error2, group2, groupCollapsed2, groupEnd2, info2, log2, profile2, profileEnd2, table2, time2, timeEnd2, timeLog2, timeStamp2, trace2, warn2, console_default;
+var init_console2 = __esm({
+  "node_modules/@cloudflare/unenv-preset/dist/runtime/node/console.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_console();
+    workerdConsole = globalThis["console"];
+    ({
+      assert,
+      clear: clear2,
+      context: (
+        // @ts-expect-error undocumented public API
+        context
+      ),
+      count: count2,
+      countReset: countReset2,
+      createTask: (
+        // @ts-expect-error undocumented public API
+        createTask2
+      ),
+      debug: debug2,
+      dir: dir2,
+      dirxml: dirxml2,
+      error: error2,
+      group: group2,
+      groupCollapsed: groupCollapsed2,
+      groupEnd: groupEnd2,
+      info: info2,
+      log: log2,
+      profile: profile2,
+      profileEnd: profileEnd2,
+      table: table2,
+      time: time2,
+      timeEnd: timeEnd2,
+      timeLog: timeLog2,
+      timeStamp: timeStamp2,
+      trace: trace2,
+      warn: warn2
+    } = workerdConsole);
+    Object.assign(workerdConsole, {
+      Console,
+      _ignoreErrors,
+      _stderr,
+      _stderrErrorHandler,
+      _stdout,
+      _stdoutErrorHandler,
+      _times
+    });
+    console_default = workerdConsole;
+  }
+});
+
+// node_modules/wrangler/_virtual_unenv_global_polyfill-@cloudflare-unenv-preset-node-console
+var init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console = __esm({
+  "node_modules/wrangler/_virtual_unenv_global_polyfill-@cloudflare-unenv-preset-node-console"() {
+    init_console2();
+    globalThis.console = console_default;
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/process/hrtime.mjs
+var hrtime;
+var init_hrtime = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/process/hrtime.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    hrtime = /* @__PURE__ */ Object.assign(/* @__PURE__ */ __name(function hrtime2(startTime) {
+      const now = Date.now();
+      const seconds = Math.trunc(now / 1e3);
+      const nanos = now % 1e3 * 1e6;
+      if (startTime) {
+        let diffSeconds = seconds - startTime[0];
+        let diffNanos = nanos - startTime[0];
+        if (diffNanos < 0) {
+          diffSeconds = diffSeconds - 1;
+          diffNanos = 1e9 + diffNanos;
+        }
+        return [diffSeconds, diffNanos];
+      }
+      return [seconds, nanos];
+    }, "hrtime"), { bigint: /* @__PURE__ */ __name(function bigint() {
+      return BigInt(Date.now() * 1e6);
+    }, "bigint") });
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/tty/read-stream.mjs
+import { Socket } from "node:net";
+var ReadStream;
+var init_read_stream = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/tty/read-stream.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    ReadStream = class extends Socket {
+      fd;
+      constructor(fd) {
+        super();
+        this.fd = fd;
+      }
+      isRaw = false;
+      setRawMode(mode) {
+        this.isRaw = mode;
+        return this;
+      }
+      isTTY = false;
+    };
+    __name(ReadStream, "ReadStream");
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/tty/write-stream.mjs
+import { Socket as Socket2 } from "node:net";
+var WriteStream;
+var init_write_stream = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/tty/write-stream.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    WriteStream = class extends Socket2 {
+      fd;
+      constructor(fd) {
+        super();
+        this.fd = fd;
+      }
+      clearLine(dir3, callback) {
+        callback && callback();
+        return false;
+      }
+      clearScreenDown(callback) {
+        callback && callback();
+        return false;
+      }
+      cursorTo(x, y, callback) {
+        callback && typeof callback === "function" && callback();
+        return false;
+      }
+      moveCursor(dx, dy, callback) {
+        callback && callback();
+        return false;
+      }
+      getColorDepth(env2) {
+        return 1;
+      }
+      hasColors(count4, env2) {
+        return false;
+      }
+      getWindowSize() {
+        return [this.columns, this.rows];
+      }
+      columns = 80;
+      rows = 24;
+      isTTY = false;
+    };
+    __name(WriteStream, "WriteStream");
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/tty.mjs
+var init_tty = __esm({
+  "node_modules/unenv/dist/runtime/node/tty.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_read_stream();
+    init_write_stream();
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/process/process.mjs
+import { EventEmitter } from "node:events";
+var Process;
+var init_process = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/process/process.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_tty();
+    init_utils();
+    Process = class extends EventEmitter {
+      env;
+      hrtime;
+      nextTick;
+      constructor(impl) {
+        super();
+        this.env = impl.env;
+        this.hrtime = impl.hrtime;
+        this.nextTick = impl.nextTick;
+        for (const prop of [...Object.getOwnPropertyNames(Process.prototype), ...Object.getOwnPropertyNames(EventEmitter.prototype)]) {
+          const value = this[prop];
+          if (typeof value === "function") {
+            this[prop] = value.bind(this);
+          }
+        }
+      }
+      emitWarning(warning, type, code) {
+        console.warn(`${code ? `[${code}] ` : ""}${type ? `${type}: ` : ""}${warning}`);
+      }
+      emit(...args) {
+        return super.emit(...args);
+      }
+      listeners(eventName) {
+        return super.listeners(eventName);
+      }
+      #stdin;
+      #stdout;
+      #stderr;
+      get stdin() {
+        return this.#stdin ??= new ReadStream(0);
+      }
+      get stdout() {
+        return this.#stdout ??= new WriteStream(1);
+      }
+      get stderr() {
+        return this.#stderr ??= new WriteStream(2);
+      }
+      #cwd = "/";
+      chdir(cwd2) {
+        this.#cwd = cwd2;
+      }
+      cwd() {
+        return this.#cwd;
+      }
+      arch = "";
+      platform = "";
+      argv = [];
+      argv0 = "";
+      execArgv = [];
+      execPath = "";
+      title = "";
+      pid = 200;
+      ppid = 100;
+      get version() {
+        return "";
+      }
+      get versions() {
+        return {};
+      }
+      get allowedNodeEnvironmentFlags() {
+        return /* @__PURE__ */ new Set();
+      }
+      get sourceMapsEnabled() {
+        return false;
+      }
+      get debugPort() {
+        return 0;
+      }
+      get throwDeprecation() {
+        return false;
+      }
+      get traceDeprecation() {
+        return false;
+      }
+      get features() {
+        return {};
+      }
+      get release() {
+        return {};
+      }
+      get connected() {
+        return false;
+      }
+      get config() {
+        return {};
+      }
+      get moduleLoadList() {
+        return [];
+      }
+      constrainedMemory() {
+        return 0;
+      }
+      availableMemory() {
+        return 0;
+      }
+      uptime() {
+        return 0;
+      }
+      resourceUsage() {
+        return {};
+      }
+      ref() {
+      }
+      unref() {
+      }
+      umask() {
+        throw createNotImplementedError("process.umask");
+      }
+      getBuiltinModule() {
+        return void 0;
+      }
+      getActiveResourcesInfo() {
+        throw createNotImplementedError("process.getActiveResourcesInfo");
+      }
+      exit() {
+        throw createNotImplementedError("process.exit");
+      }
+      reallyExit() {
+        throw createNotImplementedError("process.reallyExit");
+      }
+      kill() {
+        throw createNotImplementedError("process.kill");
+      }
+      abort() {
+        throw createNotImplementedError("process.abort");
+      }
+      dlopen() {
+        throw createNotImplementedError("process.dlopen");
+      }
+      setSourceMapsEnabled() {
+        throw createNotImplementedError("process.setSourceMapsEnabled");
+      }
+      loadEnvFile() {
+        throw createNotImplementedError("process.loadEnvFile");
+      }
+      disconnect() {
+        throw createNotImplementedError("process.disconnect");
+      }
+      cpuUsage() {
+        throw createNotImplementedError("process.cpuUsage");
+      }
+      setUncaughtExceptionCaptureCallback() {
+        throw createNotImplementedError("process.setUncaughtExceptionCaptureCallback");
+      }
+      hasUncaughtExceptionCaptureCallback() {
+        throw createNotImplementedError("process.hasUncaughtExceptionCaptureCallback");
+      }
+      initgroups() {
+        throw createNotImplementedError("process.initgroups");
+      }
+      openStdin() {
+        throw createNotImplementedError("process.openStdin");
+      }
+      assert() {
+        throw createNotImplementedError("process.assert");
+      }
+      binding() {
+        throw createNotImplementedError("process.binding");
+      }
+      permission = { has: /* @__PURE__ */ notImplemented("process.permission.has") };
+      report = {
+        directory: "",
+        filename: "",
+        signal: "SIGUSR2",
+        compact: false,
+        reportOnFatalError: false,
+        reportOnSignal: false,
+        reportOnUncaughtException: false,
+        getReport: /* @__PURE__ */ notImplemented("process.report.getReport"),
+        writeReport: /* @__PURE__ */ notImplemented("process.report.writeReport")
+      };
+      finalization = {
+        register: /* @__PURE__ */ notImplemented("process.finalization.register"),
+        unregister: /* @__PURE__ */ notImplemented("process.finalization.unregister"),
+        registerBeforeExit: /* @__PURE__ */ notImplemented("process.finalization.registerBeforeExit")
+      };
+      memoryUsage = Object.assign(() => ({
+        arrayBuffers: 0,
+        rss: 0,
+        external: 0,
+        heapTotal: 0,
+        heapUsed: 0
+      }), { rss: () => 0 });
+      mainModule = void 0;
+      domain = void 0;
+      send = void 0;
+      exitCode = void 0;
+      channel = void 0;
+      getegid = void 0;
+      geteuid = void 0;
+      getgid = void 0;
+      getgroups = void 0;
+      getuid = void 0;
+      setegid = void 0;
+      seteuid = void 0;
+      setgid = void 0;
+      setgroups = void 0;
+      setuid = void 0;
+      _events = void 0;
+      _eventsCount = void 0;
+      _exiting = void 0;
+      _maxListeners = void 0;
+      _debugEnd = void 0;
+      _debugProcess = void 0;
+      _fatalException = void 0;
+      _getActiveHandles = void 0;
+      _getActiveRequests = void 0;
+      _kill = void 0;
+      _preload_modules = void 0;
+      _rawDebug = void 0;
+      _startProfilerIdleNotifier = void 0;
+      _stopProfilerIdleNotifier = void 0;
+      _tickCallback = void 0;
+      _disconnect = void 0;
+      _handleQueue = void 0;
+      _pendingMessage = void 0;
+      _channel = void 0;
+      _send = void 0;
+      _linkedBinding = void 0;
+    };
+    __name(Process, "Process");
+  }
+});
+
+// node_modules/@cloudflare/unenv-preset/dist/runtime/node/process.mjs
+var globalProcess, getBuiltinModule, exit, platform, nextTick, unenvProcess, abort, addListener, allowedNodeEnvironmentFlags, hasUncaughtExceptionCaptureCallback, setUncaughtExceptionCaptureCallback, loadEnvFile, sourceMapsEnabled, arch, argv, argv0, chdir, config, connected, constrainedMemory, availableMemory, cpuUsage, cwd, debugPort, dlopen, disconnect, emit, emitWarning, env, eventNames, execArgv, execPath, finalization, features, getActiveResourcesInfo, getMaxListeners, hrtime3, kill, listeners, listenerCount, memoryUsage, on, off, once, pid, ppid, prependListener, prependOnceListener, rawListeners, release, removeAllListeners, removeListener, report, resourceUsage, setMaxListeners, setSourceMapsEnabled, stderr, stdin, stdout, title, throwDeprecation, traceDeprecation, umask, uptime, version, versions, domain, initgroups, moduleLoadList, reallyExit, openStdin, assert2, binding, send, exitCode, channel, getegid, geteuid, getgid, getgroups, getuid, setegid, seteuid, setgid, setgroups, setuid, permission, mainModule, _events, _eventsCount, _exiting, _maxListeners, _debugEnd, _debugProcess, _fatalException, _getActiveHandles, _getActiveRequests, _kill, _preload_modules, _rawDebug, _startProfilerIdleNotifier, _stopProfilerIdleNotifier, _tickCallback, _disconnect, _handleQueue, _pendingMessage, _channel, _send, _linkedBinding, _process, process_default;
+var init_process2 = __esm({
+  "node_modules/@cloudflare/unenv-preset/dist/runtime/node/process.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_hrtime();
+    init_process();
+    globalProcess = globalThis["process"];
+    getBuiltinModule = globalProcess.getBuiltinModule;
+    ({ exit, platform, nextTick } = getBuiltinModule(
+      "node:process"
+    ));
+    unenvProcess = new Process({
+      env: globalProcess.env,
+      hrtime,
+      nextTick
+    });
+    ({
+      abort,
+      addListener,
+      allowedNodeEnvironmentFlags,
+      hasUncaughtExceptionCaptureCallback,
+      setUncaughtExceptionCaptureCallback,
+      loadEnvFile,
+      sourceMapsEnabled,
+      arch,
+      argv,
+      argv0,
+      chdir,
+      config,
+      connected,
+      constrainedMemory,
+      availableMemory,
+      cpuUsage,
+      cwd,
+      debugPort,
+      dlopen,
+      disconnect,
+      emit,
+      emitWarning,
+      env,
+      eventNames,
+      execArgv,
+      execPath,
+      finalization,
+      features,
+      getActiveResourcesInfo,
+      getMaxListeners,
+      hrtime: hrtime3,
+      kill,
+      listeners,
+      listenerCount,
+      memoryUsage,
+      on,
+      off,
+      once,
+      pid,
+      ppid,
+      prependListener,
+      prependOnceListener,
+      rawListeners,
+      release,
+      removeAllListeners,
+      removeListener,
+      report,
+      resourceUsage,
+      setMaxListeners,
+      setSourceMapsEnabled,
+      stderr,
+      stdin,
+      stdout,
+      title,
+      throwDeprecation,
+      traceDeprecation,
+      umask,
+      uptime,
+      version,
+      versions,
+      domain,
+      initgroups,
+      moduleLoadList,
+      reallyExit,
+      openStdin,
+      assert: assert2,
+      binding,
+      send,
+      exitCode,
+      channel,
+      getegid,
+      geteuid,
+      getgid,
+      getgroups,
+      getuid,
+      setegid,
+      seteuid,
+      setgid,
+      setgroups,
+      setuid,
+      permission,
+      mainModule,
+      _events,
+      _eventsCount,
+      _exiting,
+      _maxListeners,
+      _debugEnd,
+      _debugProcess,
+      _fatalException,
+      _getActiveHandles,
+      _getActiveRequests,
+      _kill,
+      _preload_modules,
+      _rawDebug,
+      _startProfilerIdleNotifier,
+      _stopProfilerIdleNotifier,
+      _tickCallback,
+      _disconnect,
+      _handleQueue,
+      _pendingMessage,
+      _channel,
+      _send,
+      _linkedBinding
+    } = unenvProcess);
+    _process = {
+      abort,
+      addListener,
+      allowedNodeEnvironmentFlags,
+      hasUncaughtExceptionCaptureCallback,
+      setUncaughtExceptionCaptureCallback,
+      loadEnvFile,
+      sourceMapsEnabled,
+      arch,
+      argv,
+      argv0,
+      chdir,
+      config,
+      connected,
+      constrainedMemory,
+      availableMemory,
+      cpuUsage,
+      cwd,
+      debugPort,
+      dlopen,
+      disconnect,
+      emit,
+      emitWarning,
+      env,
+      eventNames,
+      execArgv,
+      execPath,
+      exit,
+      finalization,
+      features,
+      getBuiltinModule,
+      getActiveResourcesInfo,
+      getMaxListeners,
+      hrtime: hrtime3,
+      kill,
+      listeners,
+      listenerCount,
+      memoryUsage,
+      nextTick,
+      on,
+      off,
+      once,
+      pid,
+      platform,
+      ppid,
+      prependListener,
+      prependOnceListener,
+      rawListeners,
+      release,
+      removeAllListeners,
+      removeListener,
+      report,
+      resourceUsage,
+      setMaxListeners,
+      setSourceMapsEnabled,
+      stderr,
+      stdin,
+      stdout,
+      title,
+      throwDeprecation,
+      traceDeprecation,
+      umask,
+      uptime,
+      version,
+      versions,
+      // @ts-expect-error old API
+      domain,
+      initgroups,
+      moduleLoadList,
+      reallyExit,
+      openStdin,
+      assert: assert2,
+      binding,
+      send,
+      exitCode,
+      channel,
+      getegid,
+      geteuid,
+      getgid,
+      getgroups,
+      getuid,
+      setegid,
+      seteuid,
+      setgid,
+      setgroups,
+      setuid,
+      permission,
+      mainModule,
+      _events,
+      _eventsCount,
+      _exiting,
+      _maxListeners,
+      _debugEnd,
+      _debugProcess,
+      _fatalException,
+      _getActiveHandles,
+      _getActiveRequests,
+      _kill,
+      _preload_modules,
+      _rawDebug,
+      _startProfilerIdleNotifier,
+      _stopProfilerIdleNotifier,
+      _tickCallback,
+      _disconnect,
+      _handleQueue,
+      _pendingMessage,
+      _channel,
+      _send,
+      _linkedBinding
+    };
+    process_default = _process;
+  }
+});
+
+// node_modules/wrangler/_virtual_unenv_global_polyfill-@cloudflare-unenv-preset-node-process
+var init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process = __esm({
+  "node_modules/wrangler/_virtual_unenv_global_polyfill-@cloudflare-unenv-preset-node-process"() {
+    init_process2();
+    globalThis.process = process_default;
+  }
+});
+
 // wrangler-modules-watch:wrangler:modules-watch
 var init_wrangler_modules_watch = __esm({
   "wrangler-modules-watch:wrangler:modules-watch"() {
     init_strip_cf_connecting_ip_header();
     init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
   }
 });
 
-// node_modules/.pnpm/wrangler@3.114.14_@cloudflare+workers-types@4.20250921.0/node_modules/wrangler/templates/modules-watch-stub.js
+// node_modules/wrangler/templates/modules-watch-stub.js
 var init_modules_watch_stub = __esm({
-  "node_modules/.pnpm/wrangler@3.114.14_@cloudflare+workers-types@4.20250921.0/node_modules/wrangler/templates/modules-watch-stub.js"() {
+  "node_modules/wrangler/templates/modules-watch-stub.js"() {
     init_wrangler_modules_watch();
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/crypto/web.mjs
+var subtle;
+var init_web = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/crypto/web.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    subtle = globalThis.crypto?.subtle;
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/crypto/node.mjs
+var webcrypto, createCipher, createDecipher, pseudoRandomBytes, createCipheriv, createDecipheriv, createECDH, createSign, createVerify, diffieHellman, getCipherInfo, privateDecrypt, privateEncrypt, publicDecrypt, publicEncrypt, sign, verify, hash, Cipher, Cipheriv, Decipher, Decipheriv, ECDH, Sign, Verify;
+var init_node = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/crypto/node.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_utils();
+    webcrypto = new Proxy(globalThis.crypto, { get(_, key) {
+      if (key === "CryptoKey") {
+        return globalThis.CryptoKey;
+      }
+      if (typeof globalThis.crypto[key] === "function") {
+        return globalThis.crypto[key].bind(globalThis.crypto);
+      }
+      return globalThis.crypto[key];
+    } });
+    createCipher = /* @__PURE__ */ notImplemented("crypto.createCipher");
+    createDecipher = /* @__PURE__ */ notImplemented("crypto.createDecipher");
+    pseudoRandomBytes = /* @__PURE__ */ notImplemented("crypto.pseudoRandomBytes");
+    createCipheriv = /* @__PURE__ */ notImplemented("crypto.createCipheriv");
+    createDecipheriv = /* @__PURE__ */ notImplemented("crypto.createDecipheriv");
+    createECDH = /* @__PURE__ */ notImplemented("crypto.createECDH");
+    createSign = /* @__PURE__ */ notImplemented("crypto.createSign");
+    createVerify = /* @__PURE__ */ notImplemented("crypto.createVerify");
+    diffieHellman = /* @__PURE__ */ notImplemented("crypto.diffieHellman");
+    getCipherInfo = /* @__PURE__ */ notImplemented("crypto.getCipherInfo");
+    privateDecrypt = /* @__PURE__ */ notImplemented("crypto.privateDecrypt");
+    privateEncrypt = /* @__PURE__ */ notImplemented("crypto.privateEncrypt");
+    publicDecrypt = /* @__PURE__ */ notImplemented("crypto.publicDecrypt");
+    publicEncrypt = /* @__PURE__ */ notImplemented("crypto.publicEncrypt");
+    sign = /* @__PURE__ */ notImplemented("crypto.sign");
+    verify = /* @__PURE__ */ notImplemented("crypto.verify");
+    hash = /* @__PURE__ */ notImplemented("crypto.hash");
+    Cipher = /* @__PURE__ */ notImplementedClass("crypto.Cipher");
+    Cipheriv = /* @__PURE__ */ notImplementedClass(
+      "crypto.Cipheriv"
+      // @ts-expect-error not typed yet
+    );
+    Decipher = /* @__PURE__ */ notImplementedClass("crypto.Decipher");
+    Decipheriv = /* @__PURE__ */ notImplementedClass(
+      "crypto.Decipheriv"
+      // @ts-expect-error not typed yet
+    );
+    ECDH = /* @__PURE__ */ notImplementedClass("crypto.ECDH");
+    Sign = /* @__PURE__ */ notImplementedClass("crypto.Sign");
+    Verify = /* @__PURE__ */ notImplementedClass("crypto.Verify");
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/crypto/constants.mjs
+var SSL_OP_ALL, SSL_OP_ALLOW_NO_DHE_KEX, SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION, SSL_OP_CIPHER_SERVER_PREFERENCE, SSL_OP_CISCO_ANYCONNECT, SSL_OP_COOKIE_EXCHANGE, SSL_OP_CRYPTOPRO_TLSEXT_BUG, SSL_OP_DONT_INSERT_EMPTY_FRAGMENTS, SSL_OP_LEGACY_SERVER_CONNECT, SSL_OP_NO_COMPRESSION, SSL_OP_NO_ENCRYPT_THEN_MAC, SSL_OP_NO_QUERY_MTU, SSL_OP_NO_RENEGOTIATION, SSL_OP_NO_SESSION_RESUMPTION_ON_RENEGOTIATION, SSL_OP_NO_SSLv2, SSL_OP_NO_SSLv3, SSL_OP_NO_TICKET, SSL_OP_NO_TLSv1, SSL_OP_NO_TLSv1_1, SSL_OP_NO_TLSv1_2, SSL_OP_NO_TLSv1_3, SSL_OP_PRIORITIZE_CHACHA, SSL_OP_TLS_ROLLBACK_BUG, ENGINE_METHOD_RSA, ENGINE_METHOD_DSA, ENGINE_METHOD_DH, ENGINE_METHOD_RAND, ENGINE_METHOD_EC, ENGINE_METHOD_CIPHERS, ENGINE_METHOD_DIGESTS, ENGINE_METHOD_PKEY_METHS, ENGINE_METHOD_PKEY_ASN1_METHS, ENGINE_METHOD_ALL, ENGINE_METHOD_NONE, DH_CHECK_P_NOT_SAFE_PRIME, DH_CHECK_P_NOT_PRIME, DH_UNABLE_TO_CHECK_GENERATOR, DH_NOT_SUITABLE_GENERATOR, RSA_PKCS1_PADDING, RSA_NO_PADDING, RSA_PKCS1_OAEP_PADDING, RSA_X931_PADDING, RSA_PKCS1_PSS_PADDING, RSA_PSS_SALTLEN_DIGEST, RSA_PSS_SALTLEN_MAX_SIGN, RSA_PSS_SALTLEN_AUTO, POINT_CONVERSION_COMPRESSED, POINT_CONVERSION_UNCOMPRESSED, POINT_CONVERSION_HYBRID, defaultCoreCipherList, defaultCipherList, OPENSSL_VERSION_NUMBER, TLS1_VERSION, TLS1_1_VERSION, TLS1_2_VERSION, TLS1_3_VERSION;
+var init_constants = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/crypto/constants.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    SSL_OP_ALL = 2147485776;
+    SSL_OP_ALLOW_NO_DHE_KEX = 1024;
+    SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION = 262144;
+    SSL_OP_CIPHER_SERVER_PREFERENCE = 4194304;
+    SSL_OP_CISCO_ANYCONNECT = 32768;
+    SSL_OP_COOKIE_EXCHANGE = 8192;
+    SSL_OP_CRYPTOPRO_TLSEXT_BUG = 2147483648;
+    SSL_OP_DONT_INSERT_EMPTY_FRAGMENTS = 2048;
+    SSL_OP_LEGACY_SERVER_CONNECT = 4;
+    SSL_OP_NO_COMPRESSION = 131072;
+    SSL_OP_NO_ENCRYPT_THEN_MAC = 524288;
+    SSL_OP_NO_QUERY_MTU = 4096;
+    SSL_OP_NO_RENEGOTIATION = 1073741824;
+    SSL_OP_NO_SESSION_RESUMPTION_ON_RENEGOTIATION = 65536;
+    SSL_OP_NO_SSLv2 = 0;
+    SSL_OP_NO_SSLv3 = 33554432;
+    SSL_OP_NO_TICKET = 16384;
+    SSL_OP_NO_TLSv1 = 67108864;
+    SSL_OP_NO_TLSv1_1 = 268435456;
+    SSL_OP_NO_TLSv1_2 = 134217728;
+    SSL_OP_NO_TLSv1_3 = 536870912;
+    SSL_OP_PRIORITIZE_CHACHA = 2097152;
+    SSL_OP_TLS_ROLLBACK_BUG = 8388608;
+    ENGINE_METHOD_RSA = 1;
+    ENGINE_METHOD_DSA = 2;
+    ENGINE_METHOD_DH = 4;
+    ENGINE_METHOD_RAND = 8;
+    ENGINE_METHOD_EC = 2048;
+    ENGINE_METHOD_CIPHERS = 64;
+    ENGINE_METHOD_DIGESTS = 128;
+    ENGINE_METHOD_PKEY_METHS = 512;
+    ENGINE_METHOD_PKEY_ASN1_METHS = 1024;
+    ENGINE_METHOD_ALL = 65535;
+    ENGINE_METHOD_NONE = 0;
+    DH_CHECK_P_NOT_SAFE_PRIME = 2;
+    DH_CHECK_P_NOT_PRIME = 1;
+    DH_UNABLE_TO_CHECK_GENERATOR = 4;
+    DH_NOT_SUITABLE_GENERATOR = 8;
+    RSA_PKCS1_PADDING = 1;
+    RSA_NO_PADDING = 3;
+    RSA_PKCS1_OAEP_PADDING = 4;
+    RSA_X931_PADDING = 5;
+    RSA_PKCS1_PSS_PADDING = 6;
+    RSA_PSS_SALTLEN_DIGEST = -1;
+    RSA_PSS_SALTLEN_MAX_SIGN = -2;
+    RSA_PSS_SALTLEN_AUTO = -2;
+    POINT_CONVERSION_COMPRESSED = 2;
+    POINT_CONVERSION_UNCOMPRESSED = 4;
+    POINT_CONVERSION_HYBRID = 6;
+    defaultCoreCipherList = "";
+    defaultCipherList = "";
+    OPENSSL_VERSION_NUMBER = 0;
+    TLS1_VERSION = 0;
+    TLS1_1_VERSION = 0;
+    TLS1_2_VERSION = 0;
+    TLS1_3_VERSION = 0;
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/crypto.mjs
+var constants;
+var init_crypto = __esm({
+  "node_modules/unenv/dist/runtime/node/crypto.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_constants();
+    init_web();
+    init_node();
+    constants = {
+      OPENSSL_VERSION_NUMBER,
+      SSL_OP_ALL,
+      SSL_OP_ALLOW_NO_DHE_KEX,
+      SSL_OP_ALLOW_UNSAFE_LEGACY_RENEGOTIATION,
+      SSL_OP_CIPHER_SERVER_PREFERENCE,
+      SSL_OP_CISCO_ANYCONNECT,
+      SSL_OP_COOKIE_EXCHANGE,
+      SSL_OP_CRYPTOPRO_TLSEXT_BUG,
+      SSL_OP_DONT_INSERT_EMPTY_FRAGMENTS,
+      SSL_OP_LEGACY_SERVER_CONNECT,
+      SSL_OP_NO_COMPRESSION,
+      SSL_OP_NO_ENCRYPT_THEN_MAC,
+      SSL_OP_NO_QUERY_MTU,
+      SSL_OP_NO_RENEGOTIATION,
+      SSL_OP_NO_SESSION_RESUMPTION_ON_RENEGOTIATION,
+      SSL_OP_NO_SSLv2,
+      SSL_OP_NO_SSLv3,
+      SSL_OP_NO_TICKET,
+      SSL_OP_NO_TLSv1,
+      SSL_OP_NO_TLSv1_1,
+      SSL_OP_NO_TLSv1_2,
+      SSL_OP_NO_TLSv1_3,
+      SSL_OP_PRIORITIZE_CHACHA,
+      SSL_OP_TLS_ROLLBACK_BUG,
+      ENGINE_METHOD_RSA,
+      ENGINE_METHOD_DSA,
+      ENGINE_METHOD_DH,
+      ENGINE_METHOD_RAND,
+      ENGINE_METHOD_EC,
+      ENGINE_METHOD_CIPHERS,
+      ENGINE_METHOD_DIGESTS,
+      ENGINE_METHOD_PKEY_METHS,
+      ENGINE_METHOD_PKEY_ASN1_METHS,
+      ENGINE_METHOD_ALL,
+      ENGINE_METHOD_NONE,
+      DH_CHECK_P_NOT_SAFE_PRIME,
+      DH_CHECK_P_NOT_PRIME,
+      DH_UNABLE_TO_CHECK_GENERATOR,
+      DH_NOT_SUITABLE_GENERATOR,
+      RSA_PKCS1_PADDING,
+      RSA_NO_PADDING,
+      RSA_PKCS1_OAEP_PADDING,
+      RSA_X931_PADDING,
+      RSA_PKCS1_PSS_PADDING,
+      RSA_PSS_SALTLEN_DIGEST,
+      RSA_PSS_SALTLEN_MAX_SIGN,
+      RSA_PSS_SALTLEN_AUTO,
+      defaultCoreCipherList,
+      TLS1_VERSION,
+      TLS1_1_VERSION,
+      TLS1_2_VERSION,
+      TLS1_3_VERSION,
+      POINT_CONVERSION_COMPRESSED,
+      POINT_CONVERSION_UNCOMPRESSED,
+      POINT_CONVERSION_HYBRID,
+      defaultCipherList
+    };
+  }
+});
+
+// node_modules/@cloudflare/unenv-preset/dist/runtime/node/crypto.mjs
+var workerdCrypto, Certificate, DiffieHellman, DiffieHellmanGroup, Hash, Hmac, KeyObject, X509Certificate, checkPrime, checkPrimeSync, createDiffieHellman, createDiffieHellmanGroup, createHash, createHmac, createPrivateKey, createPublicKey, createSecretKey, generateKey, generateKeyPair, generateKeyPairSync, generateKeySync, generatePrime, generatePrimeSync, getCiphers, getCurves, getDiffieHellman, getFips, getHashes, hkdf, hkdfSync, pbkdf2, pbkdf2Sync, randomBytes, randomFill, randomFillSync, randomInt, randomUUID, scrypt, scryptSync, secureHeapUsed, setEngine, setFips, subtle2, timingSafeEqual, getRandomValues, webcrypto2, fips, crypto_default;
+var init_crypto2 = __esm({
+  "node_modules/@cloudflare/unenv-preset/dist/runtime/node/crypto.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_crypto();
+    workerdCrypto = process.getBuiltinModule("node:crypto");
+    ({
+      Certificate,
+      DiffieHellman,
+      DiffieHellmanGroup,
+      Hash,
+      Hmac,
+      KeyObject,
+      X509Certificate,
+      checkPrime,
+      checkPrimeSync,
+      createDiffieHellman,
+      createDiffieHellmanGroup,
+      createHash,
+      createHmac,
+      createPrivateKey,
+      createPublicKey,
+      createSecretKey,
+      generateKey,
+      generateKeyPair,
+      generateKeyPairSync,
+      generateKeySync,
+      generatePrime,
+      generatePrimeSync,
+      getCiphers,
+      getCurves,
+      getDiffieHellman,
+      getFips,
+      getHashes,
+      hkdf,
+      hkdfSync,
+      pbkdf2,
+      pbkdf2Sync,
+      randomBytes,
+      randomFill,
+      randomFillSync,
+      randomInt,
+      randomUUID,
+      scrypt,
+      scryptSync,
+      secureHeapUsed,
+      setEngine,
+      setFips,
+      subtle: subtle2,
+      timingSafeEqual
+    } = workerdCrypto);
+    getRandomValues = workerdCrypto.getRandomValues.bind(
+      workerdCrypto.webcrypto
+    );
+    webcrypto2 = {
+      // @ts-expect-error unenv has unknown type
+      CryptoKey: webcrypto.CryptoKey,
+      getRandomValues,
+      randomUUID,
+      subtle: subtle2
+    };
+    fips = workerdCrypto.fips;
+    crypto_default = {
+      /**
+       * manually unroll unenv-polyfilled-symbols to make it tree-shakeable
+       */
+      Certificate,
+      Cipher,
+      Cipheriv,
+      Decipher,
+      Decipheriv,
+      ECDH,
+      Sign,
+      Verify,
+      X509Certificate,
+      // @ts-expect-error @types/node is out of date - this is a bug in typings
+      constants,
+      // @ts-expect-error unenv has unknown type
+      createCipheriv,
+      // @ts-expect-error unenv has unknown type
+      createDecipheriv,
+      // @ts-expect-error unenv has unknown type
+      createECDH,
+      // @ts-expect-error unenv has unknown type
+      createSign,
+      // @ts-expect-error unenv has unknown type
+      createVerify,
+      // @ts-expect-error unenv has unknown type
+      diffieHellman,
+      // @ts-expect-error unenv has unknown type
+      getCipherInfo,
+      // @ts-expect-error unenv has unknown type
+      hash,
+      // @ts-expect-error unenv has unknown type
+      privateDecrypt,
+      // @ts-expect-error unenv has unknown type
+      privateEncrypt,
+      // @ts-expect-error unenv has unknown type
+      publicDecrypt,
+      // @ts-expect-error unenv has unknown type
+      publicEncrypt,
+      scrypt,
+      scryptSync,
+      // @ts-expect-error unenv has unknown type
+      sign,
+      // @ts-expect-error unenv has unknown type
+      verify,
+      // default-only export from unenv
+      // @ts-expect-error unenv has unknown type
+      createCipher,
+      // @ts-expect-error unenv has unknown type
+      createDecipher,
+      // @ts-expect-error unenv has unknown type
+      pseudoRandomBytes,
+      /**
+       * manually unroll workerd-polyfilled-symbols to make it tree-shakeable
+       */
+      DiffieHellman,
+      DiffieHellmanGroup,
+      Hash,
+      Hmac,
+      KeyObject,
+      checkPrime,
+      checkPrimeSync,
+      createDiffieHellman,
+      createDiffieHellmanGroup,
+      createHash,
+      createHmac,
+      createPrivateKey,
+      createPublicKey,
+      createSecretKey,
+      generateKey,
+      generateKeyPair,
+      generateKeyPairSync,
+      generateKeySync,
+      generatePrime,
+      generatePrimeSync,
+      getCiphers,
+      getCurves,
+      getDiffieHellman,
+      getFips,
+      getHashes,
+      getRandomValues,
+      hkdf,
+      hkdfSync,
+      pbkdf2,
+      pbkdf2Sync,
+      randomBytes,
+      randomFill,
+      randomFillSync,
+      randomInt,
+      randomUUID,
+      secureHeapUsed,
+      setEngine,
+      setFips,
+      subtle: subtle2,
+      timingSafeEqual,
+      // default-only export from workerd
+      fips,
+      // special-cased deep merged symbols
+      webcrypto: webcrypto2
+    };
+  }
+});
+
+// node-built-in-modules:crypto
+var require_crypto = __commonJS({
+  "node-built-in-modules:crypto"(exports, module) {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_crypto2();
+    module.exports = crypto_default;
   }
 });
 
@@ -84,6 +1500,9 @@ var require_bcrypt = __commonJS({
   "node_modules/bcryptjs/dist/bcrypt.js"(exports, module) {
     init_strip_cf_connecting_ip_header();
     init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
     (function(global, factory) {
       if (typeof define === "function" && define["amd"])
         define([], factory);
@@ -98,7 +1517,7 @@ var require_bcrypt = __commonJS({
       function random(len) {
         if (typeof module !== "undefined" && module && module["exports"])
           try {
-            return __require("crypto")["randomBytes"](len);
+            return require_crypto()["randomBytes"](len);
           } catch (e) {
           }
         try {
@@ -149,7 +1568,7 @@ var require_bcrypt = __commonJS({
         else if (typeof rounds !== "number")
           throw Error("illegal arguments: " + typeof rounds);
         function _async(callback2) {
-          nextTick(function() {
+          nextTick2(function() {
             try {
               callback2(null, bcrypt2.genSaltSync(rounds));
             } catch (err) {
@@ -191,7 +1610,7 @@ var require_bcrypt = __commonJS({
           else if (typeof s === "string" && typeof salt === "string")
             _hash(s, salt, callback2, progressCallback);
           else
-            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s + ", " + typeof salt)));
+            nextTick2(callback2.bind(this, Error("Illegal arguments: " + typeof s + ", " + typeof salt)));
         }
         __name(_async, "_async");
         if (callback) {
@@ -222,28 +1641,28 @@ var require_bcrypt = __commonJS({
         return wrong === 0;
       }
       __name(safeStringCompare, "safeStringCompare");
-      bcrypt2.compareSync = function(s, hash) {
-        if (typeof s !== "string" || typeof hash !== "string")
-          throw Error("Illegal arguments: " + typeof s + ", " + typeof hash);
-        if (hash.length !== 60)
+      bcrypt2.compareSync = function(s, hash2) {
+        if (typeof s !== "string" || typeof hash2 !== "string")
+          throw Error("Illegal arguments: " + typeof s + ", " + typeof hash2);
+        if (hash2.length !== 60)
           return false;
-        return safeStringCompare(bcrypt2.hashSync(s, hash.substr(0, hash.length - 31)), hash);
+        return safeStringCompare(bcrypt2.hashSync(s, hash2.substr(0, hash2.length - 31)), hash2);
       };
-      bcrypt2.compare = function(s, hash, callback, progressCallback) {
+      bcrypt2.compare = function(s, hash2, callback, progressCallback) {
         function _async(callback2) {
-          if (typeof s !== "string" || typeof hash !== "string") {
-            nextTick(callback2.bind(this, Error("Illegal arguments: " + typeof s + ", " + typeof hash)));
+          if (typeof s !== "string" || typeof hash2 !== "string") {
+            nextTick2(callback2.bind(this, Error("Illegal arguments: " + typeof s + ", " + typeof hash2)));
             return;
           }
-          if (hash.length !== 60) {
-            nextTick(callback2.bind(this, null, false));
+          if (hash2.length !== 60) {
+            nextTick2(callback2.bind(this, null, false));
             return;
           }
-          bcrypt2.hash(s, hash.substr(0, 29), function(err, comp) {
+          bcrypt2.hash(s, hash2.substr(0, 29), function(err, comp) {
             if (err)
               callback2(err);
             else
-              callback2(null, safeStringCompare(comp, hash));
+              callback2(null, safeStringCompare(comp, hash2));
           }, progressCallback);
         }
         __name(_async, "_async");
@@ -262,19 +1681,19 @@ var require_bcrypt = __commonJS({
             });
           });
       };
-      bcrypt2.getRounds = function(hash) {
-        if (typeof hash !== "string")
-          throw Error("Illegal arguments: " + typeof hash);
-        return parseInt(hash.split("$")[2], 10);
+      bcrypt2.getRounds = function(hash2) {
+        if (typeof hash2 !== "string")
+          throw Error("Illegal arguments: " + typeof hash2);
+        return parseInt(hash2.split("$")[2], 10);
       };
-      bcrypt2.getSalt = function(hash) {
-        if (typeof hash !== "string")
-          throw Error("Illegal arguments: " + typeof hash);
-        if (hash.length !== 60)
-          throw Error("Illegal hash length: " + hash.length + " != 60");
-        return hash.substring(0, 29);
+      bcrypt2.getSalt = function(hash2) {
+        if (typeof hash2 !== "string")
+          throw Error("Illegal arguments: " + typeof hash2);
+        if (hash2.length !== 60)
+          throw Error("Illegal hash length: " + hash2.length + " != 60");
+        return hash2.substring(0, 29);
       };
-      var nextTick = typeof process !== "undefined" && process && typeof process.nextTick === "function" ? typeof setImmediate === "function" ? setImmediate : process.nextTick : setTimeout;
+      var nextTick2 = typeof process !== "undefined" && process && typeof process.nextTick === "function" ? typeof setImmediate === "function" ? setImmediate : process.nextTick : setTimeout;
       function stringToBytes(str) {
         var out = [], i = 0;
         utfx.encodeUTF16toUTF8(function() {
@@ -420,26 +1839,26 @@ var require_bcrypt = __commonJS({
       ];
       var stringFromCharCode = String.fromCharCode;
       function base64_encode(b, len) {
-        var off = 0, rs = [], c1, c2;
+        var off2 = 0, rs = [], c1, c2;
         if (len <= 0 || len > b.length)
           throw Error("Illegal len: " + len);
-        while (off < len) {
-          c1 = b[off++] & 255;
+        while (off2 < len) {
+          c1 = b[off2++] & 255;
           rs.push(BASE64_CODE[c1 >> 2 & 63]);
           c1 = (c1 & 3) << 4;
-          if (off >= len) {
+          if (off2 >= len) {
             rs.push(BASE64_CODE[c1 & 63]);
             break;
           }
-          c2 = b[off++] & 255;
+          c2 = b[off2++] & 255;
           c1 |= c2 >> 4 & 15;
           rs.push(BASE64_CODE[c1 & 63]);
           c1 = (c2 & 15) << 2;
-          if (off >= len) {
+          if (off2 >= len) {
             rs.push(BASE64_CODE[c1 & 63]);
             break;
           }
-          c2 = b[off++] & 255;
+          c2 = b[off2++] & 255;
           c1 |= c2 >> 6 & 3;
           rs.push(BASE64_CODE[c1 & 63]);
           rs.push(BASE64_CODE[c2 & 63]);
@@ -448,31 +1867,31 @@ var require_bcrypt = __commonJS({
       }
       __name(base64_encode, "base64_encode");
       function base64_decode(s, len) {
-        var off = 0, slen = s.length, olen = 0, rs = [], c1, c2, c3, c4, o, code;
+        var off2 = 0, slen = s.length, olen = 0, rs = [], c1, c2, c3, c4, o, code;
         if (len <= 0)
           throw Error("Illegal len: " + len);
-        while (off < slen - 1 && olen < len) {
-          code = s.charCodeAt(off++);
+        while (off2 < slen - 1 && olen < len) {
+          code = s.charCodeAt(off2++);
           c1 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
-          code = s.charCodeAt(off++);
+          code = s.charCodeAt(off2++);
           c2 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           if (c1 == -1 || c2 == -1)
             break;
           o = c1 << 2 >>> 0;
           o |= (c2 & 48) >> 4;
           rs.push(stringFromCharCode(o));
-          if (++olen >= len || off >= slen)
+          if (++olen >= len || off2 >= slen)
             break;
-          code = s.charCodeAt(off++);
+          code = s.charCodeAt(off2++);
           c3 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           if (c3 == -1)
             break;
           o = (c2 & 15) << 4 >>> 0;
           o |= (c3 & 60) >> 2;
           rs.push(stringFromCharCode(o));
-          if (++olen >= len || off >= slen)
+          if (++olen >= len || off2 >= slen)
             break;
-          code = s.charCodeAt(off++);
+          code = s.charCodeAt(off2++);
           c4 = code < BASE64_INDEX.length ? BASE64_INDEX[code] : -1;
           o = (c3 & 3) << 6 >>> 0;
           o |= c4;
@@ -480,8 +1899,8 @@ var require_bcrypt = __commonJS({
           ++olen;
         }
         var res = [];
-        for (off = 0; off < olen; off++)
-          res.push(rs[off].charCodeAt(0));
+        for (off2 = 0; off2 < olen; off2++)
+          res.push(rs[off2].charCodeAt(0));
         return res;
       }
       __name(base64_decode, "base64_decode");
@@ -490,21 +1909,21 @@ var require_bcrypt = __commonJS({
         var utfx2 = {};
         utfx2.MAX_CODEPOINT = 1114111;
         utfx2.encodeUTF8 = function(src, dst) {
-          var cp = null;
+          var cp3 = null;
           if (typeof src === "number")
-            cp = src, src = /* @__PURE__ */ __name(function() {
+            cp3 = src, src = /* @__PURE__ */ __name(function() {
               return null;
             }, "src");
-          while (cp !== null || (cp = src()) !== null) {
-            if (cp < 128)
-              dst(cp & 127);
-            else if (cp < 2048)
-              dst(cp >> 6 & 31 | 192), dst(cp & 63 | 128);
-            else if (cp < 65536)
-              dst(cp >> 12 & 15 | 224), dst(cp >> 6 & 63 | 128), dst(cp & 63 | 128);
+          while (cp3 !== null || (cp3 = src()) !== null) {
+            if (cp3 < 128)
+              dst(cp3 & 127);
+            else if (cp3 < 2048)
+              dst(cp3 >> 6 & 31 | 192), dst(cp3 & 63 | 128);
+            else if (cp3 < 65536)
+              dst(cp3 >> 12 & 15 | 224), dst(cp3 >> 6 & 63 | 128), dst(cp3 & 63 | 128);
             else
-              dst(cp >> 18 & 7 | 240), dst(cp >> 12 & 63 | 128), dst(cp >> 6 & 63 | 128), dst(cp & 63 | 128);
-            cp = null;
+              dst(cp3 >> 18 & 7 | 240), dst(cp3 >> 12 & 63 | 128), dst(cp3 >> 6 & 63 | 128), dst(cp3 & 63 | 128);
+            cp3 = null;
           }
         };
         utfx2.decodeUTF8 = function(src, dst) {
@@ -548,43 +1967,43 @@ var require_bcrypt = __commonJS({
             dst(c2);
         };
         utfx2.UTF8toUTF16 = function(src, dst) {
-          var cp = null;
+          var cp3 = null;
           if (typeof src === "number")
-            cp = src, src = /* @__PURE__ */ __name(function() {
+            cp3 = src, src = /* @__PURE__ */ __name(function() {
               return null;
             }, "src");
-          while (cp !== null || (cp = src()) !== null) {
-            if (cp <= 65535)
-              dst(cp);
+          while (cp3 !== null || (cp3 = src()) !== null) {
+            if (cp3 <= 65535)
+              dst(cp3);
             else
-              cp -= 65536, dst((cp >> 10) + 55296), dst(cp % 1024 + 56320);
-            cp = null;
+              cp3 -= 65536, dst((cp3 >> 10) + 55296), dst(cp3 % 1024 + 56320);
+            cp3 = null;
           }
         };
         utfx2.encodeUTF16toUTF8 = function(src, dst) {
-          utfx2.UTF16toUTF8(src, function(cp) {
-            utfx2.encodeUTF8(cp, dst);
+          utfx2.UTF16toUTF8(src, function(cp3) {
+            utfx2.encodeUTF8(cp3, dst);
           });
         };
         utfx2.decodeUTF8toUTF16 = function(src, dst) {
-          utfx2.decodeUTF8(src, function(cp) {
-            utfx2.UTF8toUTF16(cp, dst);
+          utfx2.decodeUTF8(src, function(cp3) {
+            utfx2.UTF8toUTF16(cp3, dst);
           });
         };
-        utfx2.calculateCodePoint = function(cp) {
-          return cp < 128 ? 1 : cp < 2048 ? 2 : cp < 65536 ? 3 : 4;
+        utfx2.calculateCodePoint = function(cp3) {
+          return cp3 < 128 ? 1 : cp3 < 2048 ? 2 : cp3 < 65536 ? 3 : 4;
         };
         utfx2.calculateUTF8 = function(src) {
-          var cp, l = 0;
-          while ((cp = src()) !== null)
-            l += utfx2.calculateCodePoint(cp);
+          var cp3, l = 0;
+          while ((cp3 = src()) !== null)
+            l += utfx2.calculateCodePoint(cp3);
           return l;
         };
         utfx2.calculateUTF16asUTF8 = function(src) {
           var n = 0, l = 0;
-          utfx2.UTF16toUTF8(src, function(cp) {
+          utfx2.UTF16toUTF8(src, function(cp3) {
             ++n;
-            l += utfx2.calculateCodePoint(cp);
+            l += utfx2.calculateCodePoint(cp3);
           });
           return [n, l];
         };
@@ -1651,8 +3070,8 @@ var require_bcrypt = __commonJS({
         1668446532,
         1869963892
       ];
-      function _encipher(lr, off, P, S) {
-        var n, l = lr[off], r = lr[off + 1];
+      function _encipher(lr, off2, P, S) {
+        var n, l = lr[off2], r = lr[off2 + 1];
         l ^= P[0];
         n = S[l >>> 24];
         n += S[256 | l >> 16 & 255];
@@ -1734,8 +3153,8 @@ var require_bcrypt = __commonJS({
         n ^= S[512 | r >> 8 & 255];
         n += S[768 | r & 255];
         l ^= n ^ P[16];
-        lr[off] = r ^ P[BLOWFISH_NUM_ROUNDS + 1];
-        lr[off + 1] = l;
+        lr[off2] = r ^ P[BLOWFISH_NUM_ROUNDS + 1];
+        lr[off2 + 1] = l;
         return lr;
       }
       __name(_encipher, "_encipher");
@@ -1771,7 +3190,7 @@ var require_bcrypt = __commonJS({
         if (rounds < 4 || rounds > 31) {
           err = Error("Illegal number of rounds (4-31): " + rounds);
           if (callback) {
-            nextTick(callback.bind(this, err));
+            nextTick2(callback.bind(this, err));
             return;
           } else
             throw err;
@@ -1779,7 +3198,7 @@ var require_bcrypt = __commonJS({
         if (salt.length !== BCRYPT_SALT_LEN) {
           err = Error("Illegal salt length: " + salt.length + " != " + BCRYPT_SALT_LEN);
           if (callback) {
-            nextTick(callback.bind(this, err));
+            nextTick2(callback.bind(this, err));
             return;
           } else
             throw err;
@@ -1820,7 +3239,7 @@ var require_bcrypt = __commonJS({
               return ret;
           }
           if (callback)
-            nextTick(next);
+            nextTick2(next);
         }
         __name(next, "next");
         if (typeof callback !== "undefined") {
@@ -1838,7 +3257,7 @@ var require_bcrypt = __commonJS({
         if (typeof s !== "string" || typeof salt !== "string") {
           err = Error("Invalid string / salt: Not a string");
           if (callback) {
-            nextTick(callback.bind(this, err));
+            nextTick2(callback.bind(this, err));
             return;
           } else
             throw err;
@@ -1847,7 +3266,7 @@ var require_bcrypt = __commonJS({
         if (salt.charAt(0) !== "$" || salt.charAt(1) !== "2") {
           err = Error("Invalid salt version: " + salt.substring(0, 2));
           if (callback) {
-            nextTick(callback.bind(this, err));
+            nextTick2(callback.bind(this, err));
             return;
           } else
             throw err;
@@ -1859,7 +3278,7 @@ var require_bcrypt = __commonJS({
           if (minor !== "a" && minor !== "b" && minor !== "y" || salt.charAt(3) !== "$") {
             err = Error("Invalid salt revision: " + salt.substring(2, 4));
             if (callback) {
-              nextTick(callback.bind(this, err));
+              nextTick2(callback.bind(this, err));
               return;
             } else
               throw err;
@@ -1869,7 +3288,7 @@ var require_bcrypt = __commonJS({
         if (salt.charAt(offset + 2) > "$") {
           err = Error("Missing salt rounds");
           if (callback) {
-            nextTick(callback.bind(this, err));
+            nextTick2(callback.bind(this, err));
             return;
           } else
             throw err;
@@ -1911,35 +3330,733 @@ var require_bcrypt = __commonJS({
   }
 });
 
-// .wrangler/tmp/bundle-iMmmp8/middleware-loader.entry.ts
-init_strip_cf_connecting_ip_header();
-init_modules_watch_stub();
+// node_modules/unenv/dist/runtime/node/internal/fs/promises.mjs
+var access, copyFile, cp, open, opendir, rename, truncate, rm, rmdir, mkdir, readdir, readlink, symlink, lstat, stat, link, unlink, chmod, lchmod, lchown, chown, utimes, lutimes, realpath, mkdtemp, writeFile, appendFile, readFile, watch, statfs, glob;
+var init_promises = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/fs/promises.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_utils();
+    access = /* @__PURE__ */ notImplemented("fs.access");
+    copyFile = /* @__PURE__ */ notImplemented("fs.copyFile");
+    cp = /* @__PURE__ */ notImplemented("fs.cp");
+    open = /* @__PURE__ */ notImplemented("fs.open");
+    opendir = /* @__PURE__ */ notImplemented("fs.opendir");
+    rename = /* @__PURE__ */ notImplemented("fs.rename");
+    truncate = /* @__PURE__ */ notImplemented("fs.truncate");
+    rm = /* @__PURE__ */ notImplemented("fs.rm");
+    rmdir = /* @__PURE__ */ notImplemented("fs.rmdir");
+    mkdir = /* @__PURE__ */ notImplemented("fs.mkdir");
+    readdir = /* @__PURE__ */ notImplemented("fs.readdir");
+    readlink = /* @__PURE__ */ notImplemented("fs.readlink");
+    symlink = /* @__PURE__ */ notImplemented("fs.symlink");
+    lstat = /* @__PURE__ */ notImplemented("fs.lstat");
+    stat = /* @__PURE__ */ notImplemented("fs.stat");
+    link = /* @__PURE__ */ notImplemented("fs.link");
+    unlink = /* @__PURE__ */ notImplemented("fs.unlink");
+    chmod = /* @__PURE__ */ notImplemented("fs.chmod");
+    lchmod = /* @__PURE__ */ notImplemented("fs.lchmod");
+    lchown = /* @__PURE__ */ notImplemented("fs.lchown");
+    chown = /* @__PURE__ */ notImplemented("fs.chown");
+    utimes = /* @__PURE__ */ notImplemented("fs.utimes");
+    lutimes = /* @__PURE__ */ notImplemented("fs.lutimes");
+    realpath = /* @__PURE__ */ notImplemented("fs.realpath");
+    mkdtemp = /* @__PURE__ */ notImplemented("fs.mkdtemp");
+    writeFile = /* @__PURE__ */ notImplemented("fs.writeFile");
+    appendFile = /* @__PURE__ */ notImplemented("fs.appendFile");
+    readFile = /* @__PURE__ */ notImplemented("fs.readFile");
+    watch = /* @__PURE__ */ notImplemented("fs.watch");
+    statfs = /* @__PURE__ */ notImplemented("fs.statfs");
+    glob = /* @__PURE__ */ notImplemented("fs.glob");
+  }
+});
 
-// .wrangler/tmp/bundle-iMmmp8/middleware-insertion-facade.js
+// node_modules/unenv/dist/runtime/node/internal/fs/constants.mjs
+var constants_exports = {};
+__export(constants_exports, {
+  COPYFILE_EXCL: () => COPYFILE_EXCL,
+  COPYFILE_FICLONE: () => COPYFILE_FICLONE,
+  COPYFILE_FICLONE_FORCE: () => COPYFILE_FICLONE_FORCE,
+  EXTENSIONLESS_FORMAT_JAVASCRIPT: () => EXTENSIONLESS_FORMAT_JAVASCRIPT,
+  EXTENSIONLESS_FORMAT_WASM: () => EXTENSIONLESS_FORMAT_WASM,
+  F_OK: () => F_OK,
+  O_APPEND: () => O_APPEND,
+  O_CREAT: () => O_CREAT,
+  O_DIRECT: () => O_DIRECT,
+  O_DIRECTORY: () => O_DIRECTORY,
+  O_DSYNC: () => O_DSYNC,
+  O_EXCL: () => O_EXCL,
+  O_NOATIME: () => O_NOATIME,
+  O_NOCTTY: () => O_NOCTTY,
+  O_NOFOLLOW: () => O_NOFOLLOW,
+  O_NONBLOCK: () => O_NONBLOCK,
+  O_RDONLY: () => O_RDONLY,
+  O_RDWR: () => O_RDWR,
+  O_SYNC: () => O_SYNC,
+  O_TRUNC: () => O_TRUNC,
+  O_WRONLY: () => O_WRONLY,
+  R_OK: () => R_OK,
+  S_IFBLK: () => S_IFBLK,
+  S_IFCHR: () => S_IFCHR,
+  S_IFDIR: () => S_IFDIR,
+  S_IFIFO: () => S_IFIFO,
+  S_IFLNK: () => S_IFLNK,
+  S_IFMT: () => S_IFMT,
+  S_IFREG: () => S_IFREG,
+  S_IFSOCK: () => S_IFSOCK,
+  S_IRGRP: () => S_IRGRP,
+  S_IROTH: () => S_IROTH,
+  S_IRUSR: () => S_IRUSR,
+  S_IRWXG: () => S_IRWXG,
+  S_IRWXO: () => S_IRWXO,
+  S_IRWXU: () => S_IRWXU,
+  S_IWGRP: () => S_IWGRP,
+  S_IWOTH: () => S_IWOTH,
+  S_IWUSR: () => S_IWUSR,
+  S_IXGRP: () => S_IXGRP,
+  S_IXOTH: () => S_IXOTH,
+  S_IXUSR: () => S_IXUSR,
+  UV_DIRENT_BLOCK: () => UV_DIRENT_BLOCK,
+  UV_DIRENT_CHAR: () => UV_DIRENT_CHAR,
+  UV_DIRENT_DIR: () => UV_DIRENT_DIR,
+  UV_DIRENT_FIFO: () => UV_DIRENT_FIFO,
+  UV_DIRENT_FILE: () => UV_DIRENT_FILE,
+  UV_DIRENT_LINK: () => UV_DIRENT_LINK,
+  UV_DIRENT_SOCKET: () => UV_DIRENT_SOCKET,
+  UV_DIRENT_UNKNOWN: () => UV_DIRENT_UNKNOWN,
+  UV_FS_COPYFILE_EXCL: () => UV_FS_COPYFILE_EXCL,
+  UV_FS_COPYFILE_FICLONE: () => UV_FS_COPYFILE_FICLONE,
+  UV_FS_COPYFILE_FICLONE_FORCE: () => UV_FS_COPYFILE_FICLONE_FORCE,
+  UV_FS_O_FILEMAP: () => UV_FS_O_FILEMAP,
+  UV_FS_SYMLINK_DIR: () => UV_FS_SYMLINK_DIR,
+  UV_FS_SYMLINK_JUNCTION: () => UV_FS_SYMLINK_JUNCTION,
+  W_OK: () => W_OK,
+  X_OK: () => X_OK
+});
+var UV_FS_SYMLINK_DIR, UV_FS_SYMLINK_JUNCTION, O_RDONLY, O_WRONLY, O_RDWR, UV_DIRENT_UNKNOWN, UV_DIRENT_FILE, UV_DIRENT_DIR, UV_DIRENT_LINK, UV_DIRENT_FIFO, UV_DIRENT_SOCKET, UV_DIRENT_CHAR, UV_DIRENT_BLOCK, EXTENSIONLESS_FORMAT_JAVASCRIPT, EXTENSIONLESS_FORMAT_WASM, S_IFMT, S_IFREG, S_IFDIR, S_IFCHR, S_IFBLK, S_IFIFO, S_IFLNK, S_IFSOCK, O_CREAT, O_EXCL, UV_FS_O_FILEMAP, O_NOCTTY, O_TRUNC, O_APPEND, O_DIRECTORY, O_NOATIME, O_NOFOLLOW, O_SYNC, O_DSYNC, O_DIRECT, O_NONBLOCK, S_IRWXU, S_IRUSR, S_IWUSR, S_IXUSR, S_IRWXG, S_IRGRP, S_IWGRP, S_IXGRP, S_IRWXO, S_IROTH, S_IWOTH, S_IXOTH, F_OK, R_OK, W_OK, X_OK, UV_FS_COPYFILE_EXCL, COPYFILE_EXCL, UV_FS_COPYFILE_FICLONE, COPYFILE_FICLONE, UV_FS_COPYFILE_FICLONE_FORCE, COPYFILE_FICLONE_FORCE;
+var init_constants2 = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/fs/constants.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    UV_FS_SYMLINK_DIR = 1;
+    UV_FS_SYMLINK_JUNCTION = 2;
+    O_RDONLY = 0;
+    O_WRONLY = 1;
+    O_RDWR = 2;
+    UV_DIRENT_UNKNOWN = 0;
+    UV_DIRENT_FILE = 1;
+    UV_DIRENT_DIR = 2;
+    UV_DIRENT_LINK = 3;
+    UV_DIRENT_FIFO = 4;
+    UV_DIRENT_SOCKET = 5;
+    UV_DIRENT_CHAR = 6;
+    UV_DIRENT_BLOCK = 7;
+    EXTENSIONLESS_FORMAT_JAVASCRIPT = 0;
+    EXTENSIONLESS_FORMAT_WASM = 1;
+    S_IFMT = 61440;
+    S_IFREG = 32768;
+    S_IFDIR = 16384;
+    S_IFCHR = 8192;
+    S_IFBLK = 24576;
+    S_IFIFO = 4096;
+    S_IFLNK = 40960;
+    S_IFSOCK = 49152;
+    O_CREAT = 64;
+    O_EXCL = 128;
+    UV_FS_O_FILEMAP = 0;
+    O_NOCTTY = 256;
+    O_TRUNC = 512;
+    O_APPEND = 1024;
+    O_DIRECTORY = 65536;
+    O_NOATIME = 262144;
+    O_NOFOLLOW = 131072;
+    O_SYNC = 1052672;
+    O_DSYNC = 4096;
+    O_DIRECT = 16384;
+    O_NONBLOCK = 2048;
+    S_IRWXU = 448;
+    S_IRUSR = 256;
+    S_IWUSR = 128;
+    S_IXUSR = 64;
+    S_IRWXG = 56;
+    S_IRGRP = 32;
+    S_IWGRP = 16;
+    S_IXGRP = 8;
+    S_IRWXO = 7;
+    S_IROTH = 4;
+    S_IWOTH = 2;
+    S_IXOTH = 1;
+    F_OK = 0;
+    R_OK = 4;
+    W_OK = 2;
+    X_OK = 1;
+    UV_FS_COPYFILE_EXCL = 1;
+    COPYFILE_EXCL = 1;
+    UV_FS_COPYFILE_FICLONE = 2;
+    COPYFILE_FICLONE = 2;
+    UV_FS_COPYFILE_FICLONE_FORCE = 4;
+    COPYFILE_FICLONE_FORCE = 4;
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/fs/promises.mjs
+var promises_default;
+var init_promises2 = __esm({
+  "node_modules/unenv/dist/runtime/node/fs/promises.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_promises();
+    init_constants2();
+    init_promises();
+    promises_default = {
+      constants: constants_exports,
+      access,
+      appendFile,
+      chmod,
+      chown,
+      copyFile,
+      cp,
+      glob,
+      lchmod,
+      lchown,
+      link,
+      lstat,
+      lutimes,
+      mkdir,
+      mkdtemp,
+      open,
+      opendir,
+      readFile,
+      readdir,
+      readlink,
+      realpath,
+      rename,
+      rm,
+      rmdir,
+      stat,
+      statfs,
+      symlink,
+      truncate,
+      unlink,
+      utimes,
+      watch,
+      writeFile
+    };
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/fs/classes.mjs
+var Dir, Dirent, Stats, ReadStream2, WriteStream2, FileReadStream, FileWriteStream;
+var init_classes = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/fs/classes.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_utils();
+    Dir = /* @__PURE__ */ notImplementedClass("fs.Dir");
+    Dirent = /* @__PURE__ */ notImplementedClass("fs.Dirent");
+    Stats = /* @__PURE__ */ notImplementedClass("fs.Stats");
+    ReadStream2 = /* @__PURE__ */ notImplementedClass("fs.ReadStream");
+    WriteStream2 = /* @__PURE__ */ notImplementedClass("fs.WriteStream");
+    FileReadStream = ReadStream2;
+    FileWriteStream = WriteStream2;
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/internal/fs/fs.mjs
+function callbackify(fn) {
+  const fnc = /* @__PURE__ */ __name(function(...args) {
+    const cb = args.pop();
+    fn().catch((error3) => cb(error3)).then((val) => cb(void 0, val));
+  }, "fnc");
+  fnc.__promisify__ = fn;
+  fnc.native = fnc;
+  return fnc;
+}
+var access2, appendFile2, chown2, chmod2, copyFile2, cp2, lchown2, lchmod2, link2, lstat2, lutimes2, mkdir2, mkdtemp2, realpath2, open2, opendir2, readdir2, readFile2, readlink2, rename2, rm2, rmdir2, stat2, symlink2, truncate2, unlink2, utimes2, writeFile2, statfs2, close, createReadStream, createWriteStream, exists2, fchown, fchmod, fdatasync, fstat, fsync, ftruncate, futimes, lstatSync, read, readv, realpathSync, statSync, unwatchFile, watch2, watchFile, write, writev, _toUnixTimestamp, openAsBlob, glob2, appendFileSync, accessSync, chownSync, chmodSync, closeSync, copyFileSync, cpSync, existsSync, fchownSync, fchmodSync, fdatasyncSync, fstatSync, fsyncSync, ftruncateSync, futimesSync, lchownSync, lchmodSync, linkSync, lutimesSync, mkdirSync, mkdtempSync, openSync, opendirSync, readdirSync, readSync, readvSync, readFileSync, readlinkSync, renameSync, rmSync, rmdirSync, symlinkSync, truncateSync, unlinkSync, utimesSync, writeFileSync, writeSync, writevSync, statfsSync, globSync;
+var init_fs = __esm({
+  "node_modules/unenv/dist/runtime/node/internal/fs/fs.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_utils();
+    init_promises();
+    __name(callbackify, "callbackify");
+    access2 = callbackify(access);
+    appendFile2 = callbackify(appendFile);
+    chown2 = callbackify(chown);
+    chmod2 = callbackify(chmod);
+    copyFile2 = callbackify(copyFile);
+    cp2 = callbackify(cp);
+    lchown2 = callbackify(lchown);
+    lchmod2 = callbackify(lchmod);
+    link2 = callbackify(link);
+    lstat2 = callbackify(lstat);
+    lutimes2 = callbackify(lutimes);
+    mkdir2 = callbackify(mkdir);
+    mkdtemp2 = callbackify(mkdtemp);
+    realpath2 = callbackify(realpath);
+    open2 = callbackify(open);
+    opendir2 = callbackify(opendir);
+    readdir2 = callbackify(readdir);
+    readFile2 = callbackify(readFile);
+    readlink2 = callbackify(readlink);
+    rename2 = callbackify(rename);
+    rm2 = callbackify(rm);
+    rmdir2 = callbackify(rmdir);
+    stat2 = callbackify(stat);
+    symlink2 = callbackify(symlink);
+    truncate2 = callbackify(truncate);
+    unlink2 = callbackify(unlink);
+    utimes2 = callbackify(utimes);
+    writeFile2 = callbackify(writeFile);
+    statfs2 = callbackify(statfs);
+    close = /* @__PURE__ */ notImplementedAsync("fs.close");
+    createReadStream = /* @__PURE__ */ notImplementedAsync("fs.createReadStream");
+    createWriteStream = /* @__PURE__ */ notImplementedAsync("fs.createWriteStream");
+    exists2 = /* @__PURE__ */ notImplementedAsync("fs.exists");
+    fchown = /* @__PURE__ */ notImplementedAsync("fs.fchown");
+    fchmod = /* @__PURE__ */ notImplementedAsync("fs.fchmod");
+    fdatasync = /* @__PURE__ */ notImplementedAsync("fs.fdatasync");
+    fstat = /* @__PURE__ */ notImplementedAsync("fs.fstat");
+    fsync = /* @__PURE__ */ notImplementedAsync("fs.fsync");
+    ftruncate = /* @__PURE__ */ notImplementedAsync("fs.ftruncate");
+    futimes = /* @__PURE__ */ notImplementedAsync("fs.futimes");
+    lstatSync = /* @__PURE__ */ notImplementedAsync("fs.lstatSync");
+    read = /* @__PURE__ */ notImplementedAsync("fs.read");
+    readv = /* @__PURE__ */ notImplementedAsync("fs.readv");
+    realpathSync = /* @__PURE__ */ notImplementedAsync("fs.realpathSync");
+    statSync = /* @__PURE__ */ notImplementedAsync("fs.statSync");
+    unwatchFile = /* @__PURE__ */ notImplementedAsync("fs.unwatchFile");
+    watch2 = /* @__PURE__ */ notImplementedAsync("fs.watch");
+    watchFile = /* @__PURE__ */ notImplementedAsync("fs.watchFile");
+    write = /* @__PURE__ */ notImplementedAsync("fs.write");
+    writev = /* @__PURE__ */ notImplementedAsync("fs.writev");
+    _toUnixTimestamp = /* @__PURE__ */ notImplementedAsync("fs._toUnixTimestamp");
+    openAsBlob = /* @__PURE__ */ notImplementedAsync("fs.openAsBlob");
+    glob2 = /* @__PURE__ */ notImplementedAsync("fs.glob");
+    appendFileSync = /* @__PURE__ */ notImplemented("fs.appendFileSync");
+    accessSync = /* @__PURE__ */ notImplemented("fs.accessSync");
+    chownSync = /* @__PURE__ */ notImplemented("fs.chownSync");
+    chmodSync = /* @__PURE__ */ notImplemented("fs.chmodSync");
+    closeSync = /* @__PURE__ */ notImplemented("fs.closeSync");
+    copyFileSync = /* @__PURE__ */ notImplemented("fs.copyFileSync");
+    cpSync = /* @__PURE__ */ notImplemented("fs.cpSync");
+    existsSync = /* @__PURE__ */ __name(() => false, "existsSync");
+    fchownSync = /* @__PURE__ */ notImplemented("fs.fchownSync");
+    fchmodSync = /* @__PURE__ */ notImplemented("fs.fchmodSync");
+    fdatasyncSync = /* @__PURE__ */ notImplemented("fs.fdatasyncSync");
+    fstatSync = /* @__PURE__ */ notImplemented("fs.fstatSync");
+    fsyncSync = /* @__PURE__ */ notImplemented("fs.fsyncSync");
+    ftruncateSync = /* @__PURE__ */ notImplemented("fs.ftruncateSync");
+    futimesSync = /* @__PURE__ */ notImplemented("fs.futimesSync");
+    lchownSync = /* @__PURE__ */ notImplemented("fs.lchownSync");
+    lchmodSync = /* @__PURE__ */ notImplemented("fs.lchmodSync");
+    linkSync = /* @__PURE__ */ notImplemented("fs.linkSync");
+    lutimesSync = /* @__PURE__ */ notImplemented("fs.lutimesSync");
+    mkdirSync = /* @__PURE__ */ notImplemented("fs.mkdirSync");
+    mkdtempSync = /* @__PURE__ */ notImplemented("fs.mkdtempSync");
+    openSync = /* @__PURE__ */ notImplemented("fs.openSync");
+    opendirSync = /* @__PURE__ */ notImplemented("fs.opendirSync");
+    readdirSync = /* @__PURE__ */ notImplemented("fs.readdirSync");
+    readSync = /* @__PURE__ */ notImplemented("fs.readSync");
+    readvSync = /* @__PURE__ */ notImplemented("fs.readvSync");
+    readFileSync = /* @__PURE__ */ notImplemented("fs.readFileSync");
+    readlinkSync = /* @__PURE__ */ notImplemented("fs.readlinkSync");
+    renameSync = /* @__PURE__ */ notImplemented("fs.renameSync");
+    rmSync = /* @__PURE__ */ notImplemented("fs.rmSync");
+    rmdirSync = /* @__PURE__ */ notImplemented("fs.rmdirSync");
+    symlinkSync = /* @__PURE__ */ notImplemented("fs.symlinkSync");
+    truncateSync = /* @__PURE__ */ notImplemented("fs.truncateSync");
+    unlinkSync = /* @__PURE__ */ notImplemented("fs.unlinkSync");
+    utimesSync = /* @__PURE__ */ notImplemented("fs.utimesSync");
+    writeFileSync = /* @__PURE__ */ notImplemented("fs.writeFileSync");
+    writeSync = /* @__PURE__ */ notImplemented("fs.writeSync");
+    writevSync = /* @__PURE__ */ notImplemented("fs.writevSync");
+    statfsSync = /* @__PURE__ */ notImplemented("fs.statfsSync");
+    globSync = /* @__PURE__ */ notImplemented("fs.globSync");
+  }
+});
+
+// node_modules/unenv/dist/runtime/node/fs.mjs
+var fs_default;
+var init_fs2 = __esm({
+  "node_modules/unenv/dist/runtime/node/fs.mjs"() {
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_promises2();
+    init_classes();
+    init_fs();
+    init_constants2();
+    init_constants2();
+    init_fs();
+    init_classes();
+    fs_default = {
+      F_OK,
+      R_OK,
+      W_OK,
+      X_OK,
+      constants: constants_exports,
+      promises: promises_default,
+      Dir,
+      Dirent,
+      FileReadStream,
+      FileWriteStream,
+      ReadStream: ReadStream2,
+      Stats,
+      WriteStream: WriteStream2,
+      _toUnixTimestamp,
+      access: access2,
+      accessSync,
+      appendFile: appendFile2,
+      appendFileSync,
+      chmod: chmod2,
+      chmodSync,
+      chown: chown2,
+      chownSync,
+      close,
+      closeSync,
+      copyFile: copyFile2,
+      copyFileSync,
+      cp: cp2,
+      cpSync,
+      createReadStream,
+      createWriteStream,
+      exists: exists2,
+      existsSync,
+      fchmod,
+      fchmodSync,
+      fchown,
+      fchownSync,
+      fdatasync,
+      fdatasyncSync,
+      fstat,
+      fstatSync,
+      fsync,
+      fsyncSync,
+      ftruncate,
+      ftruncateSync,
+      futimes,
+      futimesSync,
+      glob: glob2,
+      lchmod: lchmod2,
+      globSync,
+      lchmodSync,
+      lchown: lchown2,
+      lchownSync,
+      link: link2,
+      linkSync,
+      lstat: lstat2,
+      lstatSync,
+      lutimes: lutimes2,
+      lutimesSync,
+      mkdir: mkdir2,
+      mkdirSync,
+      mkdtemp: mkdtemp2,
+      mkdtempSync,
+      open: open2,
+      openAsBlob,
+      openSync,
+      opendir: opendir2,
+      opendirSync,
+      read,
+      readFile: readFile2,
+      readFileSync,
+      readSync,
+      readdir: readdir2,
+      readdirSync,
+      readlink: readlink2,
+      readlinkSync,
+      readv,
+      readvSync,
+      realpath: realpath2,
+      realpathSync,
+      rename: rename2,
+      renameSync,
+      rm: rm2,
+      rmSync,
+      rmdir: rmdir2,
+      rmdirSync,
+      stat: stat2,
+      statSync,
+      statfs: statfs2,
+      statfsSync,
+      symlink: symlink2,
+      symlinkSync,
+      truncate: truncate2,
+      truncateSync,
+      unlink: unlink2,
+      unlinkSync,
+      unwatchFile,
+      utimes: utimes2,
+      utimesSync,
+      watch: watch2,
+      watchFile,
+      write,
+      writeFile: writeFile2,
+      writeFileSync,
+      writeSync,
+      writev,
+      writevSync
+    };
+  }
+});
+
+// src/lib/podcast/transcript-parser.ts
+var TranscriptParser;
+var init_transcript_parser = __esm({
+  "src/lib/podcast/transcript-parser.ts"() {
+    "use strict";
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    TranscriptParser = class {
+      static parseFullTranscript(jsonContent) {
+        try {
+          const data = JSON.parse(jsonContent);
+          if (!data.segments || !Array.isArray(data.segments)) {
+            throw new Error("Invalid transcript format: missing segments array");
+          }
+          return data.segments.map((segment) => ({
+            startTime: Math.round(segment.start * 1e3),
+            // convert to milliseconds
+            endTime: Math.round(segment.end * 1e3),
+            textOriginal: segment.text.trim(),
+            wordTimings: segment.words?.map((word) => ({
+              word: word.word,
+              start: word.start,
+              end: word.end,
+              confidence: word.score
+            })) || []
+          }));
+        } catch (error3) {
+          throw new Error(`Failed to parse transcript: ${error3 instanceof Error ? error3.message : "Unknown error"}`);
+        }
+      }
+      static extractMetadata(jsonContent) {
+        try {
+          const data = JSON.parse(jsonContent);
+          const totalDuration = data.segments.length > 0 ? Math.max(...data.segments.map((s) => s.end)) : 0;
+          const allWords = data.segments.flatMap((s) => s.words || []);
+          const wordCount = allWords.length;
+          const averageConfidence = wordCount > 0 ? allWords.reduce((sum2, word) => sum2 + word.score, 0) / wordCount : 0;
+          return {
+            totalDuration: Math.round(totalDuration),
+            wordCount,
+            averageConfidence: Math.round(averageConfidence * 1e3) / 1e3
+          };
+        } catch (error3) {
+          throw new Error(`Failed to extract metadata: ${error3 instanceof Error ? error3.message : "Unknown error"}`);
+        }
+      }
+      static validateTranscriptFile(filePath) {
+        return filePath.endsWith("_full.json");
+      }
+    };
+    __name(TranscriptParser, "TranscriptParser");
+  }
+});
+
+// src/lib/podcast/batch-uploader.ts
+var batch_uploader_exports = {};
+__export(batch_uploader_exports, {
+  PodcastBatchUploader: () => PodcastBatchUploader
+});
+import path from "path";
+var PodcastBatchUploader;
+var init_batch_uploader = __esm({
+  "src/lib/podcast/batch-uploader.ts"() {
+    "use strict";
+    init_strip_cf_connecting_ip_header();
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_fs2();
+    init_transcript_parser();
+    PodcastBatchUploader = class {
+      audioDir;
+      subtitleDir;
+      transcriptParser;
+      constructor(audioDir, subtitleDir) {
+        this.audioDir = audioDir;
+        this.subtitleDir = subtitleDir;
+        this.transcriptParser = new TranscriptParser();
+      }
+      async scanAndMatch() {
+        const audioFiles = this.scanAudioFiles();
+        const transcriptFiles = this.scanTranscriptFiles();
+        const matchedFiles = [];
+        for (const audioFile of audioFiles) {
+          const baseName = this.extractBaseName(audioFile);
+          const transcriptFile = transcriptFiles.find(
+            (tf) => this.extractBaseName(tf).includes(baseName) || baseName.includes(this.extractBaseName(tf))
+          );
+          if (transcriptFile) {
+            const audioPath = path.join(this.audioDir, audioFile);
+            const transcriptPath = path.join(this.subtitleDir, transcriptFile);
+            matchedFiles.push({
+              baseName,
+              audioFile: audioPath,
+              transcriptFile: transcriptPath,
+              audioSize: fs_default.statSync(audioPath).size,
+              transcriptSize: fs_default.statSync(transcriptPath).size
+            });
+          }
+        }
+        return matchedFiles;
+      }
+      scanAudioFiles() {
+        if (!fs_default.existsSync(this.audioDir)) {
+          throw new Error(`\u97F3\u9891\u76EE\u5F55\u4E0D\u5B58\u5728: ${this.audioDir}`);
+        }
+        return fs_default.readdirSync(this.audioDir).filter((file) => !file.startsWith(".")).filter((file) => /\.(mp3|wav|m4a)$/i.test(file));
+      }
+      scanTranscriptFiles() {
+        if (!fs_default.existsSync(this.subtitleDir)) {
+          throw new Error(`\u5B57\u5E55\u76EE\u5F55\u4E0D\u5B58\u5728: ${this.subtitleDir}`);
+        }
+        return fs_default.readdirSync(this.subtitleDir).filter((file) => !file.startsWith(".")).filter((file) => file.endsWith("_full.json"));
+      }
+      extractBaseName(filename) {
+        return filename.replace(/\.(mp3|wav|m4a)$/i, "").replace(/_full\.json$/, "").replace(/_\d+$/, "");
+      }
+      async validateFiles(files) {
+        const valid = [];
+        const invalid = [];
+        for (const file of files) {
+          try {
+            if (!fs_default.existsSync(file.audioFile)) {
+              invalid.push(`\u97F3\u9891\u6587\u4EF6\u4E0D\u5B58\u5728: ${file.audioFile}`);
+              continue;
+            }
+            if (!fs_default.existsSync(file.transcriptFile)) {
+              invalid.push(`\u8F6C\u5F55\u6587\u4EF6\u4E0D\u5B58\u5728: ${file.transcriptFile}`);
+              continue;
+            }
+            const isValidTranscript = TranscriptParser.validateTranscriptFile(file.transcriptFile);
+            if (!isValidTranscript) {
+              invalid.push(`\u8F6C\u5F55\u6587\u4EF6\u683C\u5F0F\u65E0\u6548: ${file.transcriptFile}`);
+              continue;
+            }
+            valid.push(file);
+          } catch (error3) {
+            invalid.push(`\u9A8C\u8BC1\u6587\u4EF6\u5931\u8D25 ${file.baseName}: ${error3 instanceof Error ? error3.message : "\u672A\u77E5\u9519\u8BEF"}`);
+          }
+        }
+        return { valid, invalid };
+      }
+      async uploadToR2(file, r2Bucket) {
+        const audioKey = `podcast/audio/${file.baseName}.mp3`;
+        const transcriptKey = `podcast/transcripts/${file.baseName}_full.json`;
+        const audioBuffer = fs_default.readFileSync(file.audioFile);
+        const transcriptBuffer = fs_default.readFileSync(file.transcriptFile);
+        await r2Bucket.put(audioKey, audioBuffer, {
+          httpMetadata: {
+            contentType: "audio/mpeg"
+          }
+        });
+        await r2Bucket.put(transcriptKey, transcriptBuffer, {
+          httpMetadata: {
+            contentType: "application/json"
+          }
+        });
+        return { audioKey, transcriptKey };
+      }
+      async processBatch(files, r2Bucket) {
+        const result = {
+          success: true,
+          processed: 0,
+          failed: 0,
+          errors: [],
+          files: []
+        };
+        for (const file of files) {
+          try {
+            await this.uploadToR2(file, r2Bucket);
+            result.processed++;
+            result.files.push(file);
+          } catch (error3) {
+            result.failed++;
+            result.errors.push(`\u4E0A\u4F20\u5931\u8D25 ${file.baseName}: ${error3 instanceof Error ? error3.message : "\u672A\u77E5\u9519\u8BEF"}`);
+          }
+        }
+        result.success = result.failed === 0;
+        return result;
+      }
+    };
+    __name(PodcastBatchUploader, "PodcastBatchUploader");
+  }
+});
+
+// .wrangler/tmp/bundle-CK2aYe/middleware-loader.entry.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+
+// .wrangler/tmp/bundle-CK2aYe/middleware-insertion-facade.js
+init_strip_cf_connecting_ip_header();
+init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // src/index.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/hono.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/hono-base.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/compose.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
-  return (context, next) => {
+  return (context2, next) => {
     let index = -1;
     return dispatch(0);
     async function dispatch(i) {
@@ -1952,31 +4069,31 @@ var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
       let handler;
       if (middleware[i]) {
         handler = middleware[i][0][0];
-        context.req.routeIndex = i;
+        context2.req.routeIndex = i;
       } else {
         handler = i === middleware.length && next || void 0;
       }
       if (handler) {
         try {
-          res = await handler(context, () => dispatch(i + 1));
+          res = await handler(context2, () => dispatch(i + 1));
         } catch (err) {
           if (err instanceof Error && onError) {
-            context.error = err;
-            res = await onError(err, context);
+            context2.error = err;
+            res = await onError(err, context2);
             isError = true;
           } else {
             throw err;
           }
         }
       } else {
-        if (context.finalized === false && onNotFound) {
-          res = await onNotFound(context);
+        if (context2.finalized === false && onNotFound) {
+          res = await onNotFound(context2);
         }
       }
-      if (res && (context.finalized === false || isError)) {
-        context.res = res;
+      if (res && (context2.finalized === false || isError)) {
+        context2.res = res;
       }
-      return context;
+      return context2;
     }
     __name(dispatch, "dispatch");
   };
@@ -1985,19 +4102,31 @@ var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
 // node_modules/hono/dist/context.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/request.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/request/constants.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var GET_MATCH_RESULT = Symbol();
 
 // node_modules/hono/dist/utils/body.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var parseBody = /* @__PURE__ */ __name(async (request, options = /* @__PURE__ */ Object.create(null)) => {
   const { all = false, dot = false } = options;
   const headers = request instanceof HonoRequest ? request.raw.headers : request.headers;
@@ -2071,26 +4200,29 @@ var handleParsingNestedValues = /* @__PURE__ */ __name((form, key, value) => {
 // node_modules/hono/dist/utils/url.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-var splitPath = /* @__PURE__ */ __name((path) => {
-  const paths = path.split("/");
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+var splitPath = /* @__PURE__ */ __name((path2) => {
+  const paths = path2.split("/");
   if (paths[0] === "") {
     paths.shift();
   }
   return paths;
 }, "splitPath");
 var splitRoutingPath = /* @__PURE__ */ __name((routePath) => {
-  const { groups, path } = extractGroupsFromPath(routePath);
-  const paths = splitPath(path);
+  const { groups, path: path2 } = extractGroupsFromPath(routePath);
+  const paths = splitPath(path2);
   return replaceGroupMarks(paths, groups);
 }, "splitRoutingPath");
-var extractGroupsFromPath = /* @__PURE__ */ __name((path) => {
+var extractGroupsFromPath = /* @__PURE__ */ __name((path2) => {
   const groups = [];
-  path = path.replace(/\{[^}]+\}/g, (match, index) => {
+  path2 = path2.replace(/\{[^}]+\}/g, (match, index) => {
     const mark = `@${index}`;
     groups.push([mark, match]);
     return mark;
   });
-  return { groups, path };
+  return { groups, path: path2 };
 }, "extractGroupsFromPath");
 var replaceGroupMarks = /* @__PURE__ */ __name((paths, groups) => {
   for (let i = groups.length - 1; i >= 0; i--) {
@@ -2145,8 +4277,8 @@ var getPath = /* @__PURE__ */ __name((request) => {
     const charCode = url.charCodeAt(i);
     if (charCode === 37) {
       const queryIndex = url.indexOf("?", i);
-      const path = url.slice(start, queryIndex === -1 ? void 0 : queryIndex);
-      return tryDecodeURI(path.includes("%25") ? path.replace(/%25/g, "%2525") : path);
+      const path2 = url.slice(start, queryIndex === -1 ? void 0 : queryIndex);
+      return tryDecodeURI(path2.includes("%25") ? path2.replace(/%25/g, "%2525") : path2);
     } else if (charCode === 63) {
       break;
     }
@@ -2163,11 +4295,11 @@ var mergePath = /* @__PURE__ */ __name((base, sub, ...rest) => {
   }
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 }, "mergePath");
-var checkOptionalParameter = /* @__PURE__ */ __name((path) => {
-  if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) {
+var checkOptionalParameter = /* @__PURE__ */ __name((path2) => {
+  if (path2.charCodeAt(path2.length - 1) !== 63 || !path2.includes(":")) {
     return null;
   }
-  const segments = path.split("/");
+  const segments = path2.split("/");
   const results = [];
   let basePath = "";
   segments.forEach((segment) => {
@@ -2278,9 +4410,9 @@ var HonoRequest = /* @__PURE__ */ __name(class {
   routeIndex = 0;
   path;
   bodyCache = {};
-  constructor(request, path = "/", matchResult = [[]]) {
+  constructor(request, path2 = "/", matchResult = [[]]) {
     this.raw = request;
-    this.path = path;
+    this.path = path2;
     this.#matchResult = matchResult;
     this.#validatedData = {};
   }
@@ -2383,6 +4515,9 @@ var HonoRequest = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/utils/html.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var HtmlEscapedCallbackPhase = {
   Stringify: 1,
   BeforeStream: 2,
@@ -2394,7 +4529,7 @@ var raw = /* @__PURE__ */ __name((value, callbacks) => {
   escapedString.callbacks = callbacks;
   return escapedString;
 }, "raw");
-var resolveCallback = /* @__PURE__ */ __name(async (str, phase, preserveCallbacks, context, buffer) => {
+var resolveCallback = /* @__PURE__ */ __name(async (str, phase, preserveCallbacks, context2, buffer) => {
   if (typeof str === "object" && !(str instanceof String)) {
     if (!(str instanceof Promise)) {
       str = str.toString();
@@ -2412,9 +4547,9 @@ var resolveCallback = /* @__PURE__ */ __name(async (str, phase, preserveCallback
   } else {
     buffer = [str];
   }
-  const resStr = Promise.all(callbacks.map((c) => c({ phase, buffer, context }))).then(
+  const resStr = Promise.all(callbacks.map((c) => c({ phase, buffer, context: context2 }))).then(
     (res) => Promise.all(
-      res.filter(Boolean).map((str2) => resolveCallback(str2, phase, false, context, buffer))
+      res.filter(Boolean).map((str2) => resolveCallback(str2, phase, false, context2, buffer))
     ).then(() => buffer[0])
   );
   if (preserveCallbacks) {
@@ -2604,6 +4739,9 @@ var Context = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var METHOD_NAME_ALL = "ALL";
 var METHOD_NAME_ALL_LOWERCASE = "all";
 var METHODS = ["get", "post", "put", "delete", "options", "patch"];
@@ -2614,6 +4752,9 @@ var UnsupportedPathError = /* @__PURE__ */ __name(class extends Error {
 // node_modules/hono/dist/utils/constants.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 
 // node_modules/hono/dist/hono-base.js
@@ -2658,8 +4799,8 @@ var Hono = /* @__PURE__ */ __name(class {
         return this;
       };
     });
-    this.on = (method, path, ...handlers) => {
-      for (const p of [path].flat()) {
+    this.on = (method, path2, ...handlers) => {
+      for (const p of [path2].flat()) {
         this.#path = p;
         for (const m of [method].flat()) {
           handlers.map((handler) => {
@@ -2697,8 +4838,8 @@ var Hono = /* @__PURE__ */ __name(class {
   }
   #notFoundHandler = notFoundHandler;
   errorHandler = errorHandler;
-  route(path, app2) {
-    const subApp = this.basePath(path);
+  route(path2, app2) {
+    const subApp = this.basePath(path2);
     app2.routes.map((r) => {
       let handler;
       if (app2.errorHandler === errorHandler) {
@@ -2711,9 +4852,9 @@ var Hono = /* @__PURE__ */ __name(class {
     });
     return this;
   }
-  basePath(path) {
+  basePath(path2) {
     const subApp = this.#clone();
-    subApp._basePath = mergePath(this._basePath, path);
+    subApp._basePath = mergePath(this._basePath, path2);
     return subApp;
   }
   onError = (handler) => {
@@ -2724,7 +4865,7 @@ var Hono = /* @__PURE__ */ __name(class {
     this.#notFoundHandler = handler;
     return this;
   };
-  mount(path, applicationHandler, options) {
+  mount(path2, applicationHandler, options) {
     let replaceRequest;
     let optionHandler;
     if (options) {
@@ -2751,7 +4892,7 @@ var Hono = /* @__PURE__ */ __name(class {
       return [c.env, executionContext];
     };
     replaceRequest ||= (() => {
-      const mergedPath = mergePath(this._basePath, path);
+      const mergedPath = mergePath(this._basePath, path2);
       const pathPrefixLength = mergedPath === "/" ? 0 : mergedPath.length;
       return (request) => {
         const url = new URL(request.url);
@@ -2766,14 +4907,14 @@ var Hono = /* @__PURE__ */ __name(class {
       }
       await next();
     }, "handler");
-    this.#addRoute(METHOD_NAME_ALL, mergePath(path, "*"), handler);
+    this.#addRoute(METHOD_NAME_ALL, mergePath(path2, "*"), handler);
     return this;
   }
-  #addRoute(method, path, handler) {
+  #addRoute(method, path2, handler) {
     method = method.toUpperCase();
-    path = mergePath(this._basePath, path);
-    const r = { basePath: this._basePath, path, method, handler };
-    this.router.add(method, path, [handler, r]);
+    path2 = mergePath(this._basePath, path2);
+    const r = { basePath: this._basePath, path: path2, method, handler };
+    this.router.add(method, path2, [handler, r]);
     this.routes.push(r);
   }
   #handleError(err, c) {
@@ -2782,16 +4923,16 @@ var Hono = /* @__PURE__ */ __name(class {
     }
     throw err;
   }
-  #dispatch(request, executionCtx, env, method) {
+  #dispatch(request, executionCtx, env2, method) {
     if (method === "HEAD") {
-      return (async () => new Response(null, await this.#dispatch(request, executionCtx, env, "GET")))();
+      return (async () => new Response(null, await this.#dispatch(request, executionCtx, env2, "GET")))();
     }
-    const path = this.getPath(request, { env });
-    const matchResult = this.router.match(method, path);
+    const path2 = this.getPath(request, { env: env2 });
+    const matchResult = this.router.match(method, path2);
     const c = new Context(request, {
-      path,
+      path: path2,
       matchResult,
-      env,
+      env: env2,
       executionCtx,
       notFoundHandler: this.#notFoundHandler
     });
@@ -2811,13 +4952,13 @@ var Hono = /* @__PURE__ */ __name(class {
     const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
     return (async () => {
       try {
-        const context = await composed(c);
-        if (!context.finalized) {
+        const context2 = await composed(c);
+        if (!context2.finalized) {
           throw new Error(
             "Context is not finalized. Did you forget to return a Response object or `await next()`?"
           );
         }
-        return context.res;
+        return context2.res;
       } catch (err) {
         return this.#handleError(err, c);
       }
@@ -2850,14 +4991,23 @@ var Hono = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/router/reg-exp-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/router/reg-exp-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/router/reg-exp-router/node.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var LABEL_REG_EXP_STR = "[^/]+";
 var ONLY_WILDCARD_REG_EXP_STR = ".*";
 var TAIL_WILDCARD_REG_EXP_STR = "(?:|/.*)";
@@ -2887,7 +5037,7 @@ var Node = /* @__PURE__ */ __name(class {
   #index;
   #varIndex;
   #children = /* @__PURE__ */ Object.create(null);
-  insert(tokens, index, paramMap, context, pathErrorCheckOnly) {
+  insert(tokens, index, paramMap, context2, pathErrorCheckOnly) {
     if (tokens.length === 0) {
       if (this.#index !== void 0) {
         throw PATH_ERROR;
@@ -2925,7 +5075,7 @@ var Node = /* @__PURE__ */ __name(class {
         }
         node = this.#children[regexpStr] = new Node();
         if (name !== "") {
-          node.#varIndex = context.varIndex++;
+          node.#varIndex = context2.varIndex++;
         }
       }
       if (!pathErrorCheckOnly && name !== "") {
@@ -2945,7 +5095,7 @@ var Node = /* @__PURE__ */ __name(class {
         node = this.#children[token] = new Node();
       }
     }
-    node.insert(restTokens, index, paramMap, context, pathErrorCheckOnly);
+    node.insert(restTokens, index, paramMap, context2, pathErrorCheckOnly);
   }
   buildRegExpStr() {
     const childKeys = Object.keys(this.#children).sort(compareKey);
@@ -2969,15 +5119,18 @@ var Node = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/router/reg-exp-router/trie.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var Trie = /* @__PURE__ */ __name(class {
   #context = { varIndex: 0 };
   #root = new Node();
-  insert(path, index, pathErrorCheckOnly) {
+  insert(path2, index, pathErrorCheckOnly) {
     const paramAssoc = [];
     const groups = [];
     for (let i = 0; ; ) {
       let replaced = false;
-      path = path.replace(/\{[^}]+\}/g, (m) => {
+      path2 = path2.replace(/\{[^}]+\}/g, (m) => {
         const mark = `@\\${i}`;
         groups[i] = [mark, m];
         i++;
@@ -2988,7 +5141,7 @@ var Trie = /* @__PURE__ */ __name(class {
         break;
       }
     }
-    const tokens = path.match(/(?::[^\/]+)|(?:\/\*$)|./g) || [];
+    const tokens = path2.match(/(?::[^\/]+)|(?:\/\*$)|./g) || [];
     for (let i = groups.length - 1; i >= 0; i--) {
       const [mark] = groups[i];
       for (let j = tokens.length - 1; j >= 0; j--) {
@@ -3028,9 +5181,9 @@ var Trie = /* @__PURE__ */ __name(class {
 var emptyParam = [];
 var nullMatcher = [/^$/, [], /* @__PURE__ */ Object.create(null)];
 var wildcardRegExpCache = /* @__PURE__ */ Object.create(null);
-function buildWildcardRegExp(path) {
-  return wildcardRegExpCache[path] ??= new RegExp(
-    path === "*" ? "" : `^${path.replace(
+function buildWildcardRegExp(path2) {
+  return wildcardRegExpCache[path2] ??= new RegExp(
+    path2 === "*" ? "" : `^${path2.replace(
       /\/\*$|([.\\+*[^\]$()])/g,
       (_, metaChar) => metaChar ? `\\${metaChar}` : "(?:|/.*)"
     )}$`
@@ -3054,17 +5207,17 @@ function buildMatcherFromPreprocessedRoutes(routes) {
   );
   const staticMap = /* @__PURE__ */ Object.create(null);
   for (let i = 0, j = -1, len = routesWithStaticPathFlag.length; i < len; i++) {
-    const [pathErrorCheckOnly, path, handlers] = routesWithStaticPathFlag[i];
+    const [pathErrorCheckOnly, path2, handlers] = routesWithStaticPathFlag[i];
     if (pathErrorCheckOnly) {
-      staticMap[path] = [handlers.map(([h]) => [h, /* @__PURE__ */ Object.create(null)]), emptyParam];
+      staticMap[path2] = [handlers.map(([h]) => [h, /* @__PURE__ */ Object.create(null)]), emptyParam];
     } else {
       j++;
     }
     let paramAssoc;
     try {
-      paramAssoc = trie.insert(path, j, pathErrorCheckOnly);
+      paramAssoc = trie.insert(path2, j, pathErrorCheckOnly);
     } catch (e) {
-      throw e === PATH_ERROR ? new UnsupportedPathError(path) : e;
+      throw e === PATH_ERROR ? new UnsupportedPathError(path2) : e;
     }
     if (pathErrorCheckOnly) {
       continue;
@@ -3099,12 +5252,12 @@ function buildMatcherFromPreprocessedRoutes(routes) {
   return [regexp, handlerMap, staticMap];
 }
 __name(buildMatcherFromPreprocessedRoutes, "buildMatcherFromPreprocessedRoutes");
-function findMiddleware(middleware, path) {
+function findMiddleware(middleware, path2) {
   if (!middleware) {
     return void 0;
   }
   for (const k of Object.keys(middleware).sort((a, b) => b.length - a.length)) {
-    if (buildWildcardRegExp(k).test(path)) {
+    if (buildWildcardRegExp(k).test(path2)) {
       return [...middleware[k]];
     }
   }
@@ -3119,7 +5272,7 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
     this.#middleware = { [METHOD_NAME_ALL]: /* @__PURE__ */ Object.create(null) };
     this.#routes = { [METHOD_NAME_ALL]: /* @__PURE__ */ Object.create(null) };
   }
-  add(method, path, handler) {
+  add(method, path2, handler) {
     const middleware = this.#middleware;
     const routes = this.#routes;
     if (!middleware || !routes) {
@@ -3134,18 +5287,18 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
         });
       });
     }
-    if (path === "/*") {
-      path = "*";
+    if (path2 === "/*") {
+      path2 = "*";
     }
-    const paramCount = (path.match(/\/:/g) || []).length;
-    if (/\*$/.test(path)) {
-      const re = buildWildcardRegExp(path);
+    const paramCount = (path2.match(/\/:/g) || []).length;
+    if (/\*$/.test(path2)) {
+      const re = buildWildcardRegExp(path2);
       if (method === METHOD_NAME_ALL) {
         Object.keys(middleware).forEach((m) => {
-          middleware[m][path] ||= findMiddleware(middleware[m], path) || findMiddleware(middleware[METHOD_NAME_ALL], path) || [];
+          middleware[m][path2] ||= findMiddleware(middleware[m], path2) || findMiddleware(middleware[METHOD_NAME_ALL], path2) || [];
         });
       } else {
-        middleware[method][path] ||= findMiddleware(middleware[method], path) || findMiddleware(middleware[METHOD_NAME_ALL], path) || [];
+        middleware[method][path2] ||= findMiddleware(middleware[method], path2) || findMiddleware(middleware[METHOD_NAME_ALL], path2) || [];
       }
       Object.keys(middleware).forEach((m) => {
         if (method === METHOD_NAME_ALL || method === m) {
@@ -3163,36 +5316,36 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
       });
       return;
     }
-    const paths = checkOptionalParameter(path) || [path];
+    const paths = checkOptionalParameter(path2) || [path2];
     for (let i = 0, len = paths.length; i < len; i++) {
-      const path2 = paths[i];
+      const path22 = paths[i];
       Object.keys(routes).forEach((m) => {
         if (method === METHOD_NAME_ALL || method === m) {
-          routes[m][path2] ||= [
-            ...findMiddleware(middleware[m], path2) || findMiddleware(middleware[METHOD_NAME_ALL], path2) || []
+          routes[m][path22] ||= [
+            ...findMiddleware(middleware[m], path22) || findMiddleware(middleware[METHOD_NAME_ALL], path22) || []
           ];
-          routes[m][path2].push([handler, paramCount - len + i + 1]);
+          routes[m][path22].push([handler, paramCount - len + i + 1]);
         }
       });
     }
   }
-  match(method, path) {
+  match(method, path2) {
     clearWildcardRegExpCache();
     const matchers = this.#buildAllMatchers();
-    this.match = (method2, path2) => {
+    this.match = (method2, path22) => {
       const matcher = matchers[method2] || matchers[METHOD_NAME_ALL];
-      const staticMatch = matcher[2][path2];
+      const staticMatch = matcher[2][path22];
       if (staticMatch) {
         return staticMatch;
       }
-      const match = path2.match(matcher[0]);
+      const match = path22.match(matcher[0]);
       if (!match) {
         return [[], emptyParam];
       }
       const index = match.indexOf("", 1);
       return [matcher[1][index], match];
     };
-    return this.match(method, path);
+    return this.match(method, path2);
   }
   #buildAllMatchers() {
     const matchers = /* @__PURE__ */ Object.create(null);
@@ -3206,13 +5359,13 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
     const routes = [];
     let hasOwnRoute = method === METHOD_NAME_ALL;
     [this.#middleware, this.#routes].forEach((r) => {
-      const ownRoute = r[method] ? Object.keys(r[method]).map((path) => [path, r[method][path]]) : [];
+      const ownRoute = r[method] ? Object.keys(r[method]).map((path2) => [path2, r[method][path2]]) : [];
       if (ownRoute.length !== 0) {
         hasOwnRoute ||= true;
         routes.push(...ownRoute);
       } else if (method !== METHOD_NAME_ALL) {
         routes.push(
-          ...Object.keys(r[METHOD_NAME_ALL]).map((path) => [path, r[METHOD_NAME_ALL][path]])
+          ...Object.keys(r[METHOD_NAME_ALL]).map((path2) => [path2, r[METHOD_NAME_ALL][path2]])
         );
       }
     });
@@ -3227,10 +5380,16 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/router/smart-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/router/smart-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var SmartRouter = /* @__PURE__ */ __name(class {
   name = "SmartRouter";
   #routers = [];
@@ -3238,13 +5397,13 @@ var SmartRouter = /* @__PURE__ */ __name(class {
   constructor(init) {
     this.#routers = init.routers;
   }
-  add(method, path, handler) {
+  add(method, path2, handler) {
     if (!this.#routes) {
       throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     }
-    this.#routes.push([method, path, handler]);
+    this.#routes.push([method, path2, handler]);
   }
-  match(method, path) {
+  match(method, path2) {
     if (!this.#routes) {
       throw new Error("Fatal error");
     }
@@ -3259,7 +5418,7 @@ var SmartRouter = /* @__PURE__ */ __name(class {
         for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) {
           router.add(...routes[i2]);
         }
-        res = router.match(method, path);
+        res = router.match(method, path2);
       } catch (e) {
         if (e instanceof UnsupportedPathError) {
           continue;
@@ -3288,14 +5447,23 @@ var SmartRouter = /* @__PURE__ */ __name(class {
 // node_modules/hono/dist/router/trie-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/router/trie-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/router/trie-router/node.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var emptyParams = /* @__PURE__ */ Object.create(null);
 var Node2 = /* @__PURE__ */ __name(class {
   #methods;
@@ -3313,10 +5481,10 @@ var Node2 = /* @__PURE__ */ __name(class {
     }
     this.#patterns = [];
   }
-  insert(method, path, handler) {
+  insert(method, path2, handler) {
     this.#order = ++this.#order;
     let curNode = this;
-    const parts = splitRoutingPath(path);
+    const parts = splitRoutingPath(path2);
     const possibleKeys = [];
     for (let i = 0, len = parts.length; i < len; i++) {
       const p = parts[i];
@@ -3367,12 +5535,12 @@ var Node2 = /* @__PURE__ */ __name(class {
     }
     return handlerSets;
   }
-  search(method, path) {
+  search(method, path2) {
     const handlerSets = [];
     this.#params = emptyParams;
     const curNode = this;
     let curNodes = [curNode];
-    const parts = splitPath(path);
+    const parts = splitPath(path2);
     const curNodesQueue = [];
     for (let i = 0, len = parts.length; i < len; i++) {
       const part = parts[i];
@@ -3460,18 +5628,18 @@ var TrieRouter = /* @__PURE__ */ __name(class {
   constructor() {
     this.#node = new Node2();
   }
-  add(method, path, handler) {
-    const results = checkOptionalParameter(path);
+  add(method, path2, handler) {
+    const results = checkOptionalParameter(path2);
     if (results) {
       for (let i = 0, len = results.length; i < len; i++) {
         this.#node.insert(method, results[i], handler);
       }
       return;
     }
-    this.#node.insert(method, path, handler);
+    this.#node.insert(method, path2, handler);
   }
-  match(method, path) {
-    return this.#node.search(method, path);
+  match(method, path2) {
+    return this.#node.search(method, path2);
   }
 }, "TrieRouter");
 
@@ -3488,6 +5656,9 @@ var Hono2 = /* @__PURE__ */ __name(class extends Hono {
 // node_modules/hono/dist/middleware/cors/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var cors = /* @__PURE__ */ __name((options) => {
   const defaults = {
     origin: "*",
@@ -3578,22 +5749,37 @@ var cors = /* @__PURE__ */ __name((options) => {
 // node_modules/@hono/zod-validator/dist/esm/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/validator/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/validator/validator.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/helper/cookie/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/cookie.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var validCookieNameRegEx = /^[\w!#$%&'*.^`|~+-]+$/;
 var validCookieValueRegEx = /^[ !#-:<-[\]-~]*$/;
 var parse = /* @__PURE__ */ __name((cookie, name) => {
@@ -3652,6 +5838,9 @@ var getCookie = /* @__PURE__ */ __name((c, key, prefix) => {
 // node_modules/hono/dist/http-exception.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var HTTPException = /* @__PURE__ */ __name(class extends Error {
   res;
   status;
@@ -3677,10 +5866,16 @@ var HTTPException = /* @__PURE__ */ __name(class extends Error {
 // node_modules/hono/dist/utils/buffer.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/crypto.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/buffer.js
 var bufferToFormData = /* @__PURE__ */ __name((arrayBuffer, contentType) => {
@@ -3799,10 +5994,16 @@ var zValidator = /* @__PURE__ */ __name((target, schema, hook) => (
 // node_modules/drizzle-orm/d1/driver.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/entity.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var entityKind = Symbol.for("drizzle:entityKind");
 var hasOwnEntityKind = Symbol.for("drizzle:hasOwnEntityKind");
 function is(value, type) {
@@ -3833,6 +6034,9 @@ __name(is, "is");
 // node_modules/drizzle-orm/logger.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a;
 var ConsoleLogWriter = class {
   write(message) {
@@ -3845,8 +6049,8 @@ __publicField(ConsoleLogWriter, _a, "ConsoleLogWriter");
 var _a2;
 var DefaultLogger = class {
   writer;
-  constructor(config) {
-    this.writer = config?.writer ?? new ConsoleLogWriter();
+  constructor(config2) {
+    this.writer = config2?.writer ?? new ConsoleLogWriter();
   }
   logQuery(query, params) {
     const stringifiedParams = params.map((p) => {
@@ -3875,10 +6079,16 @@ __publicField(NoopLogger, _a3, "NoopLogger");
 // node_modules/drizzle-orm/relations.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var TableName = Symbol.for("drizzle:Name");
 var Schema = Symbol.for("drizzle:Schema");
 var Columns = Symbol.for("drizzle:Columns");
@@ -3936,37 +6146,40 @@ __publicField(Table, "Symbol", {
   IsAlias,
   ExtraConfigBuilder
 });
-function getTableName(table) {
-  return table[TableName];
+function getTableName(table3) {
+  return table3[TableName];
 }
 __name(getTableName, "getTableName");
-function getTableUniqueName(table) {
-  return `${table[Schema] ?? "public"}.${table[TableName]}`;
+function getTableUniqueName(table3) {
+  return `${table3[Schema] ?? "public"}.${table3[TableName]}`;
 }
 __name(getTableUniqueName, "getTableUniqueName");
 
 // node_modules/drizzle-orm/column.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a5;
 var Column = class {
-  constructor(table, config) {
-    this.table = table;
-    this.config = config;
-    this.name = config.name;
-    this.notNull = config.notNull;
-    this.default = config.default;
-    this.defaultFn = config.defaultFn;
-    this.onUpdateFn = config.onUpdateFn;
-    this.hasDefault = config.hasDefault;
-    this.primary = config.primaryKey;
-    this.isUnique = config.isUnique;
-    this.uniqueName = config.uniqueName;
-    this.uniqueType = config.uniqueType;
-    this.dataType = config.dataType;
-    this.columnType = config.columnType;
-    this.generated = config.generated;
-    this.generatedIdentity = config.generatedIdentity;
+  constructor(table3, config2) {
+    this.table = table3;
+    this.config = config2;
+    this.name = config2.name;
+    this.notNull = config2.notNull;
+    this.default = config2.default;
+    this.defaultFn = config2.defaultFn;
+    this.onUpdateFn = config2.onUpdateFn;
+    this.hasDefault = config2.hasDefault;
+    this.primary = config2.primaryKey;
+    this.isUnique = config2.isUnique;
+    this.uniqueName = config2.uniqueName;
+    this.uniqueType = config2.uniqueType;
+    this.dataType = config2.dataType;
+    this.columnType = config2.columnType;
+    this.generated = config2.generated;
+    this.generatedIdentity = config2.generatedIdentity;
   }
   name;
   primary;
@@ -4002,10 +6215,16 @@ __publicField(Column, _a5, "Column");
 // node_modules/drizzle-orm/pg-core/primary-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/pg-core/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var InlineForeignKeys = Symbol.for("drizzle:PgInlineForeignKeys");
 var _a6;
 var PgTable = class extends Table {
@@ -4033,8 +6252,8 @@ var PrimaryKeyBuilder = class {
     this.name = name;
   }
   /** @internal */
-  build(table) {
-    return new PrimaryKey(table, this.columns, this.name);
+  build(table3) {
+    return new PrimaryKey(table3, this.columns, this.name);
   }
 };
 __name(PrimaryKeyBuilder, "PrimaryKeyBuilder");
@@ -4042,8 +6261,8 @@ _a7 = entityKind;
 __publicField(PrimaryKeyBuilder, _a7, "PgPrimaryKeyBuilder");
 var _a8;
 var PrimaryKey = class {
-  constructor(table, columns, name) {
-    this.table = table;
+  constructor(table3, columns, name) {
+    this.table = table3;
     this.columns = columns;
     this.name = name;
   }
@@ -4060,22 +6279,37 @@ __publicField(PrimaryKey, _a8, "PgPrimaryKey");
 // node_modules/drizzle-orm/sql/expressions/conditions.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/sql/sql.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/pg-core/columns/enum.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/pg-core/columns/common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/column-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a9;
 var ColumnBuilder = class {
   config;
@@ -4178,6 +6412,9 @@ __publicField(ColumnBuilder, _a9, "ColumnBuilder");
 // node_modules/drizzle-orm/pg-core/foreign-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a10;
 var ForeignKeyBuilder = class {
   /** @internal */
@@ -4186,9 +6423,9 @@ var ForeignKeyBuilder = class {
   _onUpdate = "no action";
   /** @internal */
   _onDelete = "no action";
-  constructor(config, actions) {
+  constructor(config2, actions) {
     this.reference = () => {
-      const { name, columns, foreignColumns } = config();
+      const { name, columns, foreignColumns } = config2();
       return { name, columns, foreignTable: foreignColumns[0].table, foreignColumns };
     };
     if (actions) {
@@ -4205,8 +6442,8 @@ var ForeignKeyBuilder = class {
     return this;
   }
   /** @internal */
-  build(table) {
-    return new ForeignKey(table, this);
+  build(table3) {
+    return new ForeignKey(table3, this);
   }
 };
 __name(ForeignKeyBuilder, "ForeignKeyBuilder");
@@ -4214,8 +6451,8 @@ _a10 = entityKind;
 __publicField(ForeignKeyBuilder, _a10, "PgForeignKeyBuilder");
 var _a11;
 var ForeignKey = class {
-  constructor(table, builder) {
-    this.table = table;
+  constructor(table3, builder) {
+    this.table = table3;
     this.reference = builder.reference;
     this.onUpdate = builder._onUpdate;
     this.onDelete = builder._onDelete;
@@ -4243,6 +6480,9 @@ __publicField(ForeignKey, _a11, "PgForeignKey");
 // node_modules/drizzle-orm/tracing-utils.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 function iife(fn, ...args) {
   return fn(...args);
 }
@@ -4251,8 +6491,11 @@ __name(iife, "iife");
 // node_modules/drizzle-orm/pg-core/unique-constraint.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-function uniqueKeyName(table, columns) {
-  return `${table[PgTable.Symbol.Name]}_${columns.join("_")}_unique`;
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+function uniqueKeyName(table3, columns) {
+  return `${table3[PgTable.Symbol.Name]}_${columns.join("_")}_unique`;
 }
 __name(uniqueKeyName, "uniqueKeyName");
 var _a12;
@@ -4270,8 +6513,8 @@ var UniqueConstraintBuilder = class {
     return this;
   }
   /** @internal */
-  build(table) {
-    return new UniqueConstraint(table, this.columns, this.nullsNotDistinctConfig, this.name);
+  build(table3) {
+    return new UniqueConstraint(table3, this.columns, this.nullsNotDistinctConfig, this.name);
   }
 };
 __name(UniqueConstraintBuilder, "UniqueConstraintBuilder");
@@ -4293,8 +6536,8 @@ _a13 = entityKind;
 __publicField(UniqueOnConstraintBuilder, _a13, "PgUniqueOnConstraintBuilder");
 var _a14;
 var UniqueConstraint = class {
-  constructor(table, columns, nullsNotDistinct, name) {
-    this.table = table;
+  constructor(table3, columns, nullsNotDistinct, name) {
+    this.table = table3;
     this.columns = columns;
     this.name = name ?? uniqueKeyName(this.table, this.columns.map((column) => column.name));
     this.nullsNotDistinct = nullsNotDistinct;
@@ -4313,6 +6556,9 @@ __publicField(UniqueConstraint, _a14, "PgUniqueConstraint");
 // node_modules/drizzle-orm/pg-core/utils/array.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 function parsePgArrayValue(arrayString, startFrom, inQuotes) {
   for (let i = startFrom; i < arrayString.length; i++) {
     const char = arrayString[i];
@@ -4403,10 +6649,10 @@ var PgColumnBuilder = class extends ColumnBuilder {
     this.foreignKeyConfigs.push({ ref, actions });
     return this;
   }
-  unique(name, config) {
+  unique(name, config2) {
     this.config.isUnique = true;
     this.config.uniqueName = name;
-    this.config.uniqueType = config?.nulls;
+    this.config.uniqueType = config2?.nulls;
     return this;
   }
   generatedAlwaysAs(as) {
@@ -4418,7 +6664,7 @@ var PgColumnBuilder = class extends ColumnBuilder {
     return this;
   }
   /** @internal */
-  buildForeignKeys(column, table) {
+  buildForeignKeys(column, table3) {
     return this.foreignKeyConfigs.map(({ ref, actions }) => {
       return iife(
         (ref2, actions2) => {
@@ -4432,7 +6678,7 @@ var PgColumnBuilder = class extends ColumnBuilder {
           if (actions2.onDelete) {
             builder.onDelete(actions2.onDelete);
           }
-          return builder.build(table);
+          return builder.build(table3);
         },
         ref,
         actions
@@ -4440,8 +6686,8 @@ var PgColumnBuilder = class extends ColumnBuilder {
     });
   }
   /** @internal */
-  buildExtraConfigColumn(table) {
-    return new ExtraConfigColumn(table, this.config);
+  buildExtraConfigColumn(table3) {
+    return new ExtraConfigColumn(table3, this.config);
   }
 };
 __name(PgColumnBuilder, "PgColumnBuilder");
@@ -4449,12 +6695,12 @@ _a15 = entityKind;
 __publicField(PgColumnBuilder, _a15, "PgColumnBuilder");
 var _a16;
 var PgColumn = class extends Column {
-  constructor(table, config) {
-    if (!config.uniqueName) {
-      config.uniqueName = uniqueKeyName(table, [config.name]);
+  constructor(table3, config2) {
+    if (!config2.uniqueName) {
+      config2.uniqueName = uniqueKeyName(table3, [config2.name]);
     }
-    super(table, config);
-    this.table = table;
+    super(table3, config2);
+    this.table = table3;
   }
 };
 __name(PgColumn, "PgColumn");
@@ -4550,10 +6796,10 @@ var PgArrayBuilder = class extends PgColumnBuilder {
     this.config.size = size;
   }
   /** @internal */
-  build(table) {
-    const baseColumn = this.config.baseBuilder.build(table);
+  build(table3) {
+    const baseColumn = this.config.baseBuilder.build(table3);
     return new PgArray(
-      table,
+      table3,
       this.config,
       baseColumn
     );
@@ -4564,11 +6810,11 @@ _a19 = entityKind;
 __publicField(PgArrayBuilder, _a19, "PgArrayBuilder");
 var _a20;
 var _PgArray = class extends PgColumn {
-  constructor(table, config, baseColumn, range) {
-    super(table, config);
+  constructor(table3, config2, baseColumn, range) {
+    super(table3, config2);
     this.baseColumn = baseColumn;
     this.range = range;
-    this.size = config.size;
+    this.size = config2.size;
   }
   size;
   getSQLType() {
@@ -4607,9 +6853,9 @@ var PgEnumColumnBuilder = class extends PgColumnBuilder {
     this.config.enum = enumInstance;
   }
   /** @internal */
-  build(table) {
+  build(table3) {
     return new PgEnumColumn(
-      table,
+      table3,
       this.config
     );
   }
@@ -4621,9 +6867,9 @@ var _a22;
 var PgEnumColumn = class extends PgColumn {
   enum = this.config.enum;
   enumValues = this.config.enum.enumValues;
-  constructor(table, config) {
-    super(table, config);
-    this.enum = config.enum;
+  constructor(table3, config2) {
+    super(table3, config2);
+    this.enum = config2.enum;
   }
   getSQLType() {
     return this.enum.enumName;
@@ -4636,12 +6882,15 @@ __publicField(PgEnumColumn, _a22, "PgEnumColumn");
 // node_modules/drizzle-orm/subquery.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a23;
 var Subquery = class {
-  constructor(sql2, selection, alias, isWith = false) {
+  constructor(sql3, selection, alias, isWith = false) {
     this._ = {
       brand: "Subquery",
-      sql: sql2,
+      sql: sql3,
       selectedFields: selection,
       alias,
       isWith
@@ -4664,11 +6913,17 @@ __publicField(WithSubquery, _a24, "WithSubquery");
 // node_modules/drizzle-orm/tracing.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/version.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-var version = "0.33.0";
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+var version2 = "0.33.0";
 
 // node_modules/drizzle-orm/tracing.js
 var otel;
@@ -4679,7 +6934,7 @@ var tracer = {
       return fn();
     }
     if (!rawTracer) {
-      rawTracer = otel.trace.getTracer("drizzle-orm", version);
+      rawTracer = otel.trace.getTracer("drizzle-orm", version2);
     }
     return iife(
       (otel2, rawTracer2) => rawTracer2.startActiveSpan(
@@ -4708,6 +6963,9 @@ var tracer = {
 // node_modules/drizzle-orm/view-common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var ViewBaseConfig = Symbol.for("drizzle:ViewBaseConfig");
 
 // node_modules/drizzle-orm/sql/sql.js
@@ -4761,9 +7019,9 @@ var _SQL = class {
     this.queryChunks.push(...query.queryChunks);
     return this;
   }
-  toQuery(config) {
+  toQuery(config2) {
     return tracer.startActiveSpan("drizzle.buildSQL", (span) => {
-      const query = this.buildQueryFromSourceParams(this.queryChunks, config);
+      const query = this.buildQueryFromSourceParams(this.queryChunks, config2);
       span?.setAttributes({
         "drizzle.query.text": query.sql,
         "drizzle.query.params": JSON.stringify(query.params)
@@ -4772,7 +7030,7 @@ var _SQL = class {
     });
   }
   buildQueryFromSourceParams(chunks, _config) {
-    const config = Object.assign({}, _config, {
+    const config2 = Object.assign({}, _config, {
       inlineParams: _config.inlineParams || this.shouldInlineParams,
       paramStartIndex: _config.paramStartIndex || { value: 0 }
     });
@@ -4782,7 +7040,7 @@ var _SQL = class {
       prepareTyping,
       inlineParams,
       paramStartIndex
-    } = config;
+    } = config2;
     return mergeQueries(chunks.map((chunk) => {
       if (is(chunk, StringChunk)) {
         return { sql: chunk.value.join(""), params: [] };
@@ -4802,11 +7060,11 @@ var _SQL = class {
           }
         }
         result.push(new StringChunk(")"));
-        return this.buildQueryFromSourceParams(result, config);
+        return this.buildQueryFromSourceParams(result, config2);
       }
       if (is(chunk, _SQL)) {
         return this.buildQueryFromSourceParams(chunk.queryChunks, {
-          ...config,
+          ...config2,
           inlineParams: inlineParams || chunk.shouldInlineParams
         });
       }
@@ -4838,10 +7096,10 @@ var _SQL = class {
         }
         const mappedValue = chunk.value === null ? null : chunk.encoder.mapToDriverValue(chunk.value);
         if (is(mappedValue, _SQL)) {
-          return this.buildQueryFromSourceParams([mappedValue], config);
+          return this.buildQueryFromSourceParams([mappedValue], config2);
         }
         if (inlineParams) {
-          return { sql: this.mapInlineParam(mappedValue, config), params: [] };
+          return { sql: this.mapInlineParam(mappedValue, config2), params: [] };
         }
         let typings = ["none"];
         if (prepareTyping) {
@@ -4864,7 +7122,7 @@ var _SQL = class {
           chunk._.sql,
           new StringChunk(") "),
           new Name(chunk._.alias)
-        ], config);
+        ], config2);
       }
       if (isPgEnum(chunk)) {
         if (chunk.schema) {
@@ -4874,16 +7132,16 @@ var _SQL = class {
       }
       if (isSQLWrapper(chunk)) {
         if (chunk.shouldOmitSQLParens?.()) {
-          return this.buildQueryFromSourceParams([chunk.getSQL()], config);
+          return this.buildQueryFromSourceParams([chunk.getSQL()], config2);
         }
         return this.buildQueryFromSourceParams([
           new StringChunk("("),
           chunk.getSQL(),
           new StringChunk(")")
-        ], config);
+        ], config2);
       }
       if (inlineParams) {
-        return { sql: this.mapInlineParam(chunk, config), params: [] };
+        return { sql: this.mapInlineParam(chunk, config2), params: [] };
       }
       return { sql: escapeParam(paramStartIndex.value++, chunk), params: [chunk], typings: ["none"] };
     }));
@@ -4994,22 +7252,22 @@ function sql(strings, ...params) {
   return new SQL(queryChunks);
 }
 __name(sql, "sql");
-((sql2) => {
+((sql22) => {
   function empty() {
     return new SQL([]);
   }
   __name(empty, "empty");
-  sql2.empty = empty;
+  sql22.empty = empty;
   function fromList(list) {
     return new SQL(list);
   }
   __name(fromList, "fromList");
-  sql2.fromList = fromList;
+  sql22.fromList = fromList;
   function raw2(str) {
     return new SQL([new StringChunk(str)]);
   }
   __name(raw2, "raw");
-  sql2.raw = raw2;
+  sql22.raw = raw2;
   function join(chunks, separator) {
     const result = [];
     for (const [i, chunk] of chunks.entries()) {
@@ -5021,27 +7279,27 @@ __name(sql, "sql");
     return new SQL(result);
   }
   __name(join, "join");
-  sql2.join = join;
+  sql22.join = join;
   function identifier(value) {
     return new Name(value);
   }
   __name(identifier, "identifier");
-  sql2.identifier = identifier;
+  sql22.identifier = identifier;
   function placeholder2(name2) {
     return new Placeholder(name2);
   }
   __name(placeholder2, "placeholder2");
-  sql2.placeholder = placeholder2;
+  sql22.placeholder = placeholder2;
   function param2(value, encoder) {
     return new Param(value, encoder);
   }
   __name(param2, "param2");
-  sql2.param = param2;
+  sql22.param = param2;
 })(sql || (sql = {}));
 ((SQL2) => {
   class Aliased {
-    constructor(sql2, fieldAlias) {
-      this.sql = sql2;
+    constructor(sql22, fieldAlias) {
+      this.sql = sql22;
       this.fieldAlias = fieldAlias;
     }
     static [entityKind] = "SQL.Aliased";
@@ -5253,6 +7511,9 @@ __name(notIlike, "notIlike");
 // node_modules/drizzle-orm/sql/expressions/select.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 function asc(column) {
   return sql`${column} asc`;
 }
@@ -5279,9 +7540,9 @@ _a32 = entityKind;
 __publicField(Relation, _a32, "Relation");
 var _a33;
 var Relations = class {
-  constructor(table, config) {
-    this.table = table;
-    this.config = config;
+  constructor(table3, config2) {
+    this.table = table3;
+    this.config = config2;
   }
 };
 __name(Relations, "Relations");
@@ -5289,9 +7550,9 @@ _a33 = entityKind;
 __publicField(Relations, _a33, "Relations");
 var _a34;
 var _One = class extends Relation {
-  constructor(sourceTable, referencedTable, config, isNullable) {
-    super(sourceTable, referencedTable, config?.relationName);
-    this.config = config;
+  constructor(sourceTable, referencedTable, config2, isNullable) {
+    super(sourceTable, referencedTable, config2?.relationName);
+    this.config = config2;
     this.isNullable = isNullable;
   }
   withFieldName(fieldName) {
@@ -5311,9 +7572,9 @@ _a34 = entityKind;
 __publicField(One, _a34, "One");
 var _a35;
 var _Many = class extends Relation {
-  constructor(sourceTable, referencedTable, config) {
-    super(sourceTable, referencedTable, config?.relationName);
-    this.config = config;
+  constructor(sourceTable, referencedTable, config2) {
+    super(sourceTable, referencedTable, config2?.relationName);
+    this.config = config2;
   }
   withFieldName(fieldName) {
     const relation = new _Many(
@@ -5429,19 +7690,19 @@ function extractTablesRelationalConfig(schema, configHelpers) {
 }
 __name(extractTablesRelationalConfig, "extractTablesRelationalConfig");
 function createOne(sourceTable) {
-  return /* @__PURE__ */ __name(function one(table, config) {
+  return /* @__PURE__ */ __name(function one(table3, config2) {
     return new One(
       sourceTable,
-      table,
-      config,
-      config?.fields.reduce((res, f) => res && f.notNull, true) ?? false
+      table3,
+      config2,
+      config2?.fields.reduce((res, f) => res && f.notNull, true) ?? false
     );
   }, "one");
 }
 __name(createOne, "createOne");
 function createMany(sourceTable) {
-  return /* @__PURE__ */ __name(function many(referencedTable, config) {
-    return new Many(sourceTable, referencedTable, config);
+  return /* @__PURE__ */ __name(function many(referencedTable, config2) {
+    return new Many(sourceTable, referencedTable, config2);
   }, "many");
 }
 __name(createMany, "createMany");
@@ -5548,18 +7809,27 @@ __name(mapRelationalRow, "mapRelationalRow");
 // node_modules/drizzle-orm/sqlite-core/db.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/selection-proxy.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/alias.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a36;
 var ColumnAliasProxyHandler = class {
-  constructor(table) {
-    this.table = table;
+  constructor(table3) {
+    this.table = table3;
   }
   get(columnObj, prop) {
     if (prop === "table") {
@@ -5633,8 +7903,8 @@ var RelationTableAliasProxyHandler = class {
 __name(RelationTableAliasProxyHandler, "RelationTableAliasProxyHandler");
 _a38 = entityKind;
 __publicField(RelationTableAliasProxyHandler, _a38, "RelationTableAliasProxyHandler");
-function aliasedTable(table, tableAlias) {
-  return new Proxy(table, new TableAliasProxyHandler(tableAlias, false));
+function aliasedTable(table3, tableAlias) {
+  return new Proxy(table3, new TableAliasProxyHandler(tableAlias, false));
 }
 __name(aliasedTable, "aliasedTable");
 function aliasedTableColumn(column, tableAlias) {
@@ -5668,8 +7938,8 @@ __name(mapColumnsInSQLToAlias, "mapColumnsInSQLToAlias");
 var _a39;
 var _SelectionProxyHandler = class {
   config;
-  constructor(config) {
-    this.config = { ...config };
+  constructor(config2) {
+    this.config = { ...config2 };
   }
   get(subquery, prop) {
     if (prop === "_") {
@@ -5739,10 +8009,16 @@ __publicField(SelectionProxyHandler, _a39, "SelectionProxyHandler");
 // node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/query-promise.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a40;
 var QueryPromise = class {
   [(_a40 = entityKind, Symbol.toStringTag)] = "QueryPromise";
@@ -5771,6 +8047,9 @@ __publicField(QueryPromise, _a40, "QueryPromise");
 // node_modules/drizzle-orm/sqlite-core/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var InlineForeignKeys2 = Symbol.for("drizzle:SQLiteInlineForeignKeys");
 var _a41;
 var SQLiteTable = class extends Table {
@@ -5797,13 +8076,13 @@ function sqliteTableBase(name, columns, extraConfig, schema, baseName = name) {
       return [name2, column];
     })
   );
-  const table = Object.assign(rawTable, builtColumns);
-  table[Table.Symbol.Columns] = builtColumns;
-  table[Table.Symbol.ExtraConfigColumns] = builtColumns;
+  const table3 = Object.assign(rawTable, builtColumns);
+  table3[Table.Symbol.Columns] = builtColumns;
+  table3[Table.Symbol.ExtraConfigColumns] = builtColumns;
   if (extraConfig) {
-    table[SQLiteTable.Symbol.ExtraConfigBuilder] = extraConfig;
+    table3[SQLiteTable.Symbol.ExtraConfigBuilder] = extraConfig;
   }
-  return table;
+  return table3;
 }
 __name(sqliteTableBase, "sqliteTableBase");
 var sqliteTable = /* @__PURE__ */ __name((name, columns, extraConfig) => {
@@ -5813,10 +8092,13 @@ var sqliteTable = /* @__PURE__ */ __name((name, columns, extraConfig) => {
 // node_modules/drizzle-orm/utils.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 function mapResultRow(columns, row, joinsNotNullableMap) {
   const nullifyMap = {};
   const result = columns.reduce(
-    (result2, { path, field }, columnIndex) => {
+    (result2, { path: path2, field }, columnIndex) => {
       let decoder;
       if (is(field, Column)) {
         decoder = field;
@@ -5826,8 +8108,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         decoder = field.sql.decoder;
       }
       let node = result2;
-      for (const [pathChunkIndex, pathChunk] of path.entries()) {
-        if (pathChunkIndex < path.length - 1) {
+      for (const [pathChunkIndex, pathChunk] of path2.entries()) {
+        if (pathChunkIndex < path2.length - 1) {
           if (!(pathChunk in node)) {
             node[pathChunk] = {};
           }
@@ -5835,8 +8117,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         } else {
           const rawValue = row[columnIndex];
           const value = node[pathChunk] = rawValue === null ? null : decoder.mapFromDriverValue(rawValue);
-          if (joinsNotNullableMap && is(field, Column) && path.length === 2) {
-            const objectName = path[0];
+          if (joinsNotNullableMap && is(field, Column) && path2.length === 2) {
+            const objectName = path2[0];
             if (!(objectName in nullifyMap)) {
               nullifyMap[objectName] = value === null ? getTableName(field.table) : false;
             } else if (typeof nullifyMap[objectName] === "string" && nullifyMap[objectName] !== getTableName(field.table)) {
@@ -5890,12 +8172,12 @@ function haveSameKeys(left, right) {
   return true;
 }
 __name(haveSameKeys, "haveSameKeys");
-function mapUpdateSet(table, values) {
+function mapUpdateSet(table3, values) {
   const entries = Object.entries(values).filter(([, value]) => value !== void 0).map(([key, value]) => {
     if (is(value, SQL)) {
       return [key, value];
     } else {
-      return [key, new Param(value, table[Table.Symbol.Columns][key])];
+      return [key, new Param(value, table3[Table.Symbol.Columns][key])];
     }
   });
   if (entries.length === 0) {
@@ -5918,24 +8200,24 @@ function applyMixins(baseClass, extendedClasses) {
   }
 }
 __name(applyMixins, "applyMixins");
-function getTableColumns(table) {
-  return table[Table.Symbol.Columns];
+function getTableColumns(table3) {
+  return table3[Table.Symbol.Columns];
 }
 __name(getTableColumns, "getTableColumns");
-function getTableLikeName(table) {
-  return is(table, Subquery) ? table._.alias : is(table, View) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : table[Table.Symbol.IsAlias] ? table[Table.Symbol.Name] : table[Table.Symbol.BaseName];
+function getTableLikeName(table3) {
+  return is(table3, Subquery) ? table3._.alias : is(table3, View) ? table3[ViewBaseConfig].name : is(table3, SQL) ? void 0 : table3[Table.Symbol.IsAlias] ? table3[Table.Symbol.Name] : table3[Table.Symbol.BaseName];
 }
 __name(getTableLikeName, "getTableLikeName");
 
 // node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
 var _a42;
 var SQLiteDeleteBase = class extends QueryPromise {
-  constructor(table, session, dialect, withList) {
+  constructor(table3, session, dialect, withList) {
     super();
-    this.table = table;
+    this.table = table3;
     this.session = session;
     this.dialect = dialect;
-    this.config = { table, withList };
+    this.config = { table: table3, withList };
   }
   /** @internal */
   config;
@@ -6022,10 +8304,13 @@ __publicField(SQLiteDeleteBase, _a42, "SQLiteDelete");
 // node_modules/drizzle-orm/sqlite-core/query-builders/insert.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a43;
 var SQLiteInsertBuilder = class {
-  constructor(table, session, dialect, withList) {
-    this.table = table;
+  constructor(table3, session, dialect, withList) {
+    this.table = table3;
     this.session = session;
     this.dialect = dialect;
     this.withList = withList;
@@ -6052,11 +8337,11 @@ _a43 = entityKind;
 __publicField(SQLiteInsertBuilder, _a43, "SQLiteInsertBuilder");
 var _a44;
 var SQLiteInsertBase = class extends QueryPromise {
-  constructor(table, values, session, dialect, withList) {
+  constructor(table3, values, session, dialect, withList) {
     super();
     this.session = session;
     this.dialect = dialect;
-    this.config = { table, values, withList };
+    this.config = { table: table3, values, withList };
   }
   /** @internal */
   config;
@@ -6086,12 +8371,12 @@ var SQLiteInsertBase = class extends QueryPromise {
    *   .onConflictDoNothing({ target: cars.id });
    * ```
    */
-  onConflictDoNothing(config = {}) {
-    if (config.target === void 0) {
+  onConflictDoNothing(config2 = {}) {
+    if (config2.target === void 0) {
       this.config.onConflict = sql`do nothing`;
     } else {
-      const targetSql = Array.isArray(config.target) ? sql`${config.target}` : sql`${[config.target]}`;
-      const whereSql = config.where ? sql` where ${config.where}` : sql``;
+      const targetSql = Array.isArray(config2.target) ? sql`${config2.target}` : sql`${[config2.target]}`;
+      const whereSql = config2.where ? sql` where ${config2.where}` : sql``;
       this.config.onConflict = sql`${targetSql} do nothing${whereSql}`;
     }
     return this;
@@ -6125,17 +8410,17 @@ var SQLiteInsertBase = class extends QueryPromise {
    *   });
    * ```
    */
-  onConflictDoUpdate(config) {
-    if (config.where && (config.targetWhere || config.setWhere)) {
+  onConflictDoUpdate(config2) {
+    if (config2.where && (config2.targetWhere || config2.setWhere)) {
       throw new Error(
         'You cannot use both "where" and "targetWhere"/"setWhere" at the same time - "where" is deprecated, use "targetWhere" or "setWhere" instead.'
       );
     }
-    const whereSql = config.where ? sql` where ${config.where}` : void 0;
-    const targetWhereSql = config.targetWhere ? sql` where ${config.targetWhere}` : void 0;
-    const setWhereSql = config.setWhere ? sql` where ${config.setWhere}` : void 0;
-    const targetSql = Array.isArray(config.target) ? sql`${config.target}` : sql`${[config.target]}`;
-    const setSql = this.dialect.buildUpdateSet(this.config.table, mapUpdateSet(this.config.table, config.set));
+    const whereSql = config2.where ? sql` where ${config2.where}` : void 0;
+    const targetWhereSql = config2.targetWhere ? sql` where ${config2.targetWhere}` : void 0;
+    const setWhereSql = config2.setWhere ? sql` where ${config2.setWhere}` : void 0;
+    const targetSql = Array.isArray(config2.target) ? sql`${config2.target}` : sql`${[config2.target]}`;
+    const setSql = this.dialect.buildUpdateSet(this.config.table, mapUpdateSet(this.config.table, config2.set));
     this.config.onConflict = sql`${targetSql}${targetWhereSql} do update set ${setSql}${whereSql}${setWhereSql}`;
     return this;
   }
@@ -6185,14 +8470,23 @@ __publicField(SQLiteInsertBase, _a44, "SQLiteInsert");
 // node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/sqlite-core/dialect.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/errors.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a45;
 var DrizzleError = class extends Error {
   constructor({ message, cause }) {
@@ -6217,18 +8511,31 @@ __publicField(TransactionRollbackError, _a46, "TransactionRollbackError");
 // node_modules/drizzle-orm/sql/functions/aggregate.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-function count(expression) {
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+function count3(expression) {
   return sql`count(${expression || sql.raw("*")})`.mapWith(Number);
 }
-__name(count, "count");
+__name(count3, "count");
+function sum(expression) {
+  return sql`sum(${expression})`.mapWith(String);
+}
+__name(sum, "sum");
 
 // node_modules/drizzle-orm/sqlite-core/columns/common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/sqlite-core/foreign-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a47;
 var ForeignKeyBuilder2 = class {
   /** @internal */
@@ -6237,9 +8544,9 @@ var ForeignKeyBuilder2 = class {
   _onUpdate;
   /** @internal */
   _onDelete;
-  constructor(config, actions) {
+  constructor(config2, actions) {
     this.reference = () => {
-      const { name, columns, foreignColumns } = config();
+      const { name, columns, foreignColumns } = config2();
       return { name, columns, foreignTable: foreignColumns[0].table, foreignColumns };
     };
     if (actions) {
@@ -6256,8 +8563,8 @@ var ForeignKeyBuilder2 = class {
     return this;
   }
   /** @internal */
-  build(table) {
-    return new ForeignKey2(table, this);
+  build(table3) {
+    return new ForeignKey2(table3, this);
   }
 };
 __name(ForeignKeyBuilder2, "ForeignKeyBuilder");
@@ -6265,8 +8572,8 @@ _a47 = entityKind;
 __publicField(ForeignKeyBuilder2, _a47, "SQLiteForeignKeyBuilder");
 var _a48;
 var ForeignKey2 = class {
-  constructor(table, builder) {
-    this.table = table;
+  constructor(table3, builder) {
+    this.table = table3;
     this.reference = builder.reference;
     this.onUpdate = builder._onUpdate;
     this.onDelete = builder._onDelete;
@@ -6294,8 +8601,11 @@ __publicField(ForeignKey2, _a48, "SQLiteForeignKey");
 // node_modules/drizzle-orm/sqlite-core/unique-constraint.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-function uniqueKeyName2(table, columns) {
-  return `${table[SQLiteTable.Symbol.Name]}_${columns.join("_")}_unique`;
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+function uniqueKeyName2(table3, columns) {
+  return `${table3[SQLiteTable.Symbol.Name]}_${columns.join("_")}_unique`;
 }
 __name(uniqueKeyName2, "uniqueKeyName");
 var _a49;
@@ -6307,8 +8617,8 @@ var UniqueConstraintBuilder2 = class {
   /** @internal */
   columns;
   /** @internal */
-  build(table) {
-    return new UniqueConstraint2(table, this.columns, this.name);
+  build(table3) {
+    return new UniqueConstraint2(table3, this.columns, this.name);
   }
 };
 __name(UniqueConstraintBuilder2, "UniqueConstraintBuilder");
@@ -6330,8 +8640,8 @@ _a50 = entityKind;
 __publicField(UniqueOnConstraintBuilder2, _a50, "SQLiteUniqueOnConstraintBuilder");
 var _a51;
 var UniqueConstraint2 = class {
-  constructor(table, columns, name) {
-    this.table = table;
+  constructor(table3, columns, name) {
+    this.table = table3;
     this.columns = columns;
     this.name = name ?? uniqueKeyName2(this.table, this.columns.map((column) => column.name));
   }
@@ -6358,16 +8668,16 @@ var SQLiteColumnBuilder = class extends ColumnBuilder {
     this.config.uniqueName = name;
     return this;
   }
-  generatedAlwaysAs(as, config) {
+  generatedAlwaysAs(as, config2) {
     this.config.generated = {
       as,
       type: "always",
-      mode: config?.mode ?? "virtual"
+      mode: config2?.mode ?? "virtual"
     };
     return this;
   }
   /** @internal */
-  buildForeignKeys(column, table) {
+  buildForeignKeys(column, table3) {
     return this.foreignKeyConfigs.map(({ ref, actions }) => {
       return ((ref2, actions2) => {
         const builder = new ForeignKeyBuilder2(() => {
@@ -6380,7 +8690,7 @@ var SQLiteColumnBuilder = class extends ColumnBuilder {
         if (actions2.onDelete) {
           builder.onDelete(actions2.onDelete);
         }
-        return builder.build(table);
+        return builder.build(table3);
       })(ref, actions);
     });
   }
@@ -6390,12 +8700,12 @@ _a52 = entityKind;
 __publicField(SQLiteColumnBuilder, _a52, "SQLiteColumnBuilder");
 var _a53;
 var SQLiteColumn = class extends Column {
-  constructor(table, config) {
-    if (!config.uniqueName) {
-      config.uniqueName = uniqueKeyName2(table, [config.name]);
+  constructor(table3, config2) {
+    if (!config2.uniqueName) {
+      config2.uniqueName = uniqueKeyName2(table3, [config2.name]);
     }
-    super(table, config);
-    this.table = table;
+    super(table3, config2);
+    this.table = table3;
   }
 };
 __name(SQLiteColumn, "SQLiteColumn");
@@ -6405,14 +8715,17 @@ __publicField(SQLiteColumn, _a53, "SQLiteColumn");
 // node_modules/drizzle-orm/sqlite-core/columns/integer.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a54;
 var SQLiteBaseIntegerBuilder = class extends SQLiteColumnBuilder {
   constructor(name, dataType, columnType) {
     super(name, dataType, columnType);
     this.config.autoIncrement = false;
   }
-  primaryKey(config) {
-    if (config?.autoIncrement) {
+  primaryKey(config2) {
+    if (config2?.autoIncrement) {
       this.config.autoIncrement = true;
     }
     this.config.hasDefault = true;
@@ -6437,9 +8750,9 @@ var SQLiteIntegerBuilder = class extends SQLiteBaseIntegerBuilder {
   constructor(name) {
     super(name, "number", "SQLiteInteger");
   }
-  build(table) {
+  build(table3) {
     return new SQLiteInteger(
-      table,
+      table3,
       this.config
     );
   }
@@ -6467,9 +8780,9 @@ var SQLiteTimestampBuilder = class extends SQLiteBaseIntegerBuilder {
   defaultNow() {
     return this.default(sql`(cast((julianday('now') - 2440587.5)*86400000 as integer))`);
   }
-  build(table) {
+  build(table3) {
     return new SQLiteTimestamp(
-      table,
+      table3,
       this.config
     );
   }
@@ -6503,9 +8816,9 @@ var SQLiteBooleanBuilder = class extends SQLiteBaseIntegerBuilder {
     super(name, "boolean", "SQLiteBoolean");
     this.config.mode = mode;
   }
-  build(table) {
+  build(table3) {
     return new SQLiteBoolean(
-      table,
+      table3,
       this.config
     );
   }
@@ -6526,12 +8839,12 @@ var SQLiteBoolean = class extends SQLiteBaseInteger {
 __name(SQLiteBoolean, "SQLiteBoolean");
 _a61 = entityKind;
 __publicField(SQLiteBoolean, _a61, "SQLiteBoolean");
-function integer(name, config) {
-  if (config?.mode === "timestamp" || config?.mode === "timestamp_ms") {
-    return new SQLiteTimestampBuilder(name, config.mode);
+function integer(name, config2) {
+  if (config2?.mode === "timestamp" || config2?.mode === "timestamp_ms") {
+    return new SQLiteTimestampBuilder(name, config2.mode);
   }
-  if (config?.mode === "boolean") {
-    return new SQLiteBooleanBuilder(name, config.mode);
+  if (config2?.mode === "boolean") {
+    return new SQLiteBooleanBuilder(name, config2.mode);
   }
   return new SQLiteIntegerBuilder(name);
 }
@@ -6540,16 +8853,19 @@ __name(integer, "integer");
 // node_modules/drizzle-orm/sqlite-core/columns/text.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a62;
 var SQLiteTextBuilder = class extends SQLiteColumnBuilder {
-  constructor(name, config) {
+  constructor(name, config2) {
     super(name, "string", "SQLiteText");
-    this.config.enumValues = config.enum;
-    this.config.length = config.length;
+    this.config.enumValues = config2.enum;
+    this.config.length = config2.length;
   }
   /** @internal */
-  build(table) {
-    return new SQLiteText(table, this.config);
+  build(table3) {
+    return new SQLiteText(table3, this.config);
   }
 };
 __name(SQLiteTextBuilder, "SQLiteTextBuilder");
@@ -6559,8 +8875,8 @@ var _a63;
 var SQLiteText = class extends SQLiteColumn {
   enumValues = this.config.enumValues;
   length = this.config.length;
-  constructor(table, config) {
-    super(table, config);
+  constructor(table3, config2) {
+    super(table3, config2);
   }
   getSQLType() {
     return `text${this.config.length ? `(${this.config.length})` : ""}`;
@@ -6575,9 +8891,9 @@ var SQLiteTextJsonBuilder = class extends SQLiteColumnBuilder {
     super(name, "json", "SQLiteTextJson");
   }
   /** @internal */
-  build(table) {
+  build(table3) {
     return new SQLiteTextJson(
-      table,
+      table3,
       this.config
     );
   }
@@ -6600,14 +8916,17 @@ var SQLiteTextJson = class extends SQLiteColumn {
 __name(SQLiteTextJson, "SQLiteTextJson");
 _a65 = entityKind;
 __publicField(SQLiteTextJson, _a65, "SQLiteTextJson");
-function text(name, config = {}) {
-  return config.mode === "json" ? new SQLiteTextJsonBuilder(name) : new SQLiteTextBuilder(name, config);
+function text(name, config2 = {}) {
+  return config2.mode === "json" ? new SQLiteTextJsonBuilder(name) : new SQLiteTextBuilder(name, config2);
 }
 __name(text, "text");
 
 // node_modules/drizzle-orm/sqlite-core/view-base.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a66;
 var SQLiteViewBase = class extends View {
 };
@@ -6640,14 +8959,14 @@ var SQLiteDialect = class {
     withSqlChunks.push(sql` `);
     return sql.join(withSqlChunks);
   }
-  buildDeleteQuery({ table, where, returning, withList }) {
+  buildDeleteQuery({ table: table3, where, returning, withList }) {
     const withSql = this.buildWithCTE(withList);
     const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
     const whereSql = where ? sql` where ${where}` : void 0;
-    return sql`${withSql}delete from ${table}${whereSql}${returningSql}`;
+    return sql`${withSql}delete from ${table3}${whereSql}${returningSql}`;
   }
-  buildUpdateSet(table, set) {
-    const tableColumns = table[Table.Symbol.Columns];
+  buildUpdateSet(table3, set) {
+    const tableColumns = table3[Table.Symbol.Columns];
     const columnNames = Object.keys(tableColumns).filter(
       (colName) => set[colName] !== void 0 || tableColumns[colName]?.onUpdateFn !== void 0
     );
@@ -6662,12 +8981,12 @@ var SQLiteDialect = class {
       return [res];
     }));
   }
-  buildUpdateQuery({ table, set, where, returning, withList }) {
+  buildUpdateQuery({ table: table3, set, where, returning, withList }) {
     const withSql = this.buildWithCTE(withList);
-    const setSql = this.buildUpdateSet(table, set);
+    const setSql = this.buildUpdateSet(table3, set);
     const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
     const whereSql = where ? sql` where ${where}` : void 0;
-    return sql`${withSql}update ${table} set ${setSql}${whereSql}${returningSql}`;
+    return sql`${withSql}update ${table3} set ${setSql}${whereSql}${returningSql}`;
   }
   /**
    * Builds selection SQL with provided fields/expressions
@@ -6727,7 +9046,7 @@ var SQLiteDialect = class {
     fieldsFlat,
     where,
     having,
-    table,
+    table: table3,
     joins,
     orderBy,
     groupBy,
@@ -6738,8 +9057,8 @@ var SQLiteDialect = class {
   }) {
     const fieldsList = fieldsFlat ?? orderSelectedFields(fields);
     for (const f of fieldsList) {
-      if (is(f.field, Column) && getTableName(f.field.table) !== (is(table, Subquery) ? table._.alias : is(table, SQLiteViewBase) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : getTableName(table)) && !((table2) => joins?.some(
-        ({ alias }) => alias === (table2[Table.Symbol.IsAlias] ? getTableName(table2) : table2[Table.Symbol.BaseName])
+      if (is(f.field, Column) && getTableName(f.field.table) !== (is(table3, Subquery) ? table3._.alias : is(table3, SQLiteViewBase) ? table3[ViewBaseConfig].name : is(table3, SQL) ? void 0 : getTableName(table3)) && !((table22) => joins?.some(
+        ({ alias }) => alias === (table22[Table.Symbol.IsAlias] ? getTableName(table22) : table22[Table.Symbol.BaseName])
       ))(f.field.table)) {
         const tableName = getTableName(f.field.table);
         throw new Error(
@@ -6752,10 +9071,10 @@ var SQLiteDialect = class {
     const distinctSql = distinct ? sql` distinct` : void 0;
     const selection = this.buildSelection(fieldsList, { isSingleTable });
     const tableSql = (() => {
-      if (is(table, Table) && table[Table.Symbol.OriginalName] !== table[Table.Symbol.Name]) {
-        return sql`${sql.identifier(table[Table.Symbol.OriginalName])} ${sql.identifier(table[Table.Symbol.Name])}`;
+      if (is(table3, Table) && table3[Table.Symbol.OriginalName] !== table3[Table.Symbol.Name]) {
+        return sql`${sql.identifier(table3[Table.Symbol.OriginalName])} ${sql.identifier(table3[Table.Symbol.Name])}`;
       }
-      return table;
+      return table3;
     })();
     const joinsArray = [];
     if (joins) {
@@ -6763,18 +9082,18 @@ var SQLiteDialect = class {
         if (index === 0) {
           joinsArray.push(sql` `);
         }
-        const table2 = joinMeta.table;
-        if (is(table2, SQLiteTable)) {
-          const tableName = table2[SQLiteTable.Symbol.Name];
-          const tableSchema = table2[SQLiteTable.Symbol.Schema];
-          const origTableName = table2[SQLiteTable.Symbol.OriginalName];
+        const table22 = joinMeta.table;
+        if (is(table22, SQLiteTable)) {
+          const tableName = table22[SQLiteTable.Symbol.Name];
+          const tableSchema = table22[SQLiteTable.Symbol.Schema];
+          const origTableName = table22[SQLiteTable.Symbol.OriginalName];
           const alias = tableName === origTableName ? void 0 : joinMeta.alias;
           joinsArray.push(
             sql`${sql.raw(joinMeta.joinType)} join ${tableSchema ? sql`${sql.identifier(tableSchema)}.` : void 0}${sql.identifier(origTableName)}${alias && sql` ${sql.identifier(alias)}`} on ${joinMeta.on}`
           );
         } else {
           joinsArray.push(
-            sql`${sql.raw(joinMeta.joinType)} join ${table2} on ${joinMeta.on}`
+            sql`${sql.raw(joinMeta.joinType)} join ${table22} on ${joinMeta.on}`
           );
         }
         if (index < joins.length - 1) {
@@ -6857,9 +9176,9 @@ var SQLiteDialect = class {
     const offsetSql = offset ? sql` offset ${offset}` : void 0;
     return sql`${leftChunk}${operatorChunk}${rightChunk}${orderBySql}${limitSql}${offsetSql}`;
   }
-  buildInsertQuery({ table, values, onConflict, returning, withList }) {
+  buildInsertQuery({ table: table3, values, onConflict, returning, withList }) {
     const valuesSqlList = [];
-    const columns = table[Table.Symbol.Columns];
+    const columns = table3[Table.Symbol.Columns];
     const colEntries = Object.entries(columns).filter(
       ([_, col]) => !col.shouldDisableInsert()
     );
@@ -6895,10 +9214,10 @@ var SQLiteDialect = class {
     const valuesSql = sql.join(valuesSqlList);
     const returningSql = returning ? sql` returning ${this.buildSelection(returning, { isSingleTable: true })}` : void 0;
     const onConflictSql = onConflict ? sql` on conflict ${onConflict}` : void 0;
-    return sql`${withSql}insert into ${table} ${insertOrder} values ${valuesSql}${onConflictSql}${returningSql}`;
+    return sql`${withSql}insert into ${table3} ${insertOrder} values ${valuesSql}${onConflictSql}${returningSql}`;
   }
-  sqlToQuery(sql2, invokeSource) {
-    return sql2.toQuery({
+  sqlToQuery(sql22, invokeSource) {
+    return sql22.toQuery({
       escapeName: this.escapeName,
       escapeParam: this.escapeParam,
       escapeString: this.escapeString,
@@ -6909,9 +9228,9 @@ var SQLiteDialect = class {
     fullSchema,
     schema,
     tableNamesMap,
-    table,
+    table: table3,
     tableConfig,
-    queryConfig: config,
+    queryConfig: config2,
     tableAlias,
     nestedQueryRelation,
     joinOn
@@ -6919,7 +9238,7 @@ var SQLiteDialect = class {
     let selection = [];
     let limit, offset, orderBy = [], where;
     const joins = [];
-    if (config === true) {
+    if (config2 === true) {
       const selectionEntries = Object.entries(tableConfig.columns);
       selection = selectionEntries.map(([key, value]) => ({
         dbKey: value.name,
@@ -6933,15 +9252,15 @@ var SQLiteDialect = class {
       const aliasedColumns = Object.fromEntries(
         Object.entries(tableConfig.columns).map(([key, value]) => [key, aliasedTableColumn(value, tableAlias)])
       );
-      if (config.where) {
-        const whereSql = typeof config.where === "function" ? config.where(aliasedColumns, getOperators()) : config.where;
+      if (config2.where) {
+        const whereSql = typeof config2.where === "function" ? config2.where(aliasedColumns, getOperators()) : config2.where;
         where = whereSql && mapColumnsInSQLToAlias(whereSql, tableAlias);
       }
       const fieldsSelection = [];
       let selectedColumns = [];
-      if (config.columns) {
+      if (config2.columns) {
         let isIncludeMode = false;
-        for (const [field, value] of Object.entries(config.columns)) {
+        for (const [field, value] of Object.entries(config2.columns)) {
           if (value === void 0) {
             continue;
           }
@@ -6953,7 +9272,7 @@ var SQLiteDialect = class {
           }
         }
         if (selectedColumns.length > 0) {
-          selectedColumns = isIncludeMode ? selectedColumns.filter((c) => config.columns?.[c] === true) : Object.keys(tableConfig.columns).filter((key) => !selectedColumns.includes(key));
+          selectedColumns = isIncludeMode ? selectedColumns.filter((c) => config2.columns?.[c] === true) : Object.keys(tableConfig.columns).filter((key) => !selectedColumns.includes(key));
         }
       } else {
         selectedColumns = Object.keys(tableConfig.columns);
@@ -6963,12 +9282,12 @@ var SQLiteDialect = class {
         fieldsSelection.push({ tsKey: field, value: column });
       }
       let selectedRelations = [];
-      if (config.with) {
-        selectedRelations = Object.entries(config.with).filter((entry) => !!entry[1]).map(([tsKey, queryConfig]) => ({ tsKey, queryConfig, relation: tableConfig.relations[tsKey] }));
+      if (config2.with) {
+        selectedRelations = Object.entries(config2.with).filter((entry) => !!entry[1]).map(([tsKey, queryConfig]) => ({ tsKey, queryConfig, relation: tableConfig.relations[tsKey] }));
       }
       let extras;
-      if (config.extras) {
-        extras = typeof config.extras === "function" ? config.extras(aliasedColumns, { sql }) : config.extras;
+      if (config2.extras) {
+        extras = typeof config2.extras === "function" ? config2.extras(aliasedColumns, { sql }) : config2.extras;
         for (const [tsKey, value] of Object.entries(extras)) {
           fieldsSelection.push({
             tsKey,
@@ -6986,7 +9305,7 @@ var SQLiteDialect = class {
           selection: []
         });
       }
-      let orderByOrig = typeof config.orderBy === "function" ? config.orderBy(aliasedColumns, getOrderByOperators()) : config.orderBy ?? [];
+      let orderByOrig = typeof config2.orderBy === "function" ? config2.orderBy(aliasedColumns, getOrderByOperators()) : config2.orderBy ?? [];
       if (!Array.isArray(orderByOrig)) {
         orderByOrig = [orderByOrig];
       }
@@ -6996,8 +9315,8 @@ var SQLiteDialect = class {
         }
         return mapColumnsInSQLToAlias(orderByValue, tableAlias);
       });
-      limit = config.limit;
-      offset = config.offset;
+      limit = config2.limit;
+      offset = config2.offset;
       for (const {
         tsKey: selectedRelationTsKey,
         queryConfig: selectedRelationConfigValue,
@@ -7065,7 +9384,7 @@ var SQLiteDialect = class {
       const needsSubquery = limit !== void 0 || offset !== void 0 || orderBy.length > 0;
       if (needsSubquery) {
         result = this.buildSelectQuery({
-          table: aliasedTable(table, tableAlias),
+          table: aliasedTable(table3, tableAlias),
           fields: {},
           fieldsFlat: [
             {
@@ -7084,7 +9403,7 @@ var SQLiteDialect = class {
         offset = void 0;
         orderBy = void 0;
       } else {
-        result = aliasedTable(table, tableAlias);
+        result = aliasedTable(table3, tableAlias);
       }
       result = this.buildSelectQuery({
         table: is(result, SQLiteTable) ? result : new Subquery(result, {}, tableAlias),
@@ -7102,7 +9421,7 @@ var SQLiteDialect = class {
       });
     } else {
       result = this.buildSelectQuery({
-        table: aliasedTable(table, tableAlias),
+        table: aliasedTable(table3, tableAlias),
         fields: {},
         fieldsFlat: selection.map(({ field }) => ({
           path: [],
@@ -7128,8 +9447,8 @@ _a67 = entityKind;
 __publicField(SQLiteDialect, _a67, "SQLiteDialect");
 var _a68;
 var SQLiteSyncDialect = class extends SQLiteDialect {
-  migrate(migrations, session, config) {
-    const migrationsTable = config === void 0 ? "__drizzle_migrations" : typeof config === "string" ? "__drizzle_migrations" : config.migrationsTable ?? "__drizzle_migrations";
+  migrate(migrations, session, config2) {
+    const migrationsTable = config2 === void 0 ? "__drizzle_migrations" : typeof config2 === "string" ? "__drizzle_migrations" : config2.migrationsTable ?? "__drizzle_migrations";
     const migrationTableCreate = sql`
 			CREATE TABLE IF NOT EXISTS ${sql.identifier(migrationsTable)} (
 				id SERIAL PRIMARY KEY,
@@ -7166,8 +9485,8 @@ _a68 = entityKind;
 __publicField(SQLiteSyncDialect, _a68, "SQLiteSyncDialect");
 var _a69;
 var SQLiteAsyncDialect = class extends SQLiteDialect {
-  async migrate(migrations, session, config) {
-    const migrationsTable = config === void 0 ? "__drizzle_migrations" : typeof config === "string" ? "__drizzle_migrations" : config.migrationsTable ?? "__drizzle_migrations";
+  async migrate(migrations, session, config2) {
+    const migrationsTable = config2 === void 0 ? "__drizzle_migrations" : typeof config2 === "string" ? "__drizzle_migrations" : config2.migrationsTable ?? "__drizzle_migrations";
     const migrationTableCreate = sql`
 			CREATE TABLE IF NOT EXISTS ${sql.identifier(migrationsTable)} (
 				id SERIAL PRIMARY KEY,
@@ -7201,10 +9520,16 @@ __publicField(SQLiteAsyncDialect, _a69, "SQLiteAsyncDialect");
 // node_modules/drizzle-orm/sqlite-core/query-builders/select.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/query-builders/query-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a70;
 var TypedQueryBuilder = class {
   /** @internal */
@@ -7224,12 +9549,12 @@ var SQLiteSelectBuilder = class {
   dialect;
   withList;
   distinct;
-  constructor(config) {
-    this.fields = config.fields;
-    this.session = config.session;
-    this.dialect = config.dialect;
-    this.withList = config.withList;
-    this.distinct = config.distinct;
+  constructor(config2) {
+    this.fields = config2.fields;
+    this.session = config2.session;
+    this.dialect = config2.dialect;
+    this.withList = config2.withList;
+    this.distinct = config2.distinct;
   }
   from(source) {
     const isPartialSelect = !!this.fields;
@@ -7271,11 +9596,11 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
   isPartialSelect;
   session;
   dialect;
-  constructor({ table, fields, isPartialSelect, session, dialect, withList, distinct }) {
+  constructor({ table: table3, fields, isPartialSelect, session, dialect, withList, distinct }) {
     super();
     this.config = {
       withList,
-      table,
+      table: table3,
       fields: { ...fields },
       distinct,
       setOperators: []
@@ -7286,13 +9611,13 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
     this._ = {
       selectedFields: fields
     };
-    this.tableName = getTableLikeName(table);
+    this.tableName = getTableLikeName(table3);
     this.joinsNotNullableMap = typeof this.tableName === "string" ? { [this.tableName]: true } : {};
   }
   createJoin(joinType) {
-    return (table, on) => {
+    return (table3, on2) => {
       const baseTableName = this.tableName;
-      const tableName = getTableLikeName(table);
+      const tableName = getTableLikeName(table3);
       if (typeof tableName === "string" && this.config.joins?.some((join) => join.alias === tableName)) {
         throw new Error(`Alias "${tableName}" is already used in this query`);
       }
@@ -7302,13 +9627,13 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
             [baseTableName]: this.config.fields
           };
         }
-        if (typeof tableName === "string" && !is(table, SQL)) {
-          const selection = is(table, Subquery) ? table._.selectedFields : is(table, View) ? table[ViewBaseConfig].selectedFields : table[Table.Symbol.Columns];
+        if (typeof tableName === "string" && !is(table3, SQL)) {
+          const selection = is(table3, Subquery) ? table3._.selectedFields : is(table3, View) ? table3[ViewBaseConfig].selectedFields : table3[Table.Symbol.Columns];
           this.config.fields[tableName] = selection;
         }
       }
-      if (typeof on === "function") {
-        on = on(
+      if (typeof on2 === "function") {
+        on2 = on2(
           new Proxy(
             this.config.fields,
             new SelectionProxyHandler({ sqlAliasedBehavior: "sql", sqlBehavior: "sql" })
@@ -7318,7 +9643,7 @@ var SQLiteSelectQueryBuilderBase = class extends TypedQueryBuilder {
       if (!this.config.joins) {
         this.config.joins = [];
       }
-      this.config.joins.push({ on, table, joinType, alias: tableName });
+      this.config.joins.push({ on: on2, table: table3, joinType, alias: tableName });
       if (typeof tableName === "string") {
         switch (joinType) {
           case "left": {
@@ -7906,10 +10231,13 @@ __publicField(QueryBuilder, _a74, "SQLiteQueryBuilder");
 // node_modules/drizzle-orm/sqlite-core/query-builders/update.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a75;
 var SQLiteUpdateBuilder = class {
-  constructor(table, session, dialect, withList) {
-    this.table = table;
+  constructor(table3, session, dialect, withList) {
+    this.table = table3;
     this.session = session;
     this.dialect = dialect;
     this.withList = withList;
@@ -7929,11 +10257,11 @@ _a75 = entityKind;
 __publicField(SQLiteUpdateBuilder, _a75, "SQLiteUpdateBuilder");
 var _a76;
 var SQLiteUpdateBase = class extends QueryPromise {
-  constructor(table, set, session, dialect, withList) {
+  constructor(table3, set, session, dialect, withList) {
     super();
     this.session = session;
     this.dialect = dialect;
-    this.config = { set, table, withList };
+    this.config = { set, table: table3, withList };
   }
   /** @internal */
   config;
@@ -8024,19 +10352,22 @@ __publicField(SQLiteUpdateBase, _a76, "SQLiteUpdate");
 // node_modules/drizzle-orm/sqlite-core/query-builders/query.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a77;
 var RelationalQueryBuilder = class {
-  constructor(mode, fullSchema, schema, tableNamesMap, table, tableConfig, dialect, session) {
+  constructor(mode, fullSchema, schema, tableNamesMap, table3, tableConfig, dialect, session) {
     this.mode = mode;
     this.fullSchema = fullSchema;
     this.schema = schema;
     this.tableNamesMap = tableNamesMap;
-    this.table = table;
+    this.table = table3;
     this.tableConfig = tableConfig;
     this.dialect = dialect;
     this.session = session;
   }
-  findMany(config) {
+  findMany(config2) {
     return this.mode === "sync" ? new SQLiteSyncRelationalQuery(
       this.fullSchema,
       this.schema,
@@ -8045,7 +10376,7 @@ var RelationalQueryBuilder = class {
       this.tableConfig,
       this.dialect,
       this.session,
-      config ? config : {},
+      config2 ? config2 : {},
       "many"
     ) : new SQLiteRelationalQuery(
       this.fullSchema,
@@ -8055,11 +10386,11 @@ var RelationalQueryBuilder = class {
       this.tableConfig,
       this.dialect,
       this.session,
-      config ? config : {},
+      config2 ? config2 : {},
       "many"
     );
   }
-  findFirst(config) {
+  findFirst(config2) {
     return this.mode === "sync" ? new SQLiteSyncRelationalQuery(
       this.fullSchema,
       this.schema,
@@ -8068,7 +10399,7 @@ var RelationalQueryBuilder = class {
       this.tableConfig,
       this.dialect,
       this.session,
-      config ? { ...config, limit: 1 } : { limit: 1 },
+      config2 ? { ...config2, limit: 1 } : { limit: 1 },
       "first"
     ) : new SQLiteRelationalQuery(
       this.fullSchema,
@@ -8078,7 +10409,7 @@ var RelationalQueryBuilder = class {
       this.tableConfig,
       this.dialect,
       this.session,
-      config ? { ...config, limit: 1 } : { limit: 1 },
+      config2 ? { ...config2, limit: 1 } : { limit: 1 },
       "first"
     );
   }
@@ -8088,16 +10419,16 @@ _a77 = entityKind;
 __publicField(RelationalQueryBuilder, _a77, "SQLiteAsyncRelationalQueryBuilder");
 var _a78;
 var SQLiteRelationalQuery = class extends QueryPromise {
-  constructor(fullSchema, schema, tableNamesMap, table, tableConfig, dialect, session, config, mode) {
+  constructor(fullSchema, schema, tableNamesMap, table3, tableConfig, dialect, session, config2, mode) {
     super();
     this.fullSchema = fullSchema;
     this.schema = schema;
     this.tableNamesMap = tableNamesMap;
-    this.table = table;
+    this.table = table3;
     this.tableConfig = tableConfig;
     this.dialect = dialect;
     this.session = session;
-    this.config = config;
+    this.config = config2;
     this.mode = mode;
   }
   /** @internal */
@@ -8179,6 +10510,9 @@ __publicField(SQLiteSyncRelationalQuery, _a79, "SQLiteSyncRelationalQuery");
 // node_modules/drizzle-orm/sqlite-core/query-builders/raw.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a80;
 var SQLiteRaw = class extends QueryPromise {
   constructor(execute, getSQL, action, dialect, mapBatchResult) {
@@ -8328,8 +10662,8 @@ var BaseSQLiteDatabase = class {
       });
     }
     __name(selectDistinct, "selectDistinct");
-    function update(table) {
-      return new SQLiteUpdateBuilder(table, self2.session, self2.dialect, queries);
+    function update(table3) {
+      return new SQLiteUpdateBuilder(table3, self2.session, self2.dialect, queries);
     }
     __name(update, "update");
     function insert(into) {
@@ -8380,8 +10714,8 @@ var BaseSQLiteDatabase = class {
    *   .returning();
    * ```
    */
-  update(table) {
-    return new SQLiteUpdateBuilder(table, this.session, this.dialect);
+  update(table3) {
+    return new SQLiteUpdateBuilder(table3, this.session, this.dialect);
   }
   /**
    * Creates an insert query.
@@ -8438,59 +10772,59 @@ var BaseSQLiteDatabase = class {
     return new SQLiteDeleteBase(from, this.session, this.dialect);
   }
   run(query) {
-    const sql2 = query.getSQL();
+    const sql3 = query.getSQL();
     if (this.resultKind === "async") {
       return new SQLiteRaw(
-        async () => this.session.run(sql2),
-        () => sql2,
+        async () => this.session.run(sql3),
+        () => sql3,
         "run",
         this.dialect,
         this.session.extractRawRunValueFromBatchResult.bind(this.session)
       );
     }
-    return this.session.run(sql2);
+    return this.session.run(sql3);
   }
   all(query) {
-    const sql2 = query.getSQL();
+    const sql3 = query.getSQL();
     if (this.resultKind === "async") {
       return new SQLiteRaw(
-        async () => this.session.all(sql2),
-        () => sql2,
+        async () => this.session.all(sql3),
+        () => sql3,
         "all",
         this.dialect,
         this.session.extractRawAllValueFromBatchResult.bind(this.session)
       );
     }
-    return this.session.all(sql2);
+    return this.session.all(sql3);
   }
   get(query) {
-    const sql2 = query.getSQL();
+    const sql3 = query.getSQL();
     if (this.resultKind === "async") {
       return new SQLiteRaw(
-        async () => this.session.get(sql2),
-        () => sql2,
+        async () => this.session.get(sql3),
+        () => sql3,
         "get",
         this.dialect,
         this.session.extractRawGetValueFromBatchResult.bind(this.session)
       );
     }
-    return this.session.get(sql2);
+    return this.session.get(sql3);
   }
   values(query) {
-    const sql2 = query.getSQL();
+    const sql3 = query.getSQL();
     if (this.resultKind === "async") {
       return new SQLiteRaw(
-        async () => this.session.values(sql2),
-        () => sql2,
+        async () => this.session.values(sql3),
+        () => sql3,
         "values",
         this.dialect,
         this.session.extractRawValuesValueFromBatchResult.bind(this.session)
       );
     }
-    return this.session.values(sql2);
+    return this.session.values(sql3);
   }
-  transaction(transaction, config) {
-    return this.session.transaction(transaction, config);
+  transaction(transaction, config2) {
+    return this.session.transaction(transaction, config2);
   }
 };
 __name(BaseSQLiteDatabase, "BaseSQLiteDatabase");
@@ -8500,10 +10834,16 @@ __publicField(BaseSQLiteDatabase, _a81, "BaseSQLiteDatabase");
 // node_modules/drizzle-orm/d1/session.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/drizzle-orm/sqlite-core/session.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var _a82;
 var ExecuteResultSync = class extends QueryPromise {
   constructor(resultCb) {
@@ -8675,9 +11015,9 @@ var SQLiteD1Session = class extends SQLiteSession {
   extractRawValuesValueFromBatchResult(result) {
     return d1ToRawMapping(result.results);
   }
-  async transaction(transaction, config) {
+  async transaction(transaction, config2) {
     const tx = new D1Transaction("async", this.dialect, this, this.schema);
-    await this.run(sql.raw(`begin${config?.behavior ? " " + config.behavior : ""}`));
+    await this.run(sql.raw(`begin${config2?.behavior ? " " + config2.behavior : ""}`));
     try {
       const result = await transaction(tx);
       await this.run(sql`commit`);
@@ -8815,22 +11155,22 @@ var DrizzleD1Database = class extends BaseSQLiteDatabase {
 __name(DrizzleD1Database, "DrizzleD1Database");
 _a89 = entityKind;
 __publicField(DrizzleD1Database, _a89, "D1Database");
-function drizzle(client, config = {}) {
+function drizzle(client, config2 = {}) {
   const dialect = new SQLiteAsyncDialect();
   let logger;
-  if (config.logger === true) {
+  if (config2.logger === true) {
     logger = new DefaultLogger();
-  } else if (config.logger !== false) {
-    logger = config.logger;
+  } else if (config2.logger !== false) {
+    logger = config2.logger;
   }
   let schema;
-  if (config.schema) {
+  if (config2.schema) {
     const tablesConfig = extractTablesRelationalConfig(
-      config.schema,
+      config2.schema,
       createTableRelationsHelpers
     );
     schema = {
-      fullSchema: config.schema,
+      fullSchema: config2.schema,
       schema: tablesConfig.tables,
       tableNamesMap: tablesConfig.tableNamesMap
     };
@@ -8843,6 +11183,9 @@ __name(drizzle, "drizzle");
 // node_modules/zod/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/external.js
 var external_exports = {};
@@ -8957,22 +11300,37 @@ __export(external_exports, {
 });
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/errors.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/locales/en.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/ZodError.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/helpers/util.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -9159,8 +11517,8 @@ var ZodError = class extends Error {
       return issue.message;
     };
     const fieldErrors = { _errors: [] };
-    const processError = /* @__PURE__ */ __name((error) => {
-      for (const issue of error.issues) {
+    const processError = /* @__PURE__ */ __name((error3) => {
+      for (const issue of error3.issues) {
         if (issue.code === "invalid_union") {
           issue.unionErrors.map(processError);
         } else if (issue.code === "invalid_return_type") {
@@ -9224,8 +11582,8 @@ var ZodError = class extends Error {
 };
 __name(ZodError, "ZodError");
 ZodError.create = (issues) => {
-  const error = new ZodError(issues);
-  return error;
+  const error3 = new ZodError(issues);
+  return error3;
 };
 
 // node_modules/zod/v3/locales/en.js
@@ -9345,9 +11703,12 @@ __name(getErrorMap, "getErrorMap");
 // node_modules/zod/v3/helpers/parseUtil.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var makeIssue = /* @__PURE__ */ __name((params) => {
-  const { data, path, errorMaps, issueData } = params;
-  const fullPath = [...path, ...issueData.path || []];
+  const { data, path: path2, errorMaps, issueData } = params;
+  const fullPath = [...path2, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -9459,10 +11820,16 @@ var isAsync = /* @__PURE__ */ __name((x) => typeof Promise !== "undefined" && x 
 // node_modules/zod/v3/types.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/zod/v3/helpers/errorUtil.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
@@ -9471,11 +11838,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path, key) {
+  constructor(parent, value, path2, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path;
+    this._path = path2;
     this._key = key;
   }
   get path() {
@@ -9502,8 +11869,8 @@ var handleResult = /* @__PURE__ */ __name((ctx, result) => {
       get error() {
         if (this._error)
           return this._error;
-        const error = new ZodError(ctx.common.issues);
-        this._error = error;
+        const error3 = new ZodError(ctx.common.issues);
+        this._error = error3;
         return this._error;
       }
     };
@@ -9860,11 +12227,11 @@ function datetimeRegex(args) {
   return new RegExp(`^${regex}$`);
 }
 __name(datetimeRegex, "datetimeRegex");
-function isValidIP(ip, version2) {
-  if ((version2 === "v4" || !version2) && ipv4Regex.test(ip)) {
+function isValidIP(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4Regex.test(ip)) {
     return true;
   }
-  if ((version2 === "v6" || !version2) && ipv6Regex.test(ip)) {
+  if ((version3 === "v6" || !version3) && ipv6Regex.test(ip)) {
     return true;
   }
   return false;
@@ -9893,11 +12260,11 @@ function isValidJWT(jwt2, alg) {
   }
 }
 __name(isValidJWT, "isValidJWT");
-function isValidCidr(ip, version2) {
-  if ((version2 === "v4" || !version2) && ipv4CidrRegex.test(ip)) {
+function isValidCidr(ip, version3) {
+  if ((version3 === "v4" || !version3) && ipv4CidrRegex.test(ip)) {
     return true;
   }
-  if ((version2 === "v6" || !version2) && ipv6CidrRegex.test(ip)) {
+  if ((version3 === "v6" || !version3) && ipv6CidrRegex.test(ip)) {
     return true;
   }
   return false;
@@ -12192,26 +14559,26 @@ var ZodFunction = class extends ZodType {
       });
       return INVALID;
     }
-    function makeArgsIssue(args, error) {
+    function makeArgsIssue(args, error3) {
       return makeIssue({
         data: args,
         path: ctx.path,
         errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default].filter((x) => !!x),
         issueData: {
           code: ZodIssueCode.invalid_arguments,
-          argumentsError: error
+          argumentsError: error3
         }
       });
     }
     __name(makeArgsIssue, "makeArgsIssue");
-    function makeReturnsIssue(returns, error) {
+    function makeReturnsIssue(returns, error3) {
       return makeIssue({
         data: returns,
         path: ctx.path,
         errorMaps: [ctx.common.contextualErrorMap, ctx.schemaErrorMap, getErrorMap(), en_default].filter((x) => !!x),
         issueData: {
           code: ZodIssueCode.invalid_return_type,
-          returnTypeError: error
+          returnTypeError: error3
         }
       });
     }
@@ -12221,15 +14588,15 @@ var ZodFunction = class extends ZodType {
     if (this._def.returns instanceof ZodPromise) {
       const me = this;
       return OK(async function(...args) {
-        const error = new ZodError([]);
+        const error3 = new ZodError([]);
         const parsedArgs = await me._def.args.parseAsync(args, params).catch((e) => {
-          error.addIssue(makeArgsIssue(args, e));
-          throw error;
+          error3.addIssue(makeArgsIssue(args, e));
+          throw error3;
         });
         const result = await Reflect.apply(fn, this, parsedArgs);
         const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
-          error.addIssue(makeReturnsIssue(result, e));
-          throw error;
+          error3.addIssue(makeReturnsIssue(result, e));
+          throw error3;
         });
         return parsedReturns;
       });
@@ -12978,22 +15345,37 @@ var import_bcryptjs = __toESM(require_bcrypt());
 // node_modules/hono/dist/middleware/jwt/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/middleware/jwt/jwt.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/jwt/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/jwt/jwt.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/utils/encode.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var decodeBase64Url = /* @__PURE__ */ __name((str) => {
   return decodeBase64(str.replace(/_|-/g, (m) => ({ _: "/", "-": "+" })[m] ?? m));
 }, "decodeBase64Url");
@@ -13020,6 +15402,9 @@ var decodeBase64 = /* @__PURE__ */ __name((str) => {
 // node_modules/hono/dist/utils/jwt/jwa.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var AlgorithmTypes = /* @__PURE__ */ ((AlgorithmTypes2) => {
   AlgorithmTypes2["HS256"] = "HS256";
   AlgorithmTypes2["HS384"] = "HS384";
@@ -13040,10 +15425,16 @@ var AlgorithmTypes = /* @__PURE__ */ ((AlgorithmTypes2) => {
 // node_modules/hono/dist/utils/jwt/jws.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/hono/dist/helper/adapter/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var knownUserAgents = {
   deno: "Deno",
   bun: "Bun",
@@ -13071,14 +15462,17 @@ var getRuntimeKey = /* @__PURE__ */ __name(() => {
   }
   return "other";
 }, "getRuntimeKey");
-var checkUserAgentEquals = /* @__PURE__ */ __name((platform) => {
+var checkUserAgentEquals = /* @__PURE__ */ __name((platform2) => {
   const userAgent = "Cloudflare-Workers";
-  return userAgent.startsWith(platform);
+  return userAgent.startsWith(platform2);
 }, "checkUserAgentEquals");
 
 // node_modules/hono/dist/utils/jwt/types.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var JwtAlgorithmNotImplemented = /* @__PURE__ */ __name(class extends Error {
   constructor(alg) {
     super(`${alg} is not an implemented algorithm`);
@@ -13150,6 +15544,9 @@ var CryptoKeyUsage = /* @__PURE__ */ ((CryptoKeyUsage2) => {
 // node_modules/hono/dist/utils/jwt/utf8.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var utf8Encoder = new TextEncoder();
 var utf8Decoder = new TextDecoder();
 
@@ -13355,7 +15752,7 @@ function isTokenHeader(obj) {
   return false;
 }
 __name(isTokenHeader, "isTokenHeader");
-var sign = /* @__PURE__ */ __name(async (payload, privateKey, alg = "HS256") => {
+var sign2 = /* @__PURE__ */ __name(async (payload, privateKey, alg = "HS256") => {
   const encodedPayload = encodeJwtPart(payload);
   let encodedHeader;
   if (typeof privateKey === "object" && "alg" in privateKey) {
@@ -13369,7 +15766,7 @@ var sign = /* @__PURE__ */ __name(async (payload, privateKey, alg = "HS256") => 
   const signature = encodeSignaturePart(signaturePart);
   return `${partialToken}.${signature}`;
 }, "sign");
-var verify = /* @__PURE__ */ __name(async (token, publicKey, algOrOptions) => {
+var verify2 = /* @__PURE__ */ __name(async (token, publicKey, algOrOptions) => {
   const optsIn = typeof algOrOptions === "string" ? { alg: algOrOptions } : algOrOptions || {};
   const opts = {
     alg: optsIn.alg ?? "HS256",
@@ -13452,7 +15849,7 @@ var verifyWithJwks = /* @__PURE__ */ __name(async (token, options, init) => {
   if (!matchingKey) {
     throw new JwtTokenInvalid(token);
   }
-  return await verify(token, matchingKey, {
+  return await verify2(token, matchingKey, {
     alg: matchingKey.alg || header.alg,
     ...verifyOpts
   });
@@ -13480,21 +15877,27 @@ var decodeHeader = /* @__PURE__ */ __name((token) => {
 }, "decodeHeader");
 
 // node_modules/hono/dist/utils/jwt/index.js
-var Jwt = { sign, verify, decode, verifyWithJwks };
+var Jwt = { sign: sign2, verify: verify2, decode, verifyWithJwks };
 
 // node_modules/hono/dist/middleware/jwt/jwt.js
 var verifyWithJwks2 = Jwt.verifyWithJwks;
-var verify2 = Jwt.verify;
+var verify3 = Jwt.verify;
 var decode2 = Jwt.decode;
-var sign2 = Jwt.sign;
+var sign3 = Jwt.sign;
 
 // node_modules/nanoid/index.browser.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 
 // node_modules/nanoid/url-alphabet/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
 
 // node_modules/nanoid/index.browser.js
@@ -13510,6 +15913,9 @@ var nanoid = /* @__PURE__ */ __name((size = 21) => {
 // src/db/schema.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var users = sqliteTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
@@ -13656,11 +16062,42 @@ var dataOperationLogs = sqliteTable("data_operation_logs", {
   startedAt: text("started_at"),
   completedAt: text("completed_at")
 });
+var podcastSeries = sqliteTable("podcast_series", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  author: text("author"),
+  language: text("language").notNull().default("ja"),
+  totalEpisodes: integer("total_episodes").default(0),
+  coverImageR2Key: text("cover_image_r2_key"),
+  metadata: text("metadata"),
+  // JSON: {tags, difficulty, etc}
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
+});
+var podcastEpisodes = sqliteTable("podcast_episodes", {
+  id: text("id").primaryKey(),
+  seriesId: text("series_id").notNull().references(() => podcastSeries.id),
+  episodeNumber: integer("episode_number").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  audioR2Key: text("audio_r2_key").notNull(),
+  transcriptR2Key: text("transcript_r2_key"),
+  durationSeconds: integer("duration_seconds"),
+  fileSize: integer("file_size"),
+  originalFilename: text("original_filename"),
+  status: text("status").default("processing"),
+  // 'processing' | 'ready' | 'error'
+  metadata: text("metadata"),
+  // JSON: {confidence_scores, etc}
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
+});
 var taskQueue = sqliteTable("task_queue", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
   taskType: text("task_type").notNull(),
-  // 'file_processing' | 'data_export' | 'batch_import'
+  // 'file_processing' | 'data_export' | 'batch_import' | 'podcast_import'
   taskData: text("task_data").notNull(),
   // JSON string with task parameters
   status: text("status").notNull().default("pending"),
@@ -13737,7 +16174,7 @@ var authMiddleware = /* @__PURE__ */ __name(async (c, next) => {
       role: user.role
     });
     await next();
-  } catch (error) {
+  } catch (error3) {
     return c.json({ error: "Authentication failed" }, 401);
   }
 }, "authMiddleware");
@@ -13750,7 +16187,7 @@ var adminMiddleware = /* @__PURE__ */ __name(async (c, next) => {
 }, "adminMiddleware");
 app.get("/api/auth/status", async (c) => {
   const db = drizzle(c.env.DB);
-  const userCount = await db.select({ count: count() }).from(users);
+  const userCount = await db.select({ count: count3() }).from(users);
   return c.json({ hasUsers: userCount[0].count > 0 });
 });
 app.post("/api/auth/create-admin", zValidator("json", external_exports.object({
@@ -13759,7 +16196,7 @@ app.post("/api/auth/create-admin", zValidator("json", external_exports.object({
 })), async (c) => {
   const { email, password } = c.req.valid("json");
   const db = drizzle(c.env.DB);
-  const userCount = await db.select({ count: count() }).from(users);
+  const userCount = await db.select({ count: count3() }).from(users);
   if (userCount[0].count > 0) {
     return c.json({ error: "Admin already exists" }, 400);
   }
@@ -13772,7 +16209,7 @@ app.post("/api/auth/create-admin", zValidator("json", external_exports.object({
     role: "super_admin",
     isActive: true
   });
-  const token = await sign2({
+  const token = await sign3({
     userId,
     email,
     role: "super_admin",
@@ -13820,7 +16257,7 @@ app.post("/api/auth/login", zValidator("json", external_exports.object({
       usedAt: (/* @__PURE__ */ new Date()).toISOString()
     }).where(eq(activationCodes.code, activationCode));
   }
-  const token = await sign2({
+  const token = await sign3({
     userId: user.id,
     email: user.email,
     role: user.role,
@@ -13874,7 +16311,7 @@ app.post("/api/auth/register", zValidator("json", external_exports.object({
     usedByUserId: userId,
     usedAt: (/* @__PURE__ */ new Date()).toISOString()
   }).where(eq(activationCodes.code, activationCode));
-  const token = await sign2({
+  const token = await sign3({
     userId,
     email,
     role: "member",
@@ -13921,11 +16358,11 @@ app.get("/api/admin/activation-codes", authMiddleware, adminMiddleware, async (c
 app.get("/api/admin/stats", authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB);
   const [totalUsers, activeUsers, totalMaterials, totalCodes, usedCodes, allCodes] = await Promise.all([
-    db.select({ count: count() }).from(users),
-    db.select({ count: count() }).from(users).where(eq(users.isActive, true)),
-    db.select({ count: count() }).from(audioMaterials),
-    db.select({ count: count() }).from(activationCodes),
-    db.select({ count: count() }).from(activationCodes).where(eq(activationCodes.isUsed, true)),
+    db.select({ count: count3() }).from(users),
+    db.select({ count: count3() }).from(users).where(eq(users.isActive, true)),
+    db.select({ count: count3() }).from(audioMaterials),
+    db.select({ count: count3() }).from(activationCodes),
+    db.select({ count: count3() }).from(activationCodes).where(eq(activationCodes.isUsed, true)),
     db.select().from(activationCodes)
   ]);
   return c.json({
@@ -13942,9 +16379,9 @@ app.get("/api/admin/stats", authMiddleware, adminMiddleware, async (c) => {
 app.post("/api/admin/activation-codes", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
   count: external_exports.number().min(1).max(100)
 })), async (c) => {
-  const { count: count2 } = c.req.valid("json");
+  const { count: count4 } = c.req.valid("json");
   const db = drizzle(c.env.DB);
-  const codes = Array.from({ length: count2 }, () => ({
+  const codes = Array.from({ length: count4 }, () => ({
     code: nanoid(12).toUpperCase(),
     isUsed: false,
     usedByUserId: null,
@@ -13952,7 +16389,7 @@ app.post("/api/admin/activation-codes", authMiddleware, adminMiddleware, zValida
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   }));
   await db.insert(activationCodes).values(codes);
-  return c.json({ message: `Generated ${count2} activation codes`, codes });
+  return c.json({ message: `Generated ${count4} activation codes`, codes });
 });
 app.patch("/api/admin/users/:id", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
   isActive: external_exports.boolean()
@@ -13994,8 +16431,8 @@ app.delete("/api/admin/users/:id", authMiddleware, adminMiddleware, async (c) =>
     await db.delete(audioMaterials).where(eq(audioMaterials.userId, userId));
     await db.delete(users).where(eq(users.id, userId));
     return c.json({ message: "User deleted successfully" });
-  } catch (error) {
-    console.error("Error deleting user:", error);
+  } catch (error3) {
+    console.error("Error deleting user:", error3);
     return c.json({ error: "Failed to delete user" }, 500);
   }
 });
@@ -14151,8 +16588,8 @@ app.post("/api/admin/data-management/upload", authMiddleware, adminMiddleware, a
       fileId,
       message: "File uploaded successfully"
     });
-  } catch (error) {
-    console.error("Upload error:", error);
+  } catch (error3) {
+    console.error("Upload error:", error3);
     return c.json({ error: "Upload failed" }, 500);
   }
 });
@@ -14160,6 +16597,240 @@ app.get("/api/admin/data-management/uploads", authMiddleware, adminMiddleware, a
   const db = drizzle(c.env.DB);
   const uploads = await db.select().from(fileUploads).orderBy(fileUploads.createdAt);
   return c.json(uploads);
+});
+app.post("/api/admin/podcast/batch-upload-files", authMiddleware, adminMiddleware, async (c) => {
+  try {
+    const formData = await c.req.formData();
+    const seriesTitle = formData.get("seriesTitle");
+    const seriesAuthor = formData.get("seriesAuthor");
+    const seriesLanguage = formData.get("seriesLanguage") || "ja";
+    const preview = formData.get("preview") === "true";
+    if (!seriesTitle || !seriesAuthor) {
+      return c.json({ error: "\u7CFB\u5217\u6807\u9898\u548C\u4F5C\u8005\u4E3A\u5FC5\u586B\u9879" }, 400);
+    }
+    const files = formData.getAll("files");
+    if (!files || files.length === 0) {
+      return c.json({ error: "\u672A\u9009\u62E9\u6587\u4EF6" }, 400);
+    }
+    const audioFiles = files.filter((file) => /\.(mp3|wav|m4a)$/i.test(file.name));
+    const transcriptFiles = files.filter((file) => /\.(txt|srt|vtt)$/i.test(file.name));
+    if (audioFiles.length === 0) {
+      return c.json({ error: "\u672A\u627E\u5230\u97F3\u9891\u6587\u4EF6" }, 400);
+    }
+    const db = drizzle(c.env.DB);
+    const payload = c.get("jwtPayload");
+    const seriesId = nanoid();
+    await db.insert(podcastSeries).values({
+      id: seriesId,
+      title: seriesTitle,
+      author: seriesAuthor,
+      language: seriesLanguage
+    });
+    let processedFiles = 0;
+    const errors = [];
+    for (const audioFile of audioFiles) {
+      try {
+        const baseName = audioFile.name.replace(/\.(mp3|wav|m4a)$/i, "");
+        const matchingTranscript = transcriptFiles.find(
+          (tf) => tf.name.replace(/\.(txt|srt|vtt)$/i, "") === baseName
+        );
+        if (!preview) {
+          const audioKey = `podcasts/${seriesId}/${audioFile.name}`;
+          await c.env.R2_BUCKET.put(audioKey, audioFile.stream());
+          let transcriptKey = null;
+          if (matchingTranscript) {
+            transcriptKey = `podcasts/${seriesId}/${matchingTranscript.name}`;
+            await c.env.R2_BUCKET.put(transcriptKey, matchingTranscript.stream());
+          }
+          const episodeId = nanoid();
+          await db.insert(podcastEpisodes).values({
+            id: episodeId,
+            seriesId,
+            episodeNumber: processedFiles + 1,
+            title: baseName,
+            audioR2Key: audioKey,
+            transcriptR2Key: transcriptKey,
+            originalFilename: audioFile.name
+          });
+        }
+        processedFiles++;
+      } catch (error3) {
+        errors.push(`\u5904\u7406\u6587\u4EF6 ${audioFile.name} \u65F6\u51FA\u9519: ${error3}`);
+      }
+    }
+    const taskId = nanoid();
+    await db.insert(taskQueue).values({
+      id: taskId,
+      userId: payload.userId,
+      taskType: "podcast_batch_upload",
+      taskData: JSON.stringify({
+        seriesId,
+        seriesTitle,
+        totalFiles: audioFiles.length,
+        processedFiles,
+        errors
+      }),
+      status: "completed",
+      priority: 5,
+      completedAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    return c.json({
+      success: true,
+      seriesId,
+      totalFiles: audioFiles.length,
+      processedFiles,
+      errors
+    });
+  } catch (error3) {
+    console.error("Podcast batch upload error:", error3);
+    return c.json({ error: "\u6279\u91CF\u4E0A\u4F20\u5931\u8D25" }, 500);
+  }
+});
+app.post("/api/admin/podcast/batch-upload", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  audioDir: external_exports.string(),
+  subtitleDir: external_exports.string(),
+  seriesName: external_exports.string(),
+  seriesDescription: external_exports.string().optional(),
+  dryRun: external_exports.boolean().default(false)
+})), async (c) => {
+  const { audioDir, subtitleDir, seriesName, seriesDescription, dryRun } = c.req.valid("json");
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  try {
+    const { PodcastBatchUploader: PodcastBatchUploader2 } = await Promise.resolve().then(() => (init_batch_uploader(), batch_uploader_exports));
+    const uploader = new PodcastBatchUploader2(audioDir, subtitleDir);
+    const matchedFiles = await uploader.scanAndMatch();
+    if (matchedFiles.length === 0) {
+      return c.json({
+        success: false,
+        error: "\u672A\u627E\u5230\u5339\u914D\u7684\u97F3\u9891\u548C\u5B57\u5E55\u6587\u4EF6",
+        totalFiles: 0,
+        processedFiles: 0
+      });
+    }
+    const { valid: validFiles, invalid: invalidFiles } = await uploader.validateFiles(matchedFiles);
+    if (validFiles.length === 0) {
+      return c.json({
+        success: false,
+        error: "\u6CA1\u6709\u6709\u6548\u7684\u6587\u4EF6\u53EF\u4EE5\u5904\u7406",
+        totalFiles: matchedFiles.length,
+        processedFiles: 0,
+        invalidFiles
+      });
+    }
+    if (dryRun) {
+      return c.json({
+        success: true,
+        dryRun: true,
+        totalFiles: matchedFiles.length,
+        validFiles: validFiles.length,
+        invalidFiles: invalidFiles.length,
+        files: validFiles.map((f) => ({
+          baseName: f.baseName,
+          audioFile: f.audioFile,
+          transcriptFile: f.transcriptFile,
+          audioSize: f.audioSize,
+          transcriptSize: f.transcriptSize
+        })),
+        errors: invalidFiles
+      });
+    }
+    const seriesId = nanoid();
+    await db.insert(podcastSeries).values({
+      id: seriesId,
+      title: seriesName,
+      description: seriesDescription || "",
+      author: "Admin",
+      language: "ja"
+    });
+    const uploadResult = await uploader.processBatch(validFiles, c.env.R2_BUCKET);
+    let processedCount = 0;
+    for (const file of uploadResult.files) {
+      try {
+        const episodeId = nanoid();
+        await db.insert(podcastEpisodes).values({
+          id: episodeId,
+          seriesId,
+          title: file.baseName,
+          description: `\u4ECE ${file.baseName} \u5BFC\u5165\u7684\u64AD\u5BA2\u96C6\u6570`,
+          audioR2Key: `podcast/audio/${file.baseName}.mp3`,
+          transcriptR2Key: `podcast/transcripts/${file.baseName}_full.json`,
+          durationSeconds: 0,
+          // 需要从音频文件解析
+          episodeNumber: processedCount + 1,
+          originalFilename: file.baseName
+        });
+        processedCount++;
+      } catch (error3) {
+        console.error(`Failed to create episode for ${file.baseName}:`, error3);
+      }
+    }
+    const taskId = nanoid();
+    await db.insert(taskQueue).values({
+      id: taskId,
+      userId: payload.userId,
+      taskType: "podcast_import",
+      taskData: JSON.stringify({
+        seriesId,
+        audioDir,
+        subtitleDir,
+        totalFiles: validFiles.length,
+        processedFiles: processedCount
+      }),
+      status: uploadResult.success ? "completed" : "failed",
+      priority: 5,
+      completedAt: uploadResult.success ? (/* @__PURE__ */ new Date()).toISOString() : null,
+      errorMessage: uploadResult.errors.length > 0 ? uploadResult.errors.join("; ") : null
+    });
+    return c.json({
+      success: uploadResult.success,
+      taskId,
+      seriesId,
+      totalFiles: validFiles.length,
+      processedFiles: processedCount,
+      failedFiles: uploadResult.failed,
+      errors: uploadResult.errors,
+      invalidFiles,
+      message: `\u64AD\u5BA2\u7CFB\u5217\u521B\u5EFA\u6210\u529F\uFF0C\u5904\u7406\u4E86 ${processedCount}/${validFiles.length} \u4E2A\u6587\u4EF6`
+    });
+  } catch (error3) {
+    console.error("Podcast batch upload error:", error3);
+    return c.json({
+      error: error3 instanceof Error ? error3.message : "\u6279\u91CF\u4E0A\u4F20\u5931\u8D25",
+      success: false,
+      totalFiles: 0,
+      processedFiles: 0
+    }, 500);
+  }
+});
+app.get("/api/admin/podcast/series", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  try {
+    const seriesList = await db.select({
+      id: podcastSeries.id,
+      title: podcastSeries.title,
+      author: podcastSeries.author,
+      language: podcastSeries.language,
+      totalEpisodes: count3(podcastEpisodes.id),
+      totalDuration: sum(podcastEpisodes.durationSeconds),
+      createdAt: podcastSeries.createdAt
+    }).from(podcastSeries).leftJoin(podcastEpisodes, eq(podcastSeries.id, podcastEpisodes.seriesId)).groupBy(podcastSeries.id).orderBy(desc(podcastSeries.createdAt));
+    return c.json(seriesList);
+  } catch (error3) {
+    console.error("\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25:", error3);
+    return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25" }, 500);
+  }
+});
+app.get("/api/admin/podcast/series/:seriesId/episodes", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  try {
+    const seriesId = c.req.param("seriesId");
+    const episodesList = await db.select().from(podcastEpisodes).where(eq(podcastEpisodes.seriesId, seriesId)).orderBy(podcastEpisodes.episodeNumber);
+    return c.json(episodesList);
+  } catch (error3) {
+    console.error("\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25:", error3);
+    return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25" }, 500);
+  }
 });
 app.post("/api/admin/data-management/batch-import", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
   fileIds: external_exports.array(external_exports.string()),
@@ -14205,8 +16876,8 @@ app.post("/api/admin/data-management/batch-import", authMiddleware, adminMiddlew
       taskId,
       message: "Batch import started"
     });
-  } catch (error) {
-    console.error("Batch import error:", error);
+  } catch (error3) {
+    console.error("Batch import error:", error3);
     return c.json({ error: "Batch import failed" }, 500);
   }
 });
@@ -14256,8 +16927,8 @@ app.post("/api/admin/data-management/export", authMiddleware, adminMiddleware, z
       taskId,
       message: "Export started"
     });
-  } catch (error) {
-    console.error("Export error:", error);
+  } catch (error3) {
+    console.error("Export error:", error3);
     return c.json({ error: "Export failed" }, 500);
   }
 });
@@ -14280,8 +16951,8 @@ app.patch("/api/admin/data-management/tasks/:taskId/cancel", authMiddleware, adm
       completedAt: (/* @__PURE__ */ new Date()).toISOString()
     }).where(eq(taskQueue.id, taskId));
     return c.json({ success: true, message: "Task cancelled" });
-  } catch (error) {
-    console.error("Cancel task error:", error);
+  } catch (error3) {
+    console.error("Cancel task error:", error3);
     return c.json({ error: "Failed to cancel task" }, 500);
   }
 });
@@ -14313,8 +16984,8 @@ app.post("/api/admin/data-management/templates", authMiddleware, adminMiddleware
     };
     await db.insert(importTemplates).values(template);
     return c.json({ success: true, templateId, message: "Template created" });
-  } catch (error) {
-    console.error("Create template error:", error);
+  } catch (error3) {
+    console.error("Create template error:", error3);
     return c.json({ error: "Failed to create template" }, 500);
   }
 });
@@ -14335,19 +17006,22 @@ app.patch("/api/admin/data-management/configs/:configKey", authMiddleware, admin
       updatedAt: (/* @__PURE__ */ new Date()).toISOString()
     }).where(eq(systemConfigs.configKey, configKey));
     return c.json({ success: true, message: "Config updated" });
-  } catch (error) {
-    console.error("Update config error:", error);
+  } catch (error3) {
+    console.error("Update config error:", error3);
     return c.json({ error: "Failed to update config" }, 500);
   }
 });
 var src_default = app;
 
-// node_modules/.pnpm/wrangler@3.114.14_@cloudflare+workers-types@4.20250921.0/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts
+// node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
-var drainBody = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx) => {
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+var drainBody = /* @__PURE__ */ __name(async (request, env2, _ctx, middlewareCtx) => {
   try {
-    return await middlewareCtx.next(request, env);
+    return await middlewareCtx.next(request, env2);
   } finally {
     try {
       if (request.body !== null && !request.bodyUsed) {
@@ -14362,9 +17036,12 @@ var drainBody = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "drainBody");
 var middleware_ensure_req_body_drained_default = drainBody;
 
-// node_modules/.pnpm/wrangler@3.114.14_@cloudflare+workers-types@4.20250921.0/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts
+// node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 function reduceError(e) {
   return {
     name: e?.name,
@@ -14374,12 +17051,12 @@ function reduceError(e) {
   };
 }
 __name(reduceError, "reduceError");
-var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx) => {
+var jsonError = /* @__PURE__ */ __name(async (request, env2, _ctx, middlewareCtx) => {
   try {
-    return await middlewareCtx.next(request, env);
+    return await middlewareCtx.next(request, env2);
   } catch (e) {
-    const error = reduceError(e);
-    return Response.json(error, {
+    const error3 = reduceError(e);
+    return Response.json(error3, {
       status: 500,
       headers: { "MF-Experimental-Error-Stack": "true" }
     });
@@ -14387,22 +17064,25 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-iMmmp8/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-CK2aYe/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
 ];
 var middleware_insertion_facade_default = src_default;
 
-// node_modules/.pnpm/wrangler@3.114.14_@cloudflare+workers-types@4.20250921.0/node_modules/wrangler/templates/middleware/common.ts
+// node_modules/wrangler/templates/middleware/common.ts
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
 var __facade_middleware__ = [];
 function __facade_register__(...args) {
   __facade_middleware__.push(...args.flat());
 }
 __name(__facade_register__, "__facade_register__");
-function __facade_invokeChain__(request, env, ctx, dispatch, middlewareChain) {
+function __facade_invokeChain__(request, env2, ctx, dispatch, middlewareChain) {
   const [head, ...tail] = middlewareChain;
   const middlewareCtx = {
     dispatch,
@@ -14410,18 +17090,18 @@ function __facade_invokeChain__(request, env, ctx, dispatch, middlewareChain) {
       return __facade_invokeChain__(newRequest, newEnv, ctx, dispatch, tail);
     }
   };
-  return head(request, env, ctx, middlewareCtx);
+  return head(request, env2, ctx, middlewareCtx);
 }
 __name(__facade_invokeChain__, "__facade_invokeChain__");
-function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
-  return __facade_invokeChain__(request, env, ctx, dispatch, [
+function __facade_invoke__(request, env2, ctx, dispatch, finalMiddleware) {
+  return __facade_invokeChain__(request, env2, ctx, dispatch, [
     ...__facade_middleware__,
     finalMiddleware
   ]);
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-iMmmp8/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-CK2aYe/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
@@ -14444,15 +17124,15 @@ function wrapExportedHandler(worker) {
   for (const middleware of __INTERNAL_WRANGLER_MIDDLEWARE__) {
     __facade_register__(middleware);
   }
-  const fetchDispatcher = /* @__PURE__ */ __name(function(request, env, ctx) {
+  const fetchDispatcher = /* @__PURE__ */ __name(function(request, env2, ctx) {
     if (worker.fetch === void 0) {
       throw new Error("Handler does not export a fetch() function.");
     }
-    return worker.fetch(request, env, ctx);
+    return worker.fetch(request, env2, ctx);
   }, "fetchDispatcher");
   return {
     ...worker,
-    fetch(request, env, ctx) {
+    fetch(request, env2, ctx) {
       const dispatcher = /* @__PURE__ */ __name(function(type, init) {
         if (type === "scheduled" && worker.scheduled !== void 0) {
           const controller = new __Facade_ScheduledController__(
@@ -14461,10 +17141,10 @@ function wrapExportedHandler(worker) {
             () => {
             }
           );
-          return worker.scheduled(controller, env, ctx);
+          return worker.scheduled(controller, env2, ctx);
         }
       }, "dispatcher");
-      return __facade_invoke__(request, env, ctx, dispatcher, fetchDispatcher);
+      return __facade_invoke__(request, env2, ctx, dispatcher, fetchDispatcher);
     }
   };
 }
@@ -14477,8 +17157,8 @@ function wrapWorkerEntrypoint(klass) {
     __facade_register__(middleware);
   }
   return class extends klass {
-    #fetchDispatcher = (request, env, ctx) => {
-      this.env = env;
+    #fetchDispatcher = (request, env2, ctx) => {
+      this.env = env2;
       this.ctx = ctx;
       if (super.fetch === void 0) {
         throw new Error("Entrypoint class does not define a fetch() function.");

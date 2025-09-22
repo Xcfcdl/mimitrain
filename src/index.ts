@@ -3,12 +3,12 @@ import { cors } from 'hono/cors'
 import { jwt } from 'hono/jwt'
 import { zValidator } from '@hono/zod-validator'
 import { drizzle } from 'drizzle-orm/d1'
-import { eq, count, and } from 'drizzle-orm'
+import { eq, desc, asc, and, or, like, isNull, isNotNull, inArray, sql, count, sum } from 'drizzle-orm'
 import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
-import { users, activationCodes, audioMaterials, trainingProgress, userSessions, categories, tags, trainingSessions, materialTags, transcriptSegments, fileUploads, dataOperationLogs, taskQueue, importTemplates, systemConfigs } from './db/schema'
+import { users, activationCodes, audioMaterials, categories, tags, materialTags, trainingProgress, trainingSessions, systemConfigs, dataOperationLogs, taskQueue, podcastSeries, podcastEpisodes, transcriptSegments, tables, userSessions, fileUploads, importTemplates } from './db/schema'
 
 type Bindings = {
   DB: D1Database
@@ -632,6 +632,300 @@ app.get('/api/admin/data-management/uploads', authMiddleware, adminMiddleware, a
   const db = drizzle(c.env.DB)
   const uploads = await db.select().from(fileUploads).orderBy(fileUploads.createdAt)
   return c.json(uploads)
+})
+
+// 播客批量上传（文件方式）
+app.post('/api/admin/podcast/batch-upload-files', authMiddleware, adminMiddleware, async (c) => {
+  try {
+    const formData = await c.req.formData()
+    const seriesTitle = formData.get('seriesTitle') as string
+    const seriesAuthor = formData.get('seriesAuthor') as string
+    const seriesLanguage = formData.get('seriesLanguage') as string || 'ja'
+    const preview = formData.get('preview') === 'true'
+
+    if (!seriesTitle || !seriesAuthor) {
+      return c.json({ error: '系列标题和作者为必填项' }, 400)
+    }
+
+    const files = formData.getAll('files') as File[]
+    if (!files || files.length === 0) {
+      return c.json({ error: '未选择文件' }, 400)
+    }
+
+    // 分离音频和字幕文件
+    const audioFiles = files.filter(file => /\.(mp3|wav|m4a)$/i.test(file.name))
+    const transcriptFiles = files.filter(file => /\.(txt|srt|vtt)$/i.test(file.name))
+
+    if (audioFiles.length === 0) {
+      return c.json({ error: '未找到音频文件' }, 400)
+    }
+
+    const db = drizzle(c.env.DB)
+    const payload = c.get('jwtPayload')
+
+    // 创建播客系列
+    const seriesId = nanoid()
+    await db.insert(podcastSeries).values({
+      id: seriesId,
+      title: seriesTitle,
+      author: seriesAuthor,
+      language: seriesLanguage
+    })
+
+    let processedFiles = 0
+    const errors: string[] = []
+
+    // 处理每个音频文件
+    for (const audioFile of audioFiles) {
+      try {
+        const baseName = audioFile.name.replace(/\.(mp3|wav|m4a)$/i, '')
+        const matchingTranscript = transcriptFiles.find(tf => 
+          tf.name.replace(/\.(txt|srt|vtt)$/i, '') === baseName
+        )
+
+        if (!preview) {
+          // 上传音频文件到R2
+          const audioKey = `podcasts/${seriesId}/${audioFile.name}`
+          await c.env.R2_BUCKET.put(audioKey, audioFile.stream())
+
+          let transcriptKey = null
+          if (matchingTranscript) {
+            transcriptKey = `podcasts/${seriesId}/${matchingTranscript.name}`
+            await c.env.R2_BUCKET.put(transcriptKey, matchingTranscript.stream())
+          }
+
+          // 创建播客剧集记录
+          const episodeId = nanoid()
+          await db.insert(podcastEpisodes).values({
+            id: episodeId,
+            seriesId,
+            episodeNumber: processedFiles + 1,
+            title: baseName,
+            audioR2Key: audioKey,
+            transcriptR2Key: transcriptKey,
+            originalFilename: audioFile.name
+          })
+        }
+
+        processedFiles++
+      } catch (error) {
+        errors.push(`处理文件 ${audioFile.name} 时出错: ${error}`)
+      }
+    }
+
+    // 创建任务记录
+    const taskId = nanoid()
+    await db.insert(taskQueue).values({
+      id: taskId,
+      userId: payload.userId,
+      taskType: 'podcast_batch_upload',
+      taskData: JSON.stringify({
+        seriesId,
+        seriesTitle,
+        totalFiles: audioFiles.length,
+        processedFiles,
+        errors
+      }),
+      status: 'completed',
+      priority: 5,
+      completedAt: new Date().toISOString()
+    })
+
+    return c.json({
+      success: true,
+      seriesId,
+      totalFiles: audioFiles.length,
+      processedFiles,
+      errors
+    })
+
+  } catch (error) {
+    console.error('Podcast batch upload error:', error)
+    return c.json({ error: '批量上传失败' }, 500)
+  }
+})
+
+// 播客批量上传API（路径方式）
+app.post('/api/admin/podcast/batch-upload', authMiddleware, adminMiddleware, zValidator('json', z.object({
+  audioDir: z.string(),
+  subtitleDir: z.string(),
+  seriesName: z.string(),
+  seriesDescription: z.string().optional(),
+  dryRun: z.boolean().default(false)
+})), async (c) => {
+  const { audioDir, subtitleDir, seriesName, seriesDescription, dryRun } = c.req.valid('json')
+  const db = drizzle(c.env.DB)
+  const payload = c.get('jwtPayload')
+
+  try {
+    // 动态导入 PodcastBatchUploader
+    const { PodcastBatchUploader } = await import('./lib/podcast/batch-uploader')
+    const uploader = new PodcastBatchUploader(audioDir, subtitleDir)
+    
+    // 扫描和匹配文件
+    const matchedFiles = await uploader.scanAndMatch()
+    
+    if (matchedFiles.length === 0) {
+      return c.json({
+        success: false,
+        error: '未找到匹配的音频和字幕文件',
+        totalFiles: 0,
+        processedFiles: 0
+      })
+    }
+    
+    // 验证文件
+    const { valid: validFiles, invalid: invalidFiles } = await uploader.validateFiles(matchedFiles)
+    
+    if (validFiles.length === 0) {
+      return c.json({
+        success: false,
+        error: '没有有效的文件可以处理',
+        totalFiles: matchedFiles.length,
+        processedFiles: 0,
+        invalidFiles
+      })
+    }
+    
+    // 如果是预览模式，只返回扫描结果
+    if (dryRun) {
+      return c.json({
+        success: true,
+        dryRun: true,
+        totalFiles: matchedFiles.length,
+        validFiles: validFiles.length,
+        invalidFiles: invalidFiles.length,
+        files: validFiles.map(f => ({
+          baseName: f.baseName,
+          audioFile: f.audioFile,
+          transcriptFile: f.transcriptFile,
+          audioSize: f.audioSize,
+          transcriptSize: f.transcriptSize
+        })),
+        errors: invalidFiles
+      })
+    }
+    
+    // 创建播客系列
+    const seriesId = nanoid()
+    await db.insert(podcastSeries).values({
+      id: seriesId,
+      title: seriesName,
+      description: seriesDescription || '',
+      author: 'Admin',
+      language: 'ja'
+    })
+    
+    // 批量处理文件并上传到R2
+    const uploadResult = await uploader.processBatch(validFiles, c.env.R2_BUCKET)
+    
+    // 为每个成功上传的文件创建播客集数记录
+    let processedCount = 0
+    for (const file of uploadResult.files) {
+      try {
+        const episodeId = nanoid()
+        await db.insert(podcastEpisodes).values({
+           id: episodeId,
+           seriesId: seriesId,
+           title: file.baseName,
+           description: `从 ${file.baseName} 导入的播客集数`,
+           audioR2Key: `podcast/audio/${file.baseName}.mp3`,
+           transcriptR2Key: `podcast/transcripts/${file.baseName}_full.json`,
+           durationSeconds: 0, // 需要从音频文件解析
+           episodeNumber: processedCount + 1,
+           originalFilename: file.baseName
+         })
+        processedCount++
+      } catch (error) {
+        console.error(`Failed to create episode for ${file.baseName}:`, error)
+      }
+    }
+    
+    // 创建任务记录
+    const taskId = nanoid()
+    await db.insert(taskQueue).values({
+      id: taskId,
+      userId: payload.userId,
+      taskType: 'podcast_import',
+      taskData: JSON.stringify({
+        seriesId,
+        audioDir,
+        subtitleDir,
+        totalFiles: validFiles.length,
+        processedFiles: processedCount
+      }),
+      status: uploadResult.success ? 'completed' : 'failed',
+      priority: 5,
+      completedAt: uploadResult.success ? new Date().toISOString() : null,
+      errorMessage: uploadResult.errors.length > 0 ? uploadResult.errors.join('; ') : null
+    })
+    
+    return c.json({
+      success: uploadResult.success,
+      taskId,
+      seriesId,
+      totalFiles: validFiles.length,
+      processedFiles: processedCount,
+      failedFiles: uploadResult.failed,
+      errors: uploadResult.errors,
+      invalidFiles,
+      message: `播客系列创建成功，处理了 ${processedCount}/${validFiles.length} 个文件`
+    })
+    
+  } catch (error) {
+    console.error('Podcast batch upload error:', error)
+    return c.json({ 
+      error: error instanceof Error ? error.message : '批量上传失败',
+      success: false,
+      totalFiles: 0,
+      processedFiles: 0
+    }, 500)
+  }
+})
+
+// 获取播客系列列表
+app.get('/api/admin/podcast/series', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  
+  try {
+    const seriesList = await db.select({
+      id: podcastSeries.id,
+      title: podcastSeries.title,
+      author: podcastSeries.author,
+      language: podcastSeries.language,
+      totalEpisodes: count(podcastEpisodes.id),
+      totalDuration: sum(podcastEpisodes.durationSeconds),
+      createdAt: podcastSeries.createdAt
+    })
+    .from(podcastSeries)
+    .leftJoin(podcastEpisodes, eq(podcastSeries.id, podcastEpisodes.seriesId))
+    .groupBy(podcastSeries.id)
+    .orderBy(desc(podcastSeries.createdAt))
+
+    return c.json(seriesList)
+  } catch (error) {
+    console.error('获取播客系列失败:', error)
+    return c.json({ error: '获取播客系列失败' }, 500)
+  }
+})
+
+// 获取播客系列的集数列表
+app.get('/api/admin/podcast/series/:seriesId/episodes', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  
+  try {
+    const seriesId = c.req.param('seriesId')
+    
+    const episodesList = await db.select()
+      .from(podcastEpisodes)
+      .where(eq(podcastEpisodes.seriesId, seriesId))
+      .orderBy(podcastEpisodes.episodeNumber)
+
+    return c.json(episodesList)
+  } catch (error) {
+    console.error('获取播客集数失败:', error)
+    return c.json({ error: '获取播客集数失败' }, 500)
+  }
 })
 
 // 批量导入处理

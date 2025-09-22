@@ -57,6 +57,13 @@
       "when": 1758444402976,
       "tag": "0007_strong_manta",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1758520712497,
+      "tag": "0008_closed_banshee",
+      "breakpoints": true
     }
   ]
 }
