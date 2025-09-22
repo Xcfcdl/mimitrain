@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { drizzle } from 'drizzle-orm/d1';
-import { podcastSeries, podcastEpisodes, taskQueue } from '../src/db/schema';
+import { audioMaterials, categories, taskQueue } from '../src/db/schema';
 import { eq } from 'drizzle-orm';
 
 interface PodcastFile {
@@ -88,18 +88,17 @@ class PodcastBatchUploader {
     await this.uploadToR2(file.audioFile, audioKey);
     await this.uploadToR2(file.jsonFile, transcriptKey);
 
-    // 插入剧集记录
-    await this.db.insert(podcastEpisodes).values({
+    // 插入标准材料记录
+    await this.db.insert(audioMaterials).values({
       id: crypto.randomUUID(),
-      seriesId: seriesId,
+      userId: 'system',
+      categoryId: seriesId,
       title: jsonData.title || file.baseName,
       description: jsonData.description || '',
-      audioUrl: audioKey,
-      transcriptUrl: transcriptKey,
-      duration: 0, // 需要从音频文件获取
-      episodeNumber: 0, // 需要计算
-      createdAt: new Date(),
-      updatedAt: new Date()
+      r2ObjectKey: audioKey,
+      subtitleR2Key: transcriptKey,
+      difficulty: 'beginner',
+      status: 'ready'
     });
 
     console.log(`✅ 完成: ${file.baseName}`);
@@ -118,18 +117,17 @@ class PodcastBatchUploader {
         return;
       }
 
-      // 创建或获取播客系列
-      let series = await this.db.select().from(podcastSeries).where(eq(podcastSeries.title, seriesName)).get();
+      // 创建或获取系列（使用 categories 代表）
+      let series = await this.db.select().from(categories).where(eq(categories.name, seriesName)).get();
       
       if (!series) {
         const seriesId = crypto.randomUUID();
-        await this.db.insert(podcastSeries).values({
+        await this.db.insert(categories).values({
           id: seriesId,
-          title: seriesName,
-          description: `批量上传的播客系列: ${seriesName}`,
-          coverImageUrl: '',
-          createdAt: new Date(),
-          updatedAt: new Date()
+          type: 'podcast',
+          name: seriesName,
+          description: `批量上传的系列: ${seriesName}`,
+          metadata: JSON.stringify({ origin: 'script-batch' })
         });
         series = { id: seriesId };
         console.log(`创建新系列: ${seriesName}`);

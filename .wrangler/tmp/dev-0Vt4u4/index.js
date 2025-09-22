@@ -23,11 +23,11 @@ var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
 };
-var __copyProps = (to, from, except2, desc2) => {
+var __copyProps = (to, from, except2, desc3) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (let key of __getOwnPropNames(from))
       if (!__hasOwnProp.call(to, key) && key !== except2)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc2 = __getOwnPropDesc(from, key)) || desc2.enumerable });
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc3 = __getOwnPropDesc(from, key)) || desc3.enumerable });
   }
   return to;
 };
@@ -8518,10 +8518,6 @@ function count3(expression) {
   return sql`count(${expression || sql.raw("*")})`.mapWith(Number);
 }
 __name(count3, "count");
-function sum(expression) {
-  return sql`sum(${expression})`.mapWith(String);
-}
-__name(sum, "sum");
 
 // node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+better-sqlite3@7.6.13__fa1c62484c8ed7ae12511838c1cda140/node_modules/drizzle-orm/sqlite-core/columns/common.js
 init_strip_cf_connecting_ip_header();
@@ -16062,37 +16058,6 @@ var dataOperationLogs = sqliteTable("data_operation_logs", {
   startedAt: text("started_at"),
   completedAt: text("completed_at")
 });
-var podcastSeries = sqliteTable("podcast_series", {
-  id: text("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description"),
-  author: text("author"),
-  language: text("language").notNull().default("ja"),
-  totalEpisodes: integer("total_episodes").default(0),
-  coverImageR2Key: text("cover_image_r2_key"),
-  metadata: text("metadata"),
-  // JSON: {tags, difficulty, etc}
-  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
-});
-var podcastEpisodes = sqliteTable("podcast_episodes", {
-  id: text("id").primaryKey(),
-  seriesId: text("series_id").notNull().references(() => podcastSeries.id),
-  episodeNumber: integer("episode_number").notNull(),
-  title: text("title").notNull(),
-  description: text("description"),
-  audioR2Key: text("audio_r2_key").notNull(),
-  transcriptR2Key: text("transcript_r2_key"),
-  durationSeconds: integer("duration_seconds"),
-  fileSize: integer("file_size"),
-  originalFilename: text("original_filename"),
-  status: text("status").default("processing"),
-  // 'processing' | 'ready' | 'error'
-  metadata: text("metadata"),
-  // JSON: {confidence_scores, etc}
-  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
-  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
-});
 var taskQueue = sqliteTable("task_queue", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
@@ -16620,11 +16585,12 @@ app.post("/api/admin/podcast/batch-upload-files", authMiddleware, adminMiddlewar
     const db = drizzle(c.env.DB);
     const payload = c.get("jwtPayload");
     const seriesId = nanoid();
-    await db.insert(podcastSeries).values({
+    await db.insert(categories).values({
       id: seriesId,
-      title: seriesTitle,
-      author: seriesAuthor,
-      language: seriesLanguage
+      type: "podcast",
+      name: seriesTitle,
+      description: `\u4F5C\u8005:${seriesAuthor} \u8BED\u8A00:${seriesLanguage}`,
+      metadata: JSON.stringify({ origin: "podcast-batch" })
     });
     let processedFiles = 0;
     const errors = [];
@@ -16642,15 +16608,17 @@ app.post("/api/admin/podcast/batch-upload-files", authMiddleware, adminMiddlewar
             transcriptKey = `podcasts/${seriesId}/${matchingTranscript.name}`;
             await c.env.R2_BUCKET.put(transcriptKey, matchingTranscript.stream());
           }
-          const episodeId = nanoid();
-          await db.insert(podcastEpisodes).values({
-            id: episodeId,
-            seriesId,
-            episodeNumber: processedFiles + 1,
+          const materialId = nanoid();
+          await db.insert(audioMaterials).values({
+            id: materialId,
+            userId: payload.userId,
+            categoryId: seriesId,
             title: baseName,
-            audioR2Key: audioKey,
-            transcriptR2Key: transcriptKey,
-            originalFilename: audioFile.name
+            description: "",
+            r2ObjectKey: audioKey,
+            subtitleR2Key: transcriptKey || void 0,
+            difficulty: "beginner",
+            status: "ready"
           });
         }
         processedFiles++;
@@ -16736,29 +16704,29 @@ app.post("/api/admin/podcast/batch-upload", authMiddleware, adminMiddleware, zVa
       });
     }
     const seriesId = nanoid();
-    await db.insert(podcastSeries).values({
+    await db.insert(categories).values({
       id: seriesId,
-      title: seriesName,
+      type: "podcast",
+      name: seriesName,
       description: seriesDescription || "",
-      author: "Admin",
-      language: "ja"
+      metadata: JSON.stringify({ origin: "podcast-import" })
     });
     const uploadResult = await uploader.processBatch(validFiles, c.env.R2_BUCKET);
     let processedCount = 0;
     for (const file of uploadResult.files) {
       try {
-        const episodeId = nanoid();
-        await db.insert(podcastEpisodes).values({
-          id: episodeId,
-          seriesId,
+        const materialId = nanoid();
+        await db.insert(audioMaterials).values({
+          id: materialId,
+          userId: payload.userId,
+          categoryId: seriesId,
           title: file.baseName,
-          description: `\u4ECE ${file.baseName} \u5BFC\u5165\u7684\u64AD\u5BA2\u96C6\u6570`,
-          audioR2Key: `podcast/audio/${file.baseName}.mp3`,
-          transcriptR2Key: `podcast/transcripts/${file.baseName}_full.json`,
+          description: `\u4ECE ${file.baseName} \u5BFC\u5165`,
+          r2ObjectKey: `podcast/audio/${file.baseName}.mp3`,
+          subtitleR2Key: `podcast/transcripts/${file.baseName}_full.json`,
           durationSeconds: 0,
-          // 需要从音频文件解析
-          episodeNumber: processedCount + 1,
-          originalFilename: file.baseName
+          difficulty: "beginner",
+          status: "ready"
         });
         processedCount++;
       } catch (error3) {
@@ -16806,16 +16774,21 @@ app.post("/api/admin/podcast/batch-upload", authMiddleware, adminMiddleware, zVa
 app.get("/api/admin/podcast/series", authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB);
   try {
-    const seriesList = await db.select({
-      id: podcastSeries.id,
-      title: podcastSeries.title,
-      author: podcastSeries.author,
-      language: podcastSeries.language,
-      totalEpisodes: count3(podcastEpisodes.id),
-      totalDuration: sum(podcastEpisodes.durationSeconds),
-      createdAt: podcastSeries.createdAt
-    }).from(podcastSeries).leftJoin(podcastEpisodes, eq(podcastSeries.id, podcastEpisodes.seriesId)).groupBy(podcastSeries.id).orderBy(desc(podcastSeries.createdAt));
-    return c.json(seriesList);
+    const cats = await db.select().from(categories).where(eq(categories.type, "podcast"));
+    const results = [];
+    for (const cat of cats) {
+      const mats = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, cat.id));
+      results.push({
+        id: cat.id,
+        title: cat.name,
+        author: "",
+        language: "ja",
+        totalEpisodes: mats.length,
+        totalDuration: mats.reduce((s, m) => s + (m.durationSeconds || 0), 0),
+        createdAt: cat.createdAt
+      });
+    }
+    return c.json(results);
   } catch (error3) {
     console.error("\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25:", error3);
     return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25" }, 500);
@@ -16825,8 +16798,8 @@ app.get("/api/admin/podcast/series/:seriesId/episodes", authMiddleware, adminMid
   const db = drizzle(c.env.DB);
   try {
     const seriesId = c.req.param("seriesId");
-    const episodesList = await db.select().from(podcastEpisodes).where(eq(podcastEpisodes.seriesId, seriesId)).orderBy(podcastEpisodes.episodeNumber);
-    return c.json(episodesList);
+    const list = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId));
+    return c.json(list);
   } catch (error3) {
     console.error("\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25:", error3);
     return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25" }, 500);

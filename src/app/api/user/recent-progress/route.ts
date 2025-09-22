@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { eq, and, desc } from 'drizzle-orm';
-import { trainingProgress, podcastEpisodes, podcastSeries } from '@/db/schema';
+import { trainingProgress, audioMaterials } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,38 +15,32 @@ export async function GET(request: NextRequest) {
         materialId: trainingProgress.materialId,
         lastPlayedPositionSeconds: trainingProgress.lastPlayedPositionSeconds,
         lastTrainedAt: trainingProgress.lastTrainedAt,
-        episodeTitle: podcastEpisodes.title,
-        episodeDuration: podcastEpisodes.durationSeconds,
-        seriesTitle: podcastSeries.title,
+        materialTitle: audioMaterials.title,
+        materialDuration: audioMaterials.durationSeconds,
       })
       .from(trainingProgress)
       .innerJoin(
-        podcastEpisodes,
-        eq(trainingProgress.materialId, podcastEpisodes.id)
-      )
-      .innerJoin(
-        podcastSeries,
-        eq(podcastEpisodes.seriesId, podcastSeries.id)
+        audioMaterials,
+        eq(trainingProgress.materialId, audioMaterials.id)
       )
       .where(eq(trainingProgress.userId, userId))
       .orderBy(desc(trainingProgress.lastTrainedAt))
       .limit(5);
 
     // 格式化返回数据
-    const formattedProgress = recentProgress.map((progress: {
+    const formattedProgress = recentProgress.map((p: {
       id: number
-      episodeTitle: string
-      seriesTitle: string
       lastPlayedPositionSeconds: number | null
-      episodeDuration: number | null
       lastTrainedAt: string
+      materialTitle: string
+      materialDuration: number | null
     }) => ({
-      id: progress.id,
-      materialTitle: progress.episodeTitle,
-      seriesTitle: progress.seriesTitle,
-      position: progress.lastPlayedPositionSeconds || 0,
-      duration: progress.episodeDuration || 0,
-      trainedAt: progress.lastTrainedAt,
+      id: p.id,
+      materialTitle: p.materialTitle,
+      seriesTitle: '标准训练材料',
+      position: p.lastPlayedPositionSeconds || 0,
+      duration: p.materialDuration || 0,
+      trainedAt: p.lastTrainedAt,
     }));
 
     return NextResponse.json(formattedProgress);

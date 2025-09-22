@@ -16,7 +16,7 @@ interface PodcastSeries {
   language: string
   totalEpisodes: number
   totalDuration: number
-  createdAt: string
+  createdAt?: string | null
 }
 
 interface PodcastEpisode {

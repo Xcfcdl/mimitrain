@@ -8,7 +8,7 @@ import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
-import { users, activationCodes, audioMaterials, categories, tags, materialTags, trainingProgress, trainingSessions, systemConfigs, dataOperationLogs, taskQueue, podcastSeries, podcastEpisodes, transcriptSegments, tables, userSessions, fileUploads, importTemplates } from './db/schema'
+import { users, activationCodes, audioMaterials, categories, tags, materialTags, trainingProgress, trainingSessions, systemConfigs, dataOperationLogs, taskQueue, transcriptSegments, tables, userSessions, fileUploads, importTemplates } from './db/schema'
 
 type Bindings = {
   DB: D1Database
@@ -663,13 +663,14 @@ app.post('/api/admin/podcast/batch-upload-files', authMiddleware, adminMiddlewar
     const db = drizzle(c.env.DB)
     const payload = c.get('jwtPayload')
 
-    // 创建播客系列
+    // 创建一个用于归类的分类记录（使用 podcast 类型，但数据归一为标准材料）
     const seriesId = nanoid()
-    await db.insert(podcastSeries).values({
+    await db.insert(categories).values({
       id: seriesId,
-      title: seriesTitle,
-      author: seriesAuthor,
-      language: seriesLanguage
+      type: 'podcast',
+      name: seriesTitle,
+      description: `作者:${seriesAuthor} 语言:${seriesLanguage}`,
+      metadata: JSON.stringify({ origin: 'podcast-batch' })
     })
 
     let processedFiles = 0
@@ -694,16 +695,18 @@ app.post('/api/admin/podcast/batch-upload-files', authMiddleware, adminMiddlewar
             await c.env.R2_BUCKET.put(transcriptKey, matchingTranscript.stream())
           }
 
-          // 创建播客剧集记录
-          const episodeId = nanoid()
-          await db.insert(podcastEpisodes).values({
-            id: episodeId,
-            seriesId,
-            episodeNumber: processedFiles + 1,
+          // 创建标准训练材料（音频+可选字幕）
+          const materialId = nanoid()
+          await db.insert(audioMaterials).values({
+            id: materialId,
+            userId: payload.userId,
+            categoryId: seriesId,
             title: baseName,
-            audioR2Key: audioKey,
-            transcriptR2Key: transcriptKey,
-            originalFilename: audioFile.name
+            description: '',
+            r2ObjectKey: audioKey,
+            subtitleR2Key: transcriptKey || undefined,
+            difficulty: 'beginner',
+            status: 'ready'
           })
         }
 
@@ -806,14 +809,14 @@ app.post('/api/admin/podcast/batch-upload', authMiddleware, adminMiddleware, zVa
       })
     }
     
-    // 创建播客系列
+    // 使用分类记录代表“系列”，统一为标准材料
     const seriesId = nanoid()
-    await db.insert(podcastSeries).values({
+    await db.insert(categories).values({
       id: seriesId,
-      title: seriesName,
+      type: 'podcast',
+      name: seriesName,
       description: seriesDescription || '',
-      author: 'Admin',
-      language: 'ja'
+      metadata: JSON.stringify({ origin: 'podcast-import' })
     })
     
     // 批量处理文件并上传到R2
@@ -823,18 +826,19 @@ app.post('/api/admin/podcast/batch-upload', authMiddleware, adminMiddleware, zVa
     let processedCount = 0
     for (const file of uploadResult.files) {
       try {
-        const episodeId = nanoid()
-        await db.insert(podcastEpisodes).values({
-           id: episodeId,
-           seriesId: seriesId,
-           title: file.baseName,
-           description: `从 ${file.baseName} 导入的播客集数`,
-           audioR2Key: `podcast/audio/${file.baseName}.mp3`,
-           transcriptR2Key: `podcast/transcripts/${file.baseName}_full.json`,
-           durationSeconds: 0, // 需要从音频文件解析
-           episodeNumber: processedCount + 1,
-           originalFilename: file.baseName
-         })
+        const materialId = nanoid()
+        await db.insert(audioMaterials).values({
+          id: materialId,
+          userId: payload.userId,
+          categoryId: seriesId,
+          title: file.baseName,
+          description: `从 ${file.baseName} 导入`,
+          r2ObjectKey: `podcast/audio/${file.baseName}.mp3`,
+          subtitleR2Key: `podcast/transcripts/${file.baseName}_full.json`,
+          durationSeconds: 0,
+          difficulty: 'beginner',
+          status: 'ready'
+        })
         processedCount++
       } catch (error) {
         console.error(`Failed to create episode for ${file.baseName}:`, error)
@@ -883,45 +887,41 @@ app.post('/api/admin/podcast/batch-upload', authMiddleware, adminMiddleware, zVa
   }
 })
 
-// 获取播客系列列表
-app.get('/api/admin/podcast/series', authMiddleware, adminMiddleware, async (c) => {
+  // 获取“系列”列表（使用分类 + 统计材料）
+  app.get('/api/admin/podcast/series', authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB)
   
   try {
-    const seriesList = await db.select({
-      id: podcastSeries.id,
-      title: podcastSeries.title,
-      author: podcastSeries.author,
-      language: podcastSeries.language,
-      totalEpisodes: count(podcastEpisodes.id),
-      totalDuration: sum(podcastEpisodes.durationSeconds),
-      createdAt: podcastSeries.createdAt
-    })
-    .from(podcastSeries)
-    .leftJoin(podcastEpisodes, eq(podcastSeries.id, podcastEpisodes.seriesId))
-    .groupBy(podcastSeries.id)
-    .orderBy(desc(podcastSeries.createdAt))
-
-    return c.json(seriesList)
+    const cats = await db.select().from(categories).where(eq(categories.type, 'podcast'))
+    const results = [] as any[]
+    for (const cat of cats) {
+      const mats = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, cat.id))
+      results.push({
+        id: cat.id,
+        title: cat.name,
+        author: '',
+        language: 'ja',
+        totalEpisodes: mats.length,
+        totalDuration: mats.reduce((s, m: any) => s + (m.durationSeconds || 0), 0),
+        createdAt: cat.createdAt
+      })
+    }
+    return c.json(results)
   } catch (error) {
     console.error('获取播客系列失败:', error)
     return c.json({ error: '获取播客系列失败' }, 500)
   }
 })
 
-// 获取播客系列的集数列表
-app.get('/api/admin/podcast/series/:seriesId/episodes', authMiddleware, adminMiddleware, async (c) => {
+  // 获取系列下的材料列表
+  app.get('/api/admin/podcast/series/:seriesId/episodes', authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB)
   
   try {
     const seriesId = c.req.param('seriesId')
     
-    const episodesList = await db.select()
-      .from(podcastEpisodes)
-      .where(eq(podcastEpisodes.seriesId, seriesId))
-      .orderBy(podcastEpisodes.episodeNumber)
-
-    return c.json(episodesList)
+    const list = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId))
+    return c.json(list)
   } catch (error) {
     console.error('获取播客集数失败:', error)
     return c.json({ error: '获取播客集数失败' }, 500)

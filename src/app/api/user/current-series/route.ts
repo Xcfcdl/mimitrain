@@ -1,109 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { eq, and, desc, gte } from 'drizzle-orm';
-import { trainingProgress, podcastEpisodes, podcastSeries } from '@/db/schema';
+import { eq, and, desc, gte, isNotNull } from 'drizzle-orm';
+import { trainingProgress, audioMaterials } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
   try {
     const db = getDb();
     const userId = request.headers.get('x-user-id') || 'demo-user-id';
 
-    // 获取用户最近训练的材料所属的系列
-    const recentProgress = await db
+    // 统一为“标准训练材料”：有音频且有字幕
+    const allMaterials = await db
+      .select()
+      .from(audioMaterials)
+      .where(isNotNull(audioMaterials.subtitleR2Key));
+
+    const completedMaterials = await db
       .select()
       .from(trainingProgress)
       .innerJoin(
-        podcastEpisodes,
-        eq(trainingProgress.materialId, podcastEpisodes.id)
+        audioMaterials,
+        eq(trainingProgress.materialId, audioMaterials.id)
       )
-      .where(eq(trainingProgress.userId, userId))
-      .orderBy(desc(trainingProgress.lastTrainedAt))
-      .limit(1);
+      .where(
+        and(
+          eq(trainingProgress.userId, userId),
+          isNotNull(audioMaterials.subtitleR2Key),
+          gte(trainingProgress.completedLoops, 1)
+        )
+      );
 
-    let currentSeries = null;
-
-    if (recentProgress.length > 0) {
-      const seriesId = String((recentProgress[0] as any).podcastEpisodes.seriesId);
-
-      // 获取系列详情
-      const seriesData = await db
-        .select()
-        .from(podcastSeries)
-        .where(eq(podcastSeries.id, seriesId))
-        .limit(1);
-
-      if (seriesData.length > 0) {
-        const series = seriesData[0];
-
-        // 计算该系列的进度
-        const totalEpisodesRows = await db
-          .select()
-          .from(podcastEpisodes)
-          .where(eq(podcastEpisodes.seriesId, seriesId));
-
-        const completedEpisodeRows = await db
-          .select()
-          .from(trainingProgress)
-          .innerJoin(
-            podcastEpisodes,
-            eq(trainingProgress.materialId, podcastEpisodes.id)
-          )
-          .where(
-            and(
-              eq(trainingProgress.userId, userId),
-              eq(podcastEpisodes.seriesId, seriesId),
-              gte(trainingProgress.completedLoops, 1)
-            )
-          );
-
-        const totalCount = totalEpisodesRows.length;
-        const completedCount = completedEpisodeRows.length;
-
-        currentSeries = {
-          id: series.id,
-          title: series.title,
-          description: series.description || '',
-          totalEpisodes: totalCount > 0 ? totalCount : 10,
-          progress: completedCount,
-        };
-      }
-    }
-
-    // 如果没有找到当前系列，返回一个默认的播客系列
-    if (!currentSeries) {
-      // 获取第一个可用的播客系列
-      const defaultSeries = await db
-        .select()
-        .from(podcastSeries)
-        .limit(1);
-
-      if (defaultSeries.length > 0) {
-        const series = defaultSeries[0];
-        const episodesResult = await db
-          .select({ count: podcastEpisodes.id })
-          .from(podcastEpisodes)
-          .where(eq(podcastEpisodes.seriesId, series.id));
-
-        const episodeCount = Number(episodesResult[0]?.count) || 0;
-
-        currentSeries = {
-          id: series.id,
-          title: series.title,
-          description: series.description || '',
-          totalEpisodes: episodeCount > 0 ? episodeCount : 10, // 默认值
-          progress: 0,
-        };
-      } else {
-        // 如果没有任何播客系列，返回硬编码的默认值
-        currentSeries = {
-          id: 'default-series-id',
-          title: 'Miku日语播客',
-          description: '初学者友好的日语听力训练系列',
-          totalEpisodes: 10,
-          progress: 0,
-        };
-      }
-    }
+    const currentSeries = {
+      id: 'standard-materials',
+      title: '标准训练材料',
+      description: '包含音频与字幕的材料集合',
+      totalEpisodes: allMaterials.length > 0 ? allMaterials.length : 10,
+      progress: completedMaterials.length,
+    } as const;
 
     return NextResponse.json(currentSeries);
 
