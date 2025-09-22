@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -48,6 +49,7 @@ interface SystemStats {
 }
 
 export default function DataManagementPage() {
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState("upload")
   const [operationLogs, setOperationLogs] = useState<OperationLog[]>([])
   const [systemStats, setSystemStats] = useState<SystemStats>({
@@ -59,6 +61,20 @@ export default function DataManagementPage() {
     storageLimit: 0
   })
   const [loading, setLoading] = useState(true)
+  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; role: string } | null>(null)
+
+  // 检查认证状态
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    const user = localStorage.getItem('user')
+    if (!token) {
+      router.push('/login')
+      return
+    }
+    if (user) {
+      setCurrentUser(JSON.parse(user))
+    }
+  }, [])
 
   useEffect(() => {
     loadSystemStats()
@@ -148,15 +164,16 @@ export default function DataManagementPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">数据管理中心</h1>
-          <p className="text-muted-foreground mt-2">
-            管理系统数据，包括文件上传、数据导入导出和操作监控
-          </p>
+    <SuperAdminOnly user={currentUser ? { ...currentUser, permissions: [] as string[], role: currentUser.role as "user" | "admin" | "super_admin" } : null}>
+      <div className="container mx-auto p-6 space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">数据管理中心</h1>
+            <p className="text-muted-foreground mt-2">
+              管理系统数据，包括文件上传、数据导入导出和操作监控
+            </p>
+          </div>
         </div>
-      </div>
 
       {/* 系统统计概览 */}
       {systemStats && (
@@ -277,6 +294,7 @@ export default function DataManagementPage() {
 
         <TabsContent value="tasks" className="space-y-4">
           <SuperAdminOnly 
+            user={currentUser ? { ...currentUser, permissions: [] as string[], role: currentUser.role as "user" | "admin" | "super_admin" } : null}
             fallback={
               <Card>
                 <CardContent className="pt-6">
@@ -375,6 +393,7 @@ export default function DataManagementPage() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+      </div>
+    </SuperAdminOnly>
   )
 }

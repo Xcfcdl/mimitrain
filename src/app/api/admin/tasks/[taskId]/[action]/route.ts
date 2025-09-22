@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     taskId: string
     action: string
-  }
+  }>
 }
 
 // 任务操作处理
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const { taskId, action } = params
+    const { taskId, action } = await params
     
     if (!taskId || !action) {
       return NextResponse.json(
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 // 删除任务
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const { taskId } = params
+    const { taskId } = await params
     
     if (!taskId) {
       return NextResponse.json(
