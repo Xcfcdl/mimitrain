@@ -12,9 +12,14 @@ export default function Home() {
             <h1 className="text-2xl font-bold text-primary">Mimi-Train</h1>
             <span className="text-sm text-muted-foreground">耳トレ</span>
           </div>
-          <Link href="/login">
-            <Button>登录 / 注册</Button>
-          </Link>
+          <div className="flex items-center space-x-4">
+            <Link href="/dashboard">
+              <Button variant="outline">Dashboard</Button>
+            </Link>
+            <Link href="/login">
+              <Button>登录 / 注册</Button>
+            </Link>
+          </div>
         </nav>
       </header>
 

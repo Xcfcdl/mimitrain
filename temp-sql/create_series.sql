@@ -1,0 +1,1 @@
+INSERT INTO podcast_series (id, title, description, language, created_at, updated_at) VALUES ('13454a89-7e73-4dea-a76f-e1ec09d78bca', ?, '批量上传的播客系列: Miku播客', 'ja', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
