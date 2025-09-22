@@ -33,7 +33,14 @@ export async function GET(request: NextRequest) {
       .limit(5);
 
     // 格式化返回数据
-    const formattedProgress = recentProgress.map((progress) => ({
+    const formattedProgress = recentProgress.map((progress: {
+      id: number
+      episodeTitle: string
+      seriesTitle: string
+      lastPlayedPositionSeconds: number | null
+      episodeDuration: number | null
+      lastTrainedAt: string
+    }) => ({
       id: progress.id,
       materialTitle: progress.episodeTitle,
       seriesTitle: progress.seriesTitle,

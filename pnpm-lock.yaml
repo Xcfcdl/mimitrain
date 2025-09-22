@@ -61,7 +61,7 @@ importers:
         version: 2.1.1
       drizzle-orm:
         specifier: ^0.33.0
-        version: 0.33.0(@cloudflare/workers-types@4.20250921.0)(@types/react@19.1.13)(better-sqlite3@12.3.0)(react@19.1.1)
+        version: 0.33.0(@cloudflare/workers-types@4.20250921.0)(@types/better-sqlite3@7.6.13)(@types/react@19.1.13)(better-sqlite3@12.3.0)(react@19.1.1)
       hono:
         specifier: ^4.6.3
         version: 4.9.8
@@ -105,9 +105,9 @@ importers:
       '@types/bcryptjs':
         specifier: ^2.4.6
         version: 2.4.6
-      '@types/eslint__eslintrc':
-        specifier: ^3.3.0
-        version: 3.3.0
+      '@types/better-sqlite3':
+        specifier: ^7.6.13
+        version: 7.6.13
       '@types/jsonwebtoken':
         specifier: ^9.0.7
         version: 9.0.10
@@ -1653,9 +1653,8 @@ packages:
   '@types/bcryptjs@2.4.6':
     resolution: {integrity: sha512-9xlo6R2qDs5uixm0bcIqCeMCE6HiQsIyel9KQySStiyqNl2tnj2mP3DX1Nf56MD6KMenNNlBBsy3LJ7gUEQPXQ==}
 
-  '@types/eslint__eslintrc@3.3.0':
-    resolution: {integrity: sha512-u9C5PHo8zhLBTEpWAV1YsP3ijj3GjM+4r2aGLbkT+vqtBubwgSI8KiRHXtC2QcxDGR0qM3Qapg7OtTB58JmoYQ==}
-    deprecated: This is a stub types definition. @eslint/eslintrc provides its own type definitions, so you do not need this installed.
+  '@types/better-sqlite3@7.6.13':
+    resolution: {integrity: sha512-NMv9ASNARoKksWtsq/SHakpYAYnhBrQgGD8zkLYk/jaK8jUGn08CfEdTRgYhMypUQAfzSP8W6gNLe0q19/t4VA==}
 
   '@types/estree@1.0.8':
     resolution: {integrity: sha512-dWHzHa2WqEXI/O1E9OjrocMTKJl2mSrEolh1Iomrv6U+JuNwaHXsXx9bLu5gG7BUWFIN0skIQJQ/L1rIex4X6w==}
@@ -3865,11 +3864,9 @@ snapshots:
 
   '@types/bcryptjs@2.4.6': {}
 
-  '@types/eslint__eslintrc@3.3.0':
+  '@types/better-sqlite3@7.6.13':
     dependencies:
-      '@eslint/eslintrc': 3.3.1
-    transitivePeerDependencies:
-      - supports-color
+      '@types/node': 24.5.2
 
   '@types/estree@1.0.8': {}
 
@@ -4060,9 +4057,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.33.0(@cloudflare/workers-types@4.20250921.0)(@types/react@19.1.13)(better-sqlite3@12.3.0)(react@19.1.1):
+  drizzle-orm@0.33.0(@cloudflare/workers-types@4.20250921.0)(@types/better-sqlite3@7.6.13)(@types/react@19.1.13)(better-sqlite3@12.3.0)(react@19.1.1):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20250921.0
+      '@types/better-sqlite3': 7.6.13
       '@types/react': 19.1.13
       better-sqlite3: 12.3.0
       react: 19.1.1

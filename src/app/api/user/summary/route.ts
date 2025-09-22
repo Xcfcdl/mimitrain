@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { eq, sum, count, and, gte } from 'drizzle-orm';
+import { eq, sum, count, and, gte, desc } from 'drizzle-orm';
 import { trainingProgress, trainingSessions, users, podcastEpisodes } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
       .where(
         and(
           eq(trainingProgress.userId, userId),
-          eq(trainingProgress.isCompleted, true)
+          gte(trainingProgress.completedLoops, 1)
         )
       );
 
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       .select({ startedAt: trainingSessions.startedAt })
       .from(trainingSessions)
       .where(eq(trainingSessions.userId, userId))
-      .orderBy(trainingSessions.startedAt, 'desc')
+      .orderBy(desc(trainingSessions.startedAt))
       .limit(1);
 
     const lastTrainedAt = lastSession[0]?.startedAt || new Date().toISOString();

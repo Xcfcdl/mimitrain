@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, gte } from 'drizzle-orm';
 import { trainingProgress, podcastEpisodes, podcastSeries } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
@@ -36,13 +36,13 @@ export async function GET(request: NextRequest) {
         const series = seriesData[0];
 
         // 计算该系列的进度
-        const totalEpisodes = await db
-          .select({ count: podcastEpisodes.id })
+        const totalEpisodesRows = await db
+          .select()
           .from(podcastEpisodes)
           .where(eq(podcastEpisodes.seriesId, seriesId));
 
-        const completedEpisodes = await db
-          .select({ count: trainingProgress.id })
+        const completedEpisodeRows = await db
+          .select()
           .from(trainingProgress)
           .innerJoin(
             podcastEpisodes,
@@ -52,12 +52,12 @@ export async function GET(request: NextRequest) {
             and(
               eq(trainingProgress.userId, userId),
               eq(podcastEpisodes.seriesId, seriesId),
-              eq(trainingProgress.isCompleted, true)
+              gte(trainingProgress.completedLoops, 1)
             )
           );
 
-        const totalCount = Number(totalEpisodes[0]?.count) || 0;
-        const completedCount = Number(completedEpisodes[0]?.count) || 0;
+        const totalCount = totalEpisodesRows.length;
+        const completedCount = completedEpisodeRows.length;
 
         currentSeries = {
           id: series.id,

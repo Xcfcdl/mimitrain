@@ -51,13 +51,13 @@ export default function Dashboard() {
         const [summary, series, progress] = await Promise.all([
           fetch('/api/user/summary', {
             headers: { 'x-user-id': 'demo-user-id' }
-          }).then(res => res.json()),
+          }).then(async (res) => (await res.json()) as UserSummary),
           fetch('/api/user/current-series', {
             headers: { 'x-user-id': 'demo-user-id' }
-          }).then(res => res.json()),
+          }).then(async (res) => (await res.json()) as CurrentSeries | null),
           fetch('/api/user/recent-progress', {
             headers: { 'x-user-id': 'demo-user-id' }
-          }).then(res => res.json())
+          }).then(async (res) => (await res.json()) as RecentProgress[])
         ]);
 
         setUserSummary(summary);
