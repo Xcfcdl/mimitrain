@@ -8,7 +8,7 @@ import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
-import { users, activationCodes, audioMaterials, trainingProgress, userSessions, categories, tags, trainingSessions } from './db/schema'
+import { users, activationCodes, audioMaterials, trainingProgress, userSessions, categories, tags, trainingSessions, materialTags, transcriptSegments } from './db/schema'
 
 type Bindings = {
   DB: D1Database
@@ -353,8 +353,14 @@ app.patch('/api/admin/users/:id', authMiddleware, adminMiddleware, zValidator('j
   isActive: z.boolean(),
 })), async (c) => {
   const userId = c.req.param('id')
+  const currentUserId = c.get('jwtPayload').userId
   const { isActive } = c.req.valid('json')
   const db = drizzle(c.env.DB)
+
+  // Prevent super admin from deactivating themselves
+  if (userId === currentUserId && !isActive) {
+    return c.json({ error: 'Cannot deactivate yourself' }, 400)
+  }
 
   await db.update(users).set({ isActive }).where(eq(users.id, userId))
   return c.json({ message: 'User updated successfully' })
@@ -362,16 +368,61 @@ app.patch('/api/admin/users/:id', authMiddleware, adminMiddleware, zValidator('j
 
 app.delete('/api/admin/users/:id', authMiddleware, adminMiddleware, async (c) => {
   const userId = c.req.param('id')
+  const currentUserId = c.get('jwtPayload').userId
   const db = drizzle(c.env.DB)
 
-  // Check if user is super admin
-  const user = await db.select().from(users).where(eq(users.id, userId)).get()
-  if (user?.role === 'super_admin') {
-    return c.json({ error: 'Cannot delete super admin' }, 400)
-  }
+  try {
+    // Check if user exists and is not super admin
+    const user = await db.select().from(users).where(eq(users.id, userId)).get()
+    if (!user) {
+      return c.json({ error: 'User not found' }, 404)
+    }
+    if (user.role === 'super_admin') {
+      return c.json({ error: 'Cannot delete super admin' }, 400)
+    }
+    
+    // Prevent super admin from deleting themselves
+    if (userId === currentUserId) {
+      return c.json({ error: 'Cannot delete yourself' }, 400)
+    }
 
-  await db.delete(users).where(eq(users.id, userId))
-  return c.json({ message: 'User deleted successfully' })
+    // Delete related data in correct order (foreign key constraints)
+    // 1. Delete training sessions
+    await db.delete(trainingSessions).where(eq(trainingSessions.userId, userId))
+    
+    // 2. Delete training progress
+    await db.delete(trainingProgress).where(eq(trainingProgress.userId, userId))
+    
+    // 3. Delete user sessions
+    await db.delete(userSessions).where(eq(userSessions.userId, userId))
+    
+    // 4. Clear activation code usage (set usedByUserId to null)
+    await db.update(activationCodes)
+      .set({ usedByUserId: null, usedAt: null, isUsed: false })
+      .where(eq(activationCodes.usedByUserId, userId))
+    
+    // 5. Get user's audio materials to delete related data
+    const userMaterials = await db.select({ id: audioMaterials.id })
+      .from(audioMaterials)
+      .where(eq(audioMaterials.userId, userId))
+    
+    // 6. Delete material tags for user's materials
+    for (const material of userMaterials) {
+      await db.delete(materialTags).where(eq(materialTags.materialId, material.id))
+      await db.delete(transcriptSegments).where(eq(transcriptSegments.materialId, material.id))
+    }
+    
+    // 7. Delete audio materials created by user
+    await db.delete(audioMaterials).where(eq(audioMaterials.userId, userId))
+    
+    // 6. Finally delete the user
+    await db.delete(users).where(eq(users.id, userId))
+    
+    return c.json({ message: 'User deleted successfully' })
+  } catch (error) {
+    console.error('Error deleting user:', error)
+    return c.json({ error: 'Failed to delete user' }, 500)
+  }
 })
 
 app.delete('/api/admin/activation-codes/:code', authMiddleware, adminMiddleware, async (c) => {

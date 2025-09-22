@@ -100,7 +100,7 @@ export default function AdminDashboard() {
   const [isGeneratingCode, setIsGeneratingCode] = useState(false)
   const [newCodeCount, setNewCodeCount] = useState(1)
   const [activeTab, setActiveTab] = useState("overview")
-  const [currentUser, setCurrentUser] = useState<{ email: string; role: string } | null>(null)
+  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; role: string } | null>(null)
   const [audioMaterials, setAudioMaterials] = useState<AudioMaterial[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [tags, setTags] = useState<Tag[]>([])
@@ -533,39 +533,43 @@ export default function AdminDashboard() {
                             {new Date(user.createdAt).toLocaleDateString('zh-CN')}
                           </TableCell>
                           <TableCell>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem
-                                  onClick={() => toggleUserStatus(user.id, user.isActive)}
-                                >
-                                  {user.isActive ? (
-                                    <>
-                                      <UserX className="mr-2 h-4 w-4" />
-                                      停用用户
-                                    </>
-                                  ) : (
-                                    <>
-                                      <UserCheck className="mr-2 h-4 w-4" />
-                                      激活用户
-                                    </>
-                                  )}
-                                </DropdownMenuItem>
-                                {user.role !== 'super_admin' && (
+                            {user.id !== currentUser?.id ? (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" className="h-8 w-8 p-0">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
                                   <DropdownMenuItem
-                                    onClick={() => deleteUser(user.id)}
-                                    className="text-destructive"
+                                    onClick={() => toggleUserStatus(user.id, user.isActive)}
                                   >
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    删除用户
+                                    {user.isActive ? (
+                                      <>
+                                        <UserX className="mr-2 h-4 w-4" />
+                                        停用用户
+                                      </>
+                                    ) : (
+                                      <>
+                                        <UserCheck className="mr-2 h-4 w-4" />
+                                        激活用户
+                                      </>
+                                    )}
                                   </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                  {user.role !== 'super_admin' && (
+                                    <DropdownMenuItem
+                                      onClick={() => deleteUser(user.id)}
+                                      className="text-destructive"
+                                    >
+                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      删除用户
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            ) : (
+                              <span className="text-sm text-gray-500">-</span>
+                            )}
                           </TableCell>
                         </TableRow>
                       ))}

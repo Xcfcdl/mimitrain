@@ -13871,20 +13871,46 @@ app.patch("/api/admin/users/:id", authMiddleware, adminMiddleware, zValidator("j
   isActive: external_exports.boolean()
 })), async (c) => {
   const userId = c.req.param("id");
+  const currentUserId = c.get("jwtPayload").userId;
   const { isActive } = c.req.valid("json");
   const db = drizzle(c.env.DB);
+  if (userId === currentUserId && !isActive) {
+    return c.json({ error: "Cannot deactivate yourself" }, 400);
+  }
   await db.update(users).set({ isActive }).where(eq(users.id, userId));
   return c.json({ message: "User updated successfully" });
 });
 app.delete("/api/admin/users/:id", authMiddleware, adminMiddleware, async (c) => {
   const userId = c.req.param("id");
+  const currentUserId = c.get("jwtPayload").userId;
   const db = drizzle(c.env.DB);
-  const user = await db.select().from(users).where(eq(users.id, userId)).get();
-  if (user?.role === "super_admin") {
-    return c.json({ error: "Cannot delete super admin" }, 400);
+  try {
+    const user = await db.select().from(users).where(eq(users.id, userId)).get();
+    if (!user) {
+      return c.json({ error: "User not found" }, 404);
+    }
+    if (user.role === "super_admin") {
+      return c.json({ error: "Cannot delete super admin" }, 400);
+    }
+    if (userId === currentUserId) {
+      return c.json({ error: "Cannot delete yourself" }, 400);
+    }
+    await db.delete(trainingSessions).where(eq(trainingSessions.userId, userId));
+    await db.delete(trainingProgress).where(eq(trainingProgress.userId, userId));
+    await db.delete(userSessions).where(eq(userSessions.userId, userId));
+    await db.update(activationCodes).set({ usedByUserId: null, usedAt: null, isUsed: false }).where(eq(activationCodes.usedByUserId, userId));
+    const userMaterials = await db.select({ id: audioMaterials.id }).from(audioMaterials).where(eq(audioMaterials.userId, userId));
+    for (const material of userMaterials) {
+      await db.delete(materialTags).where(eq(materialTags.materialId, material.id));
+      await db.delete(transcriptSegments).where(eq(transcriptSegments.materialId, material.id));
+    }
+    await db.delete(audioMaterials).where(eq(audioMaterials.userId, userId));
+    await db.delete(users).where(eq(users.id, userId));
+    return c.json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    return c.json({ error: "Failed to delete user" }, 500);
   }
-  await db.delete(users).where(eq(users.id, userId));
-  return c.json({ message: "User deleted successfully" });
 });
 app.delete("/api/admin/activation-codes/:code", authMiddleware, adminMiddleware, async (c) => {
   const code = c.req.param("code");
