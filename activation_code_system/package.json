@@ -1,0 +1,26 @@
+{
+  "name": "activation-code-verifier",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for verifying activation codes",
+  "main": "cloudflare_worker_verify.js",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "bs58": "^5.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  },
+  "keywords": [
+    "activation-code",
+    "verification",
+    "cloudflare-worker",
+    "ecdsa",
+    "cryptography"
+  ],
+  "author": "AI Assistant",
+  "license": "MIT"
+}

@@ -1,13 +1,28 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { LoginForm } from "@/components/login-form"
 
 interface AuthStatus {
   hasUsers: boolean
 }
 
+interface LoginResponse {
+  token: string
+  user: {
+    id: string
+    email: string
+    role: string
+  }
+}
+
+interface ErrorResponse {
+  error: string
+}
+
 export default function LoginPage() {
+  const router = useRouter()
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
@@ -17,13 +32,9 @@ export default function LoginPage() {
   useEffect(() => {
     const checkAuthStatus = async () => {
       try {
-        // 这里应该调用实际的 API
-        // const response = await fetch('/api/auth/status')
-        // const data = await response.json()
-        
-        // 模拟 API 调用
-        const mockData: AuthStatus = { hasUsers: false }
-        setAuthStatus(mockData)
+        const response = await fetch('/api/auth/status')
+        const data = await response.json() as AuthStatus
+        setAuthStatus(data)
       } catch (err) {
         console.error('Failed to check auth status:', err)
         setError('无法连接到服务器')
@@ -41,40 +52,80 @@ export default function LoginPage() {
     try {
       if (!authStatus?.hasUsers) {
         // 创建超级管理员
-        console.log('Creating super admin:', data)
-        // const response = await fetch('/api/auth/create-admin', {
-        //   method: 'POST',
-        //   headers: { 'Content-Type': 'application/json' },
-        //   body: JSON.stringify(data)
-        // })
+        const response = await fetch('/api/auth/create-admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: data.email, password: data.password })
+        })
+
+        if (!response.ok) {
+          const errorData = await response.json() as ErrorResponse
+          setError(errorData.error || '创建账户失败')
+          return
+        }
+
+        const result = await response.json() as LoginResponse
         
-        // 模拟成功
-        alert('超级管理员账户创建成功！')
+        // 保存token到localStorage
+        localStorage.setItem('token', result.token)
+        localStorage.setItem('user', JSON.stringify(result.user))
+        
+        // 跳转到管理员dashboard
+        router.push('/admin')
         return
       }
 
       // 普通登录流程
-      console.log('Login attempt:', data)
-      // const response = await fetch('/api/auth/login', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(data)
-      // })
+      let response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
 
-      // 模拟不同的响应情况
-      if (data.email === 'test@example.com' && !data.activationCode) {
-        setNeedsActivation(true)
-        setError('账号未激活，请输入激活码')
-        return
+      // 如果登录失败且提供了激活码，尝试注册新用户
+      if (!response.ok && data.activationCode) {
+        const loginError = await response.json() as ErrorResponse
+        
+        if (loginError.error?.includes('Invalid credentials')) {
+          // 尝试注册新用户
+          response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          })
+        } else {
+          // 如果不是凭据错误，直接处理错误
+          if (loginError.error?.includes('activation')) {
+            setNeedsActivation(true)
+          }
+          setError(loginError.error || '登录失败')
+          return
+        }
       }
 
-      if (data.email === 'invalid@example.com') {
-        setError('邮箱或密码错误')
-        return
-      }
+      if (!response.ok) {
+          const errorData = await response.json() as ErrorResponse
+          
+          if (errorData.error?.includes('activation')) {
+            setNeedsActivation(true)
+          }
+          
+          setError(errorData.error || '登录失败')
+          return
+        }
 
-      // 模拟成功登录
-      alert('登录成功！')
+      const result = await response.json() as LoginResponse
+      
+      // 保存token到localStorage
+      localStorage.setItem('token', result.token)
+      localStorage.setItem('user', JSON.stringify(result.user))
+      
+      // 根据用户角色跳转
+      if (result.user.role === 'super_admin') {
+        router.push('/admin')
+      } else {
+        router.push('/dashboard') // 普通用户dashboard
+      }
       
     } catch (err) {
       console.error('Login error:', err)

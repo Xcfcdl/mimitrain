@@ -46,13 +46,13 @@ export function LoginForm({
   const getTitle = () => {
     if (isFirstUser) return "创建超级管理员账户"
     if (needsActivation) return "账户激活"
-    return "登录 Mimi-Train"
+    return "会员登录"
   }
 
   const getDescription = () => {
     if (isFirstUser) return "设置您的超级管理员账户以开始使用系统"
     if (needsActivation) return "请输入激活码来激活您的账户"
-    return "输入您的邮箱和密码来登录"
+    return "输入您的邮箱和密码登录，或使用激活码注册新账户"
   }
 
   return (

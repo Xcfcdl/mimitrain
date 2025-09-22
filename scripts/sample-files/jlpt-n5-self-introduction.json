@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "language": "ja",
+  "duration": 120000,
+  "segments": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3000,
+      "text": "はじめまして。",
+      "translation": "初次见面。",
+      "words": [
+        {
+          "word": "はじめまして",
+          "start": 0,
+          "end": 2800,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start": 3000,
+      "end": 6000,
+      "text": "私の名前は田中です。",
+      "translation": "我的名字是田中。",
+      "words": [
+        {
+          "word": "私の",
+          "start": 3000,
+          "end": 3500,
+          "confidence": 0.98
+        },
+        {
+          "word": "名前は",
+          "start": 3500,
+          "end": 4200,
+          "confidence": 0.97
+        },
+        {
+          "word": "田中",
+          "start": 4200,
+          "end": 5000,
+          "confidence": 0.99
+        },
+        {
+          "word": "です",
+          "start": 5000,
+          "end": 5800,
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start": 6000,
+      "end": 10000,
+      "text": "どうぞよろしくお願いします。",
+      "translation": "请多多关照。",
+      "words": [
+        {
+          "word": "どうぞ",
+          "start": 6000,
+          "end": 6800,
+          "confidence": 0.94
+        },
+        {
+          "word": "よろしく",
+          "start": 6800,
+          "end": 8200,
+          "confidence": 0.96
+        },
+        {
+          "word": "お願いします",
+          "start": 8200,
+          "end": 9800,
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start": 10000,
+      "end": 14000,
+      "text": "私は学生です。",
+      "translation": "我是学生。",
+      "words": [
+        {
+          "word": "私は",
+          "start": 10000,
+          "end": 10800,
+          "confidence": 0.98
+        },
+        {
+          "word": "学生",
+          "start": 10800,
+          "end": 12200,
+          "confidence": 0.99
+        },
+        {
+          "word": "です",
+          "start": 12200,
+          "end": 13800,
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "start": 14000,
+      "end": 18000,
+      "text": "日本語を勉強しています。",
+      "translation": "我在学习日语。",
+      "words": [
+        {
+          "word": "日本語を",
+          "start": 14000,
+          "end": 15500,
+          "confidence": 0.97
+        },
+        {
+          "word": "勉強",
+          "start": 15500,
+          "end": 16800,
+          "confidence": 0.98
+        },
+        {
+          "word": "しています",
+          "start": 16800,
+          "end": 17800,
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "source": "JLPT N5 Practice",
+    "difficulty": "beginner",
+    "topic": "self-introduction",
+    "speaker": "female",
+    "accent": "standard"
+  }
+}

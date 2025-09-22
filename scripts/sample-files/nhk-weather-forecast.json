@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "language": "ja",
+  "duration": 180000,
+  "segments": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 4000,
+      "text": "今日の天気は晴れです。",
+      "translation": "今天的天气是晴天。",
+      "words": [
+        {
+          "word": "今日の",
+          "start": 0,
+          "end": 800,
+          "confidence": 0.99
+        },
+        {
+          "word": "天気は",
+          "start": 800,
+          "end": 1800,
+          "confidence": 0.98
+        },
+        {
+          "word": "晴れ",
+          "start": 1800,
+          "end": 2800,
+          "confidence": 0.97
+        },
+        {
+          "word": "です",
+          "start": 2800,
+          "end": 3800,
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start": 4000,
+      "end": 8000,
+      "text": "最高気温は25度です。",
+      "translation": "最高气温是25度。",
+      "words": [
+        {
+          "word": "最高",
+          "start": 4000,
+          "end": 4800,
+          "confidence": 0.98
+        },
+        {
+          "word": "気温は",
+          "start": 4800,
+          "end": 5800,
+          "confidence": 0.97
+        },
+        {
+          "word": "25度",
+          "start": 5800,
+          "end": 7200,
+          "confidence": 0.99
+        },
+        {
+          "word": "です",
+          "start": 7200,
+          "end": 7800,
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start": 8000,
+      "end": 12000,
+      "text": "風は北から吹いています。",
+      "translation": "风从北方吹来。",
+      "words": [
+        {
+          "word": "風は",
+          "start": 8000,
+          "end": 8800,
+          "confidence": 0.97
+        },
+        {
+          "word": "北から",
+          "start": 8800,
+          "end": 10200,
+          "confidence": 0.98
+        },
+        {
+          "word": "吹いています",
+          "start": 10200,
+          "end": 11800,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start": 12000,
+      "end": 16000,
+      "text": "明日は雨の予報です。",
+      "translation": "明天预报有雨。",
+      "words": [
+        {
+          "word": "明日は",
+          "start": 12000,
+          "end": 13000,
+          "confidence": 0.98
+        },
+        {
+          "word": "雨の",
+          "start": 13000,
+          "end": 13800,
+          "confidence": 0.97
+        },
+        {
+          "word": "予報",
+          "start": 13800,
+          "end": 15200,
+          "confidence": 0.99
+        },
+        {
+          "word": "です",
+          "start": 15200,
+          "end": 15800,
+          "confidence": 0.96
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "source": "NHK Weather Forecast",
+    "difficulty": "intermediate",
+    "topic": "weather",
+    "speaker": "male",
+    "accent": "standard",
+    "broadcast_date": "2024-01-02"
+  }
+}
