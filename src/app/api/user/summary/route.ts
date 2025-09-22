@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { eq, sum, count, and, gte } from 'drizzle-orm';
-import { trainingProgress, trainingSessions, users } from '@/db/schema';
+import { trainingProgress, trainingSessions, users, podcastEpisodes } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
   try {
