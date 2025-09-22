@@ -8,7 +8,7 @@ import { z } from 'zod'
 import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
-import { users, activationCodes, audioMaterials, trainingProgress, userSessions, categories, tags, trainingSessions, materialTags, transcriptSegments } from './db/schema'
+import { users, activationCodes, audioMaterials, trainingProgress, userSessions, categories, tags, trainingSessions, materialTags, transcriptSegments, fileUploads, dataOperationLogs, taskQueue, importTemplates, systemConfigs } from './db/schema'
 
 type Bindings = {
   DB: D1Database
@@ -548,6 +548,313 @@ app.get('/api/admin/training-sessions', authMiddleware, adminMiddleware, async (
     .leftJoin(audioMaterials, eq(trainingSessions.materialId, audioMaterials.id))
 
   return c.json(sessions)
+})
+
+// 数据管理API路由
+
+// 文件上传API
+app.post('/api/admin/data-management/upload', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const payload = c.get('jwtPayload')
+  
+  try {
+    const formData = await c.req.formData()
+    const file = formData.get('file') as File
+    const fileType = formData.get('fileType') as string
+    const metadata = formData.get('metadata') as string
+    
+    if (!file) {
+      return c.json({ error: 'No file provided' }, 400)
+    }
+
+    // 验证文件类型
+    const allowedTypes = {
+      audio: ['audio/mpeg', 'audio/wav', 'audio/mp3', 'audio/m4a'],
+      subtitle: ['text/plain', 'text/vtt', 'application/x-subrip'],
+      document: ['application/json', 'text/csv', 'application/vnd.ms-excel']
+    }
+
+    if (!allowedTypes[fileType as keyof typeof allowedTypes]?.includes(file.type)) {
+      return c.json({ error: 'Invalid file type' }, 400)
+    }
+
+    // 生成文件名和R2对象键
+    const fileId = nanoid()
+    const fileName = `${fileId}_${file.name}`
+    const r2ObjectKey = `uploads/${fileType}/${fileName}`
+
+    // 创建文件上传记录
+    const uploadRecord = {
+      id: fileId,
+      userId: payload.userId,
+      originalName: file.name,
+      fileName,
+      fileSize: file.size,
+      fileType,
+      mimeType: file.type,
+      r2ObjectKey,
+      status: 'uploading',
+      metadata: metadata || null,
+    }
+
+    await db.insert(fileUploads).values(uploadRecord)
+
+    // 上传到R2
+    const arrayBuffer = await file.arrayBuffer()
+    await c.env.R2_BUCKET.put(r2ObjectKey, arrayBuffer, {
+      httpMetadata: {
+        contentType: file.type,
+      },
+    })
+
+    // 更新上传状态
+    await db.update(fileUploads)
+      .set({ 
+        status: 'completed',
+        completedAt: new Date().toISOString()
+      })
+      .where(eq(fileUploads.id, fileId))
+
+    return c.json({ 
+      success: true, 
+      fileId,
+      message: 'File uploaded successfully' 
+    })
+
+  } catch (error) {
+    console.error('Upload error:', error)
+    return c.json({ error: 'Upload failed' }, 500)
+  }
+})
+
+// 获取文件上传列表
+app.get('/api/admin/data-management/uploads', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const uploads = await db.select().from(fileUploads).orderBy(fileUploads.createdAt)
+  return c.json(uploads)
+})
+
+// 批量导入处理
+app.post('/api/admin/data-management/batch-import', authMiddleware, adminMiddleware, zValidator('json', z.object({
+  fileIds: z.array(z.string()),
+  importType: z.enum(['audio_materials', 'subtitles', 'metadata']),
+  options: z.object({
+    categoryId: z.string().optional(),
+    difficulty: z.string().optional(),
+    autoProcess: z.boolean().default(true)
+  }).optional()
+})), async (c) => {
+  const { fileIds, importType, options } = c.req.valid('json')
+  const db = drizzle(c.env.DB)
+  const payload = c.get('jwtPayload')
+
+  try {
+    // 创建导入操作日志
+    const operationId = nanoid()
+    const operationLog = {
+      id: operationId,
+      userId: payload.userId,
+      operationType: 'import',
+      operationSubtype: `${importType}_import`,
+      status: 'pending',
+      totalItems: fileIds.length,
+      metadata: JSON.stringify({ fileIds, options })
+    }
+
+    await db.insert(dataOperationLogs).values(operationLog)
+
+    // 创建后台任务
+    const taskId = nanoid()
+    const task = {
+      id: taskId,
+      userId: payload.userId,
+      taskType: 'batch_import',
+      taskData: JSON.stringify({
+        operationId,
+        fileIds,
+        importType,
+        options
+      }),
+      priority: 3
+    }
+
+    await db.insert(taskQueue).values(task)
+
+    return c.json({
+      success: true,
+      operationId,
+      taskId,
+      message: 'Batch import started'
+    })
+
+  } catch (error) {
+    console.error('Batch import error:', error)
+    return c.json({ error: 'Batch import failed' }, 500)
+  }
+})
+
+// 数据导出API
+app.post('/api/admin/data-management/export', authMiddleware, adminMiddleware, zValidator('json', z.object({
+  exportType: z.enum(['database', 'files', 'materials']),
+  format: z.enum(['sql', 'json', 'zip']),
+  filters: z.object({
+    dateRange: z.object({
+      start: z.string().optional(),
+      end: z.string().optional()
+    }).optional(),
+    categories: z.array(z.string()).optional(),
+    users: z.array(z.string()).optional()
+  }).optional()
+})), async (c) => {
+  const { exportType, format, filters } = c.req.valid('json')
+  const db = drizzle(c.env.DB)
+  const payload = c.get('jwtPayload')
+
+  try {
+    // 创建导出操作日志
+    const operationId = nanoid()
+    const operationLog = {
+      id: operationId,
+      userId: payload.userId,
+      operationType: 'export',
+      operationSubtype: `${exportType}_export`,
+      status: 'pending',
+      metadata: JSON.stringify({ exportType, format, filters })
+    }
+
+    await db.insert(dataOperationLogs).values(operationLog)
+
+    // 创建后台任务
+    const taskId = nanoid()
+    const task = {
+      id: taskId,
+      userId: payload.userId,
+      taskType: 'data_export',
+      taskData: JSON.stringify({
+        operationId,
+        exportType,
+        format,
+        filters
+      }),
+      priority: 2
+    }
+
+    await db.insert(taskQueue).values(task)
+
+    return c.json({
+      success: true,
+      operationId,
+      taskId,
+      message: 'Export started'
+    })
+
+  } catch (error) {
+    console.error('Export error:', error)
+    return c.json({ error: 'Export failed' }, 500)
+  }
+})
+
+// 获取操作日志
+app.get('/api/admin/data-management/operations', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const operations = await db.select().from(dataOperationLogs).orderBy(dataOperationLogs.createdAt)
+  return c.json(operations)
+})
+
+// 获取任务队列状态
+app.get('/api/admin/data-management/tasks', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const tasks = await db.select().from(taskQueue).orderBy(taskQueue.createdAt)
+  return c.json(tasks)
+})
+
+// 取消任务
+app.patch('/api/admin/data-management/tasks/:taskId/cancel', authMiddleware, adminMiddleware, async (c) => {
+  const taskId = c.req.param('taskId')
+  const db = drizzle(c.env.DB)
+
+  try {
+    await db.update(taskQueue)
+      .set({ 
+        status: 'cancelled',
+        completedAt: new Date().toISOString()
+      })
+      .where(eq(taskQueue.id, taskId))
+
+    return c.json({ success: true, message: 'Task cancelled' })
+  } catch (error) {
+    console.error('Cancel task error:', error)
+    return c.json({ error: 'Failed to cancel task' }, 500)
+  }
+})
+
+// 获取导入模板
+app.get('/api/admin/data-management/templates', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const templates = await db.select().from(importTemplates).where(eq(importTemplates.isActive, true))
+  return c.json(templates)
+})
+
+// 创建导入模板
+app.post('/api/admin/data-management/templates', authMiddleware, adminMiddleware, zValidator('json', z.object({
+  name: z.string(),
+  description: z.string().optional(),
+  templateType: z.enum(['audio_batch', 'subtitle_batch', 'material_metadata']),
+  templateSchema: z.string(),
+  sampleData: z.string().optional()
+})), async (c) => {
+  const { name, description, templateType, templateSchema, sampleData } = c.req.valid('json')
+  const db = drizzle(c.env.DB)
+  const payload = c.get('jwtPayload')
+
+  try {
+    const templateId = nanoid()
+    const template = {
+      id: templateId,
+      name,
+      description: description || null,
+      templateType,
+      templateSchema,
+      sampleData: sampleData || null,
+      createdBy: payload.userId
+    }
+
+    await db.insert(importTemplates).values(template)
+    return c.json({ success: true, templateId, message: 'Template created' })
+
+  } catch (error) {
+    console.error('Create template error:', error)
+    return c.json({ error: 'Failed to create template' }, 500)
+  }
+})
+
+// 系统配置管理
+app.get('/api/admin/data-management/configs', authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB)
+  const configs = await db.select().from(systemConfigs)
+  return c.json(configs)
+})
+
+app.patch('/api/admin/data-management/configs/:configKey', authMiddleware, adminMiddleware, zValidator('json', z.object({
+  configValue: z.string()
+})), async (c) => {
+  const configKey = c.req.param('configKey')
+  const { configValue } = c.req.valid('json')
+  const db = drizzle(c.env.DB)
+
+  try {
+    await db.update(systemConfigs)
+      .set({ 
+        configValue,
+        updatedAt: new Date().toISOString()
+      })
+      .where(eq(systemConfigs.configKey, configKey))
+
+    return c.json({ success: true, message: 'Config updated' })
+  } catch (error) {
+    console.error('Update config error:', error)
+    return c.json({ error: 'Failed to update config' }, 500)
+  }
 })
 
 export default app

@@ -105,6 +105,86 @@ export const trainingSessions = sqliteTable('training_sessions', {
   completedAt: text('completed_at'),
 });
 
+// 文件上传记录表
+export const fileUploads = sqliteTable('file_uploads', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id),
+  originalName: text('original_name').notNull(),
+  fileName: text('file_name').notNull(),
+  fileSize: integer('file_size').notNull(),
+  fileType: text('file_type').notNull(), // 'audio' | 'subtitle' | 'document'
+  mimeType: text('mime_type').notNull(),
+  r2ObjectKey: text('r2_object_key').notNull(),
+  status: text('status').notNull().default('uploading'), // 'uploading' | 'completed' | 'failed'
+  errorMessage: text('error_message'),
+  metadata: text('metadata'), // JSON string for additional info
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  completedAt: text('completed_at'),
+});
+
+// 数据导入导出日志表
+export const dataOperationLogs = sqliteTable('data_operation_logs', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id),
+  operationType: text('operation_type').notNull(), // 'import' | 'export'
+  operationSubtype: text('operation_subtype').notNull(), // 'audio_import' | 'subtitle_import' | 'database_export' | 'file_export'
+  status: text('status').notNull().default('pending'), // 'pending' | 'processing' | 'completed' | 'failed'
+  totalItems: integer('total_items').default(0),
+  processedItems: integer('processed_items').default(0),
+  successItems: integer('success_items').default(0),
+  failedItems: integer('failed_items').default(0),
+  errorMessage: text('error_message'),
+  resultData: text('result_data'), // JSON string for operation results
+  metadata: text('metadata'), // JSON string for additional info
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  startedAt: text('started_at'),
+  completedAt: text('completed_at'),
+});
+
+// 后台任务队列表
+export const taskQueue = sqliteTable('task_queue', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id),
+  taskType: text('task_type').notNull(), // 'file_processing' | 'data_export' | 'batch_import'
+  taskData: text('task_data').notNull(), // JSON string with task parameters
+  status: text('status').notNull().default('pending'), // 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
+  priority: integer('priority').notNull().default(5), // 1-10, lower number = higher priority
+  attempts: integer('attempts').notNull().default(0),
+  maxAttempts: integer('max_attempts').notNull().default(3),
+  errorMessage: text('error_message'),
+  result: text('result'), // JSON string with task results
+  scheduledAt: text('scheduled_at').default(sql`CURRENT_TIMESTAMP`),
+  startedAt: text('started_at'),
+  completedAt: text('completed_at'),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
+// 批量导入模板表
+export const importTemplates = sqliteTable('import_templates', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  templateType: text('template_type').notNull(), // 'audio_batch' | 'subtitle_batch' | 'material_metadata'
+  templateSchema: text('template_schema').notNull(), // JSON schema definition
+  sampleData: text('sample_data'), // JSON sample data
+  isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
+  createdBy: text('created_by').notNull().references(() => users.id),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
+// 系统配置表
+export const systemConfigs = sqliteTable('system_configs', {
+  id: text('id').primaryKey(),
+  configKey: text('config_key').notNull().unique(),
+  configValue: text('config_value').notNull(),
+  configType: text('config_type').notNull().default('string'), // 'string' | 'number' | 'boolean' | 'json'
+  description: text('description'),
+  isEditable: integer('is_editable', { mode: 'boolean' }).notNull().default(true),
+  createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 export const tables = {
   users,
   activationCodes,
@@ -116,4 +196,9 @@ export const tables = {
   trainingProgress,
   userSessions,
   trainingSessions,
+  fileUploads,
+  dataOperationLogs,
+  taskQueue,
+  importTemplates,
+  systemConfigs,
 };

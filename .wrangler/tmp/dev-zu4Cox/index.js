@@ -79,9 +79,9 @@ var init_modules_watch_stub = __esm({
   }
 });
 
-// node_modules/.pnpm/bcryptjs@2.4.3/node_modules/bcryptjs/dist/bcrypt.js
+// node_modules/bcryptjs/dist/bcrypt.js
 var require_bcrypt = __commonJS({
-  "node_modules/.pnpm/bcryptjs@2.4.3/node_modules/bcryptjs/dist/bcrypt.js"(exports, module) {
+  "node_modules/bcryptjs/dist/bcrypt.js"(exports, module) {
     init_strip_cf_connecting_ip_header();
     init_modules_watch_stub();
     (function(global, factory) {
@@ -1923,19 +1923,19 @@ init_modules_watch_stub();
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/index.js
+// node_modules/hono/dist/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/hono.js
+// node_modules/hono/dist/hono.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/hono-base.js
+// node_modules/hono/dist/hono-base.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/compose.js
+// node_modules/hono/dist/compose.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
@@ -1982,20 +1982,20 @@ var compose = /* @__PURE__ */ __name((middleware, onError, onNotFound) => {
   };
 }, "compose");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/context.js
+// node_modules/hono/dist/context.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/request.js
+// node_modules/hono/dist/request.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/request/constants.js
+// node_modules/hono/dist/request/constants.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var GET_MATCH_RESULT = Symbol();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/body.js
+// node_modules/hono/dist/utils/body.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var parseBody = /* @__PURE__ */ __name(async (request, options = /* @__PURE__ */ Object.create(null)) => {
@@ -2068,7 +2068,7 @@ var handleParsingNestedValues = /* @__PURE__ */ __name((form, key, value) => {
   });
 }, "handleParsingNestedValues");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/url.js
+// node_modules/hono/dist/utils/url.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var splitPath = /* @__PURE__ */ __name((path) => {
@@ -2269,7 +2269,7 @@ var getQueryParams = /* @__PURE__ */ __name((url, key) => {
 }, "getQueryParams");
 var decodeURIComponent_ = decodeURIComponent;
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/request.js
+// node_modules/hono/dist/request.js
 var tryDecodeURIComponent = /* @__PURE__ */ __name((str) => tryDecode(str, decodeURIComponent_), "tryDecodeURIComponent");
 var HonoRequest = /* @__PURE__ */ __name(class {
   raw;
@@ -2380,7 +2380,7 @@ var HonoRequest = /* @__PURE__ */ __name(class {
   }
 }, "HonoRequest");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/html.js
+// node_modules/hono/dist/utils/html.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var HtmlEscapedCallbackPhase = {
@@ -2424,7 +2424,7 @@ var resolveCallback = /* @__PURE__ */ __name(async (str, phase, preserveCallback
   }
 }, "resolveCallback");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/context.js
+// node_modules/hono/dist/context.js
 var TEXT_PLAIN = "text/plain; charset=UTF-8";
 var setDefaultContentType = /* @__PURE__ */ __name((contentType, headers) => {
   return {
@@ -2601,7 +2601,7 @@ var Context = /* @__PURE__ */ __name(class {
   };
 }, "Context");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router.js
+// node_modules/hono/dist/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var METHOD_NAME_ALL = "ALL";
@@ -2611,12 +2611,12 @@ var MESSAGE_MATCHER_IS_ALREADY_BUILT = "Can not add a route since the matcher is
 var UnsupportedPathError = /* @__PURE__ */ __name(class extends Error {
 }, "UnsupportedPathError");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/constants.js
+// node_modules/hono/dist/utils/constants.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/hono-base.js
+// node_modules/hono/dist/hono-base.js
 var notFoundHandler = /* @__PURE__ */ __name((c) => {
   return c.text("404 Not Found", 404);
 }, "notFoundHandler");
@@ -2847,15 +2847,15 @@ var Hono = /* @__PURE__ */ __name(class {
   };
 }, "Hono");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/reg-exp-router/index.js
+// node_modules/hono/dist/router/reg-exp-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/reg-exp-router/router.js
+// node_modules/hono/dist/router/reg-exp-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/reg-exp-router/node.js
+// node_modules/hono/dist/router/reg-exp-router/node.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var LABEL_REG_EXP_STR = "[^/]+";
@@ -2966,7 +2966,7 @@ var Node = /* @__PURE__ */ __name(class {
   }
 }, "Node");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/reg-exp-router/trie.js
+// node_modules/hono/dist/router/reg-exp-router/trie.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var Trie = /* @__PURE__ */ __name(class {
@@ -3024,7 +3024,7 @@ var Trie = /* @__PURE__ */ __name(class {
   }
 }, "Trie");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/reg-exp-router/router.js
+// node_modules/hono/dist/router/reg-exp-router/router.js
 var emptyParam = [];
 var nullMatcher = [/^$/, [], /* @__PURE__ */ Object.create(null)];
 var wildcardRegExpCache = /* @__PURE__ */ Object.create(null);
@@ -3224,11 +3224,11 @@ var RegExpRouter = /* @__PURE__ */ __name(class {
   }
 }, "RegExpRouter");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/smart-router/index.js
+// node_modules/hono/dist/router/smart-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/smart-router/router.js
+// node_modules/hono/dist/router/smart-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var SmartRouter = /* @__PURE__ */ __name(class {
@@ -3285,15 +3285,15 @@ var SmartRouter = /* @__PURE__ */ __name(class {
   }
 }, "SmartRouter");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/trie-router/index.js
+// node_modules/hono/dist/router/trie-router/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/trie-router/router.js
+// node_modules/hono/dist/router/trie-router/router.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/trie-router/node.js
+// node_modules/hono/dist/router/trie-router/node.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var emptyParams = /* @__PURE__ */ Object.create(null);
@@ -3453,7 +3453,7 @@ var Node2 = /* @__PURE__ */ __name(class {
   }
 }, "Node");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/router/trie-router/router.js
+// node_modules/hono/dist/router/trie-router/router.js
 var TrieRouter = /* @__PURE__ */ __name(class {
   name = "TrieRouter";
   #node;
@@ -3475,7 +3475,7 @@ var TrieRouter = /* @__PURE__ */ __name(class {
   }
 }, "TrieRouter");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/hono.js
+// node_modules/hono/dist/hono.js
 var Hono2 = /* @__PURE__ */ __name(class extends Hono {
   constructor(options = {}) {
     super(options);
@@ -3485,7 +3485,7 @@ var Hono2 = /* @__PURE__ */ __name(class extends Hono {
   }
 }, "Hono");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/middleware/cors/index.js
+// node_modules/hono/dist/middleware/cors/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var cors = /* @__PURE__ */ __name((options) => {
@@ -3575,23 +3575,23 @@ var cors = /* @__PURE__ */ __name((options) => {
   }, "cors2");
 }, "cors");
 
-// node_modules/.pnpm/@hono+zod-validator@0.2.2_hono@4.9.8_zod@3.25.76/node_modules/@hono/zod-validator/dist/esm/index.js
+// node_modules/@hono/zod-validator/dist/esm/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/validator/index.js
+// node_modules/hono/dist/validator/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/validator/validator.js
+// node_modules/hono/dist/validator/validator.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/helper/cookie/index.js
+// node_modules/hono/dist/helper/cookie/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/cookie.js
+// node_modules/hono/dist/utils/cookie.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var validCookieNameRegEx = /^[\w!#$%&'*.^`|~+-]+$/;
@@ -3626,7 +3626,7 @@ var parse = /* @__PURE__ */ __name((cookie, name) => {
   return parsedCookie;
 }, "parse");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/helper/cookie/index.js
+// node_modules/hono/dist/helper/cookie/index.js
 var getCookie = /* @__PURE__ */ __name((c, key, prefix) => {
   const cookie = c.req.raw.headers.get("Cookie");
   if (typeof key === "string") {
@@ -3649,7 +3649,7 @@ var getCookie = /* @__PURE__ */ __name((c, key, prefix) => {
   return obj;
 }, "getCookie");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/http-exception.js
+// node_modules/hono/dist/http-exception.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var HTTPException = /* @__PURE__ */ __name(class extends Error {
@@ -3674,15 +3674,15 @@ var HTTPException = /* @__PURE__ */ __name(class extends Error {
   }
 }, "HTTPException");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/buffer.js
+// node_modules/hono/dist/utils/buffer.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/crypto.js
+// node_modules/hono/dist/utils/crypto.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/buffer.js
+// node_modules/hono/dist/utils/buffer.js
 var bufferToFormData = /* @__PURE__ */ __name((arrayBuffer, contentType) => {
   const response = new Response(arrayBuffer, {
     headers: {
@@ -3692,7 +3692,7 @@ var bufferToFormData = /* @__PURE__ */ __name((arrayBuffer, contentType) => {
   return response.formData();
 }, "bufferToFormData");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/validator/validator.js
+// node_modules/hono/dist/validator/validator.js
 var jsonRegex = /^application\/([a-z-\.]+\+)?json(;\s*[a-zA-Z0-9\-]+\=([^;]+))*$/;
 var multipartRegex = /^multipart\/form-data(;\s?boundary=[a-zA-Z0-9'"()+_,\-./:=?]+)?$/;
 var urlencodedRegex = /^application\/x-www-form-urlencoded(;\s*[a-zA-Z0-9\-]+\=([^;]+))*$/;
@@ -3773,7 +3773,7 @@ var validator = /* @__PURE__ */ __name((target, validationFunc) => {
   };
 }, "validator");
 
-// node_modules/.pnpm/@hono+zod-validator@0.2.2_hono@4.9.8_zod@3.25.76/node_modules/@hono/zod-validator/dist/esm/index.js
+// node_modules/@hono/zod-validator/dist/esm/index.js
 var zValidator = /* @__PURE__ */ __name((target, schema, hook) => (
   // @ts-expect-error not typed well
   validator(target, async (value, c) => {
@@ -3796,11 +3796,11 @@ var zValidator = /* @__PURE__ */ __name((target, schema, hook) => (
   })
 ), "zValidator");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/d1/driver.js
+// node_modules/drizzle-orm/d1/driver.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/entity.js
+// node_modules/drizzle-orm/entity.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var entityKind = Symbol.for("drizzle:entityKind");
@@ -3830,7 +3830,7 @@ function is(value, type) {
 }
 __name(is, "is");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/logger.js
+// node_modules/drizzle-orm/logger.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a;
@@ -3872,11 +3872,11 @@ __name(NoopLogger, "NoopLogger");
 _a3 = entityKind;
 __publicField(NoopLogger, _a3, "NoopLogger");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/relations.js
+// node_modules/drizzle-orm/relations.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/table.js
+// node_modules/drizzle-orm/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var TableName = Symbol.for("drizzle:Name");
@@ -3945,7 +3945,7 @@ function getTableUniqueName(table) {
 }
 __name(getTableUniqueName, "getTableUniqueName");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/column.js
+// node_modules/drizzle-orm/column.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a5;
@@ -3999,11 +3999,11 @@ __name(Column, "Column");
 _a5 = entityKind;
 __publicField(Column, _a5, "Column");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/primary-keys.js
+// node_modules/drizzle-orm/pg-core/primary-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/table.js
+// node_modules/drizzle-orm/pg-core/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var InlineForeignKeys = Symbol.for("drizzle:PgInlineForeignKeys");
@@ -4021,7 +4021,7 @@ __publicField(PgTable, "Symbol", Object.assign({}, Table.Symbol, {
   InlineForeignKeys
 }));
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/primary-keys.js
+// node_modules/drizzle-orm/pg-core/primary-keys.js
 var _a7;
 var PrimaryKeyBuilder = class {
   /** @internal */
@@ -4057,23 +4057,23 @@ __name(PrimaryKey, "PrimaryKey");
 _a8 = entityKind;
 __publicField(PrimaryKey, _a8, "PgPrimaryKey");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/expressions/conditions.js
+// node_modules/drizzle-orm/sql/expressions/conditions.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/sql.js
+// node_modules/drizzle-orm/sql/sql.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/columns/enum.js
+// node_modules/drizzle-orm/pg-core/columns/enum.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/columns/common.js
+// node_modules/drizzle-orm/pg-core/columns/common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/column-builder.js
+// node_modules/drizzle-orm/column-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a9;
@@ -4175,7 +4175,7 @@ __name(ColumnBuilder, "ColumnBuilder");
 _a9 = entityKind;
 __publicField(ColumnBuilder, _a9, "ColumnBuilder");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/foreign-keys.js
+// node_modules/drizzle-orm/pg-core/foreign-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a10;
@@ -4240,7 +4240,7 @@ __name(ForeignKey, "ForeignKey");
 _a11 = entityKind;
 __publicField(ForeignKey, _a11, "PgForeignKey");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/tracing-utils.js
+// node_modules/drizzle-orm/tracing-utils.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function iife(fn, ...args) {
@@ -4248,7 +4248,7 @@ function iife(fn, ...args) {
 }
 __name(iife, "iife");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/unique-constraint.js
+// node_modules/drizzle-orm/pg-core/unique-constraint.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function uniqueKeyName(table, columns) {
@@ -4310,7 +4310,7 @@ __name(UniqueConstraint, "UniqueConstraint");
 _a14 = entityKind;
 __publicField(UniqueConstraint, _a14, "PgUniqueConstraint");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/utils/array.js
+// node_modules/drizzle-orm/pg-core/utils/array.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function parsePgArrayValue(arrayString, startFrom, inQuotes) {
@@ -4392,7 +4392,7 @@ function makePgArray(array) {
 }
 __name(makePgArray, "makePgArray");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/columns/common.js
+// node_modules/drizzle-orm/pg-core/columns/common.js
 var _a15;
 var PgColumnBuilder = class extends ColumnBuilder {
   foreignKeyConfigs = [];
@@ -4594,7 +4594,7 @@ __name(PgArray, "PgArray");
 _a20 = entityKind;
 __publicField(PgArray, _a20, "PgArray");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/pg-core/columns/enum.js
+// node_modules/drizzle-orm/pg-core/columns/enum.js
 var isPgEnumSym = Symbol.for("drizzle:isPgEnum");
 function isPgEnum(obj) {
   return !!obj && typeof obj === "function" && isPgEnumSym in obj && obj[isPgEnumSym] === true;
@@ -4633,7 +4633,7 @@ __name(PgEnumColumn, "PgEnumColumn");
 _a22 = entityKind;
 __publicField(PgEnumColumn, _a22, "PgEnumColumn");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/subquery.js
+// node_modules/drizzle-orm/subquery.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a23;
@@ -4661,16 +4661,16 @@ __name(WithSubquery, "WithSubquery");
 _a24 = entityKind;
 __publicField(WithSubquery, _a24, "WithSubquery");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/tracing.js
+// node_modules/drizzle-orm/tracing.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/version.js
+// node_modules/drizzle-orm/version.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var version = "0.33.0";
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/tracing.js
+// node_modules/drizzle-orm/tracing.js
 var otel;
 var rawTracer;
 var tracer = {
@@ -4705,12 +4705,12 @@ var tracer = {
   }
 };
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/view-common.js
+// node_modules/drizzle-orm/view-common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var ViewBaseConfig = Symbol.for("drizzle:ViewBaseConfig");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/sql.js
+// node_modules/drizzle-orm/sql/sql.js
 var _a25;
 var FakePrimitiveParam = class {
 };
@@ -5119,7 +5119,7 @@ Subquery.prototype.getSQL = function() {
   return new SQL([this]);
 };
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/expressions/conditions.js
+// node_modules/drizzle-orm/sql/expressions/conditions.js
 function bindIfParam(value, column) {
   if (isDriverValueEncoder(column) && !isSQLWrapper(value) && !is(value, Param) && !is(value, Placeholder) && !is(value, Column) && !is(value, Table) && !is(value, View)) {
     return new Param(value, column);
@@ -5250,7 +5250,7 @@ function notIlike(column, value) {
 }
 __name(notIlike, "notIlike");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/expressions/select.js
+// node_modules/drizzle-orm/sql/expressions/select.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function asc(column) {
@@ -5262,7 +5262,7 @@ function desc(column) {
 }
 __name(desc, "desc");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/relations.js
+// node_modules/drizzle-orm/relations.js
 var _a32;
 var Relation = class {
   constructor(sourceTable, referencedTable, relationName) {
@@ -5545,15 +5545,15 @@ function mapRelationalRow(tablesConfig, tableConfig, row, buildQueryResultSelect
 }
 __name(mapRelationalRow, "mapRelationalRow");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/db.js
+// node_modules/drizzle-orm/sqlite-core/db.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/selection-proxy.js
+// node_modules/drizzle-orm/selection-proxy.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/alias.js
+// node_modules/drizzle-orm/alias.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a36;
@@ -5664,7 +5664,7 @@ function mapColumnsInSQLToAlias(query, alias) {
 }
 __name(mapColumnsInSQLToAlias, "mapColumnsInSQLToAlias");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/selection-proxy.js
+// node_modules/drizzle-orm/selection-proxy.js
 var _a39;
 var _SelectionProxyHandler = class {
   config;
@@ -5736,11 +5736,11 @@ __name(SelectionProxyHandler, "SelectionProxyHandler");
 _a39 = entityKind;
 __publicField(SelectionProxyHandler, _a39, "SelectionProxyHandler");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/query-promise.js
+// node_modules/drizzle-orm/query-promise.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a40;
@@ -5768,7 +5768,7 @@ var QueryPromise = class {
 __name(QueryPromise, "QueryPromise");
 __publicField(QueryPromise, _a40, "QueryPromise");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/table.js
+// node_modules/drizzle-orm/sqlite-core/table.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var InlineForeignKeys2 = Symbol.for("drizzle:SQLiteInlineForeignKeys");
@@ -5810,7 +5810,7 @@ var sqliteTable = /* @__PURE__ */ __name((name, columns, extraConfig) => {
   return sqliteTableBase(name, columns, extraConfig);
 }, "sqliteTable");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/utils.js
+// node_modules/drizzle-orm/utils.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function mapResultRow(columns, row, joinsNotNullableMap) {
@@ -5927,7 +5927,7 @@ function getTableLikeName(table) {
 }
 __name(getTableLikeName, "getTableLikeName");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/delete.js
 var _a42;
 var SQLiteDeleteBase = class extends QueryPromise {
   constructor(table, session, dialect, withList) {
@@ -6019,7 +6019,7 @@ __name(SQLiteDeleteBase, "SQLiteDeleteBase");
 _a42 = entityKind;
 __publicField(SQLiteDeleteBase, _a42, "SQLiteDelete");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/insert.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/insert.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a43;
@@ -6182,15 +6182,15 @@ __name(SQLiteInsertBase, "SQLiteInsertBase");
 _a44 = entityKind;
 __publicField(SQLiteInsertBase, _a44, "SQLiteInsert");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/dialect.js
+// node_modules/drizzle-orm/sqlite-core/dialect.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/errors.js
+// node_modules/drizzle-orm/errors.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a45;
@@ -6214,7 +6214,7 @@ __name(TransactionRollbackError, "TransactionRollbackError");
 _a46 = entityKind;
 __publicField(TransactionRollbackError, _a46, "TransactionRollbackError");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sql/functions/aggregate.js
+// node_modules/drizzle-orm/sql/functions/aggregate.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function count(expression) {
@@ -6222,11 +6222,11 @@ function count(expression) {
 }
 __name(count, "count");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/columns/common.js
+// node_modules/drizzle-orm/sqlite-core/columns/common.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/foreign-keys.js
+// node_modules/drizzle-orm/sqlite-core/foreign-keys.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a47;
@@ -6291,7 +6291,7 @@ __name(ForeignKey2, "ForeignKey");
 _a48 = entityKind;
 __publicField(ForeignKey2, _a48, "SQLiteForeignKey");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/unique-constraint.js
+// node_modules/drizzle-orm/sqlite-core/unique-constraint.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 function uniqueKeyName2(table, columns) {
@@ -6345,7 +6345,7 @@ __name(UniqueConstraint2, "UniqueConstraint");
 _a51 = entityKind;
 __publicField(UniqueConstraint2, _a51, "SQLiteUniqueConstraint");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/columns/common.js
+// node_modules/drizzle-orm/sqlite-core/columns/common.js
 var _a52;
 var SQLiteColumnBuilder = class extends ColumnBuilder {
   foreignKeyConfigs = [];
@@ -6402,7 +6402,7 @@ __name(SQLiteColumn, "SQLiteColumn");
 _a53 = entityKind;
 __publicField(SQLiteColumn, _a53, "SQLiteColumn");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/columns/integer.js
+// node_modules/drizzle-orm/sqlite-core/columns/integer.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a54;
@@ -6537,7 +6537,7 @@ function integer(name, config) {
 }
 __name(integer, "integer");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/columns/text.js
+// node_modules/drizzle-orm/sqlite-core/columns/text.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a62;
@@ -6605,7 +6605,7 @@ function text(name, config = {}) {
 }
 __name(text, "text");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/view-base.js
+// node_modules/drizzle-orm/sqlite-core/view-base.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a66;
@@ -6615,7 +6615,7 @@ __name(SQLiteViewBase, "SQLiteViewBase");
 _a66 = entityKind;
 __publicField(SQLiteViewBase, _a66, "SQLiteViewBase");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/dialect.js
+// node_modules/drizzle-orm/sqlite-core/dialect.js
 var _a67;
 var SQLiteDialect = class {
   escapeName(name) {
@@ -7198,11 +7198,11 @@ __name(SQLiteAsyncDialect, "SQLiteAsyncDialect");
 _a69 = entityKind;
 __publicField(SQLiteAsyncDialect, _a69, "SQLiteAsyncDialect");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/select.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/select.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/query-builders/query-builder.js
+// node_modules/drizzle-orm/query-builders/query-builder.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a70;
@@ -7216,7 +7216,7 @@ __name(TypedQueryBuilder, "TypedQueryBuilder");
 _a70 = entityKind;
 __publicField(TypedQueryBuilder, _a70, "TypedQueryBuilder");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/select.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/select.js
 var _a71;
 var SQLiteSelectBuilder = class {
   fields;
@@ -7839,7 +7839,7 @@ var unionAll = createSetOperator("union", true);
 var intersect = createSetOperator("intersect", false);
 var except = createSetOperator("except", false);
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/query-builder.js
 var _a74;
 var QueryBuilder = class {
   dialect;
@@ -7903,7 +7903,7 @@ __name(QueryBuilder, "QueryBuilder");
 _a74 = entityKind;
 __publicField(QueryBuilder, _a74, "SQLiteQueryBuilder");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/update.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/update.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a75;
@@ -8021,7 +8021,7 @@ __name(SQLiteUpdateBase, "SQLiteUpdateBase");
 _a76 = entityKind;
 __publicField(SQLiteUpdateBase, _a76, "SQLiteUpdate");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/query.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/query.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a77;
@@ -8176,7 +8176,7 @@ __name(SQLiteSyncRelationalQuery, "SQLiteSyncRelationalQuery");
 _a79 = entityKind;
 __publicField(SQLiteSyncRelationalQuery, _a79, "SQLiteSyncRelationalQuery");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/query-builders/raw.js
+// node_modules/drizzle-orm/sqlite-core/query-builders/raw.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a80;
@@ -8209,7 +8209,7 @@ __name(SQLiteRaw, "SQLiteRaw");
 _a80 = entityKind;
 __publicField(SQLiteRaw, _a80, "SQLiteRaw");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/db.js
+// node_modules/drizzle-orm/sqlite-core/db.js
 var _a81;
 var BaseSQLiteDatabase = class {
   constructor(resultKind, dialect, session, schema) {
@@ -8497,11 +8497,11 @@ __name(BaseSQLiteDatabase, "BaseSQLiteDatabase");
 _a81 = entityKind;
 __publicField(BaseSQLiteDatabase, _a81, "BaseSQLiteDatabase");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/d1/session.js
+// node_modules/drizzle-orm/d1/session.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/sqlite-core/session.js
+// node_modules/drizzle-orm/sqlite-core/session.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var _a82;
@@ -8624,7 +8624,7 @@ __name(SQLiteTransaction, "SQLiteTransaction");
 _a85 = entityKind;
 __publicField(SQLiteTransaction, _a85, "SQLiteTransaction");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/d1/session.js
+// node_modules/drizzle-orm/d1/session.js
 var _a86;
 var SQLiteD1Session = class extends SQLiteSession {
   constructor(client, dialect, schema, options = {}) {
@@ -8805,7 +8805,7 @@ __name(D1PreparedQuery, "D1PreparedQuery");
 _a88 = entityKind;
 __publicField(D1PreparedQuery, _a88, "D1PreparedQuery");
 
-// node_modules/.pnpm/drizzle-orm@0.33.0_@cloudflare+workers-types@4.20250921.0_@types+react@19.1.13_react@19.1.1/node_modules/drizzle-orm/d1/driver.js
+// node_modules/drizzle-orm/d1/driver.js
 var _a89;
 var DrizzleD1Database = class extends BaseSQLiteDatabase {
   async batch(batch) {
@@ -8840,11 +8840,11 @@ function drizzle(client, config = {}) {
 }
 __name(drizzle, "drizzle");
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/index.js
+// node_modules/zod/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/external.js
+// node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -8958,19 +8958,19 @@ __export(external_exports, {
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/util.js
+// node_modules/zod/v3/helpers/util.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var util;
@@ -9109,7 +9109,7 @@ var getParsedType = /* @__PURE__ */ __name((data) => {
   }
 }, "getParsedType");
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -9228,7 +9228,7 @@ ZodError.create = (issues) => {
   return error;
 };
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 var errorMap = /* @__PURE__ */ __name((issue, _ctx) => {
   let message;
   switch (issue.code) {
@@ -9331,7 +9331,7 @@ var errorMap = /* @__PURE__ */ __name((issue, _ctx) => {
 }, "errorMap");
 var en_default = errorMap;
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -9342,7 +9342,7 @@ function getErrorMap() {
 }
 __name(getErrorMap, "getErrorMap");
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/zod/v3/helpers/parseUtil.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var makeIssue = /* @__PURE__ */ __name((params) => {
@@ -9456,11 +9456,11 @@ var isDirty = /* @__PURE__ */ __name((x) => x.status === "dirty", "isDirty");
 var isValid = /* @__PURE__ */ __name((x) => x.status === "valid", "isValid");
 var isAsync = /* @__PURE__ */ __name((x) => typeof Promise !== "undefined" && x instanceof Promise, "isAsync");
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/zod/v3/helpers/errorUtil.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var errorUtil;
@@ -9469,7 +9469,7 @@ var errorUtil;
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path, key) {
     this._cachedPath = [];
@@ -12975,23 +12975,23 @@ var NEVER = INVALID;
 // src/index.ts
 var import_bcryptjs = __toESM(require_bcrypt());
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/middleware/jwt/index.js
+// node_modules/hono/dist/middleware/jwt/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/middleware/jwt/jwt.js
+// node_modules/hono/dist/middleware/jwt/jwt.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/index.js
+// node_modules/hono/dist/utils/jwt/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/jwt.js
+// node_modules/hono/dist/utils/jwt/jwt.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/encode.js
+// node_modules/hono/dist/utils/encode.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var decodeBase64Url = /* @__PURE__ */ __name((str) => {
@@ -13017,7 +13017,7 @@ var decodeBase64 = /* @__PURE__ */ __name((str) => {
   return bytes;
 }, "decodeBase64");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/jwa.js
+// node_modules/hono/dist/utils/jwt/jwa.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var AlgorithmTypes = /* @__PURE__ */ ((AlgorithmTypes2) => {
@@ -13037,11 +13037,11 @@ var AlgorithmTypes = /* @__PURE__ */ ((AlgorithmTypes2) => {
   return AlgorithmTypes2;
 })(AlgorithmTypes || {});
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/jws.js
+// node_modules/hono/dist/utils/jwt/jws.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/helper/adapter/index.js
+// node_modules/hono/dist/helper/adapter/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var knownUserAgents = {
@@ -13076,7 +13076,7 @@ var checkUserAgentEquals = /* @__PURE__ */ __name((platform) => {
   return userAgent.startsWith(platform);
 }, "checkUserAgentEquals");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/types.js
+// node_modules/hono/dist/utils/jwt/types.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var JwtAlgorithmNotImplemented = /* @__PURE__ */ __name(class extends Error {
@@ -13147,13 +13147,13 @@ var CryptoKeyUsage = /* @__PURE__ */ ((CryptoKeyUsage2) => {
   return CryptoKeyUsage2;
 })(CryptoKeyUsage || {});
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/utf8.js
+// node_modules/hono/dist/utils/jwt/utf8.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var utf8Encoder = new TextEncoder();
 var utf8Decoder = new TextDecoder();
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/jws.js
+// node_modules/hono/dist/utils/jwt/jws.js
 async function signing(privateKey, alg, data) {
   const algorithm = getKeyAlgorithm(alg);
   const cryptoKey = await importPrivateKey(privateKey, algorithm);
@@ -13343,7 +13343,7 @@ function isCryptoKey(key) {
 }
 __name(isCryptoKey, "isCryptoKey");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/jwt.js
+// node_modules/hono/dist/utils/jwt/jwt.js
 var encodeJwtPart = /* @__PURE__ */ __name((part) => encodeBase64Url(utf8Encoder.encode(JSON.stringify(part)).buffer).replace(/=/g, ""), "encodeJwtPart");
 var encodeSignaturePart = /* @__PURE__ */ __name((buf) => encodeBase64Url(buf).replace(/=/g, ""), "encodeSignaturePart");
 var decodeJwtPart = /* @__PURE__ */ __name((part) => JSON.parse(utf8Decoder.decode(decodeBase64Url(part))), "decodeJwtPart");
@@ -13479,25 +13479,25 @@ var decodeHeader = /* @__PURE__ */ __name((token) => {
   }
 }, "decodeHeader");
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/utils/jwt/index.js
+// node_modules/hono/dist/utils/jwt/index.js
 var Jwt = { sign, verify, decode, verifyWithJwks };
 
-// node_modules/.pnpm/hono@4.9.8/node_modules/hono/dist/middleware/jwt/jwt.js
+// node_modules/hono/dist/middleware/jwt/jwt.js
 var verifyWithJwks2 = Jwt.verifyWithJwks;
 var verify2 = Jwt.verify;
 var decode2 = Jwt.decode;
 var sign2 = Jwt.sign;
 
-// node_modules/.pnpm/nanoid@5.1.5/node_modules/nanoid/index.browser.js
+// node_modules/nanoid/index.browser.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 
-// node_modules/.pnpm/nanoid@5.1.5/node_modules/nanoid/url-alphabet/index.js
+// node_modules/nanoid/url-alphabet/index.js
 init_strip_cf_connecting_ip_header();
 init_modules_watch_stub();
 var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
 
-// node_modules/.pnpm/nanoid@5.1.5/node_modules/nanoid/index.browser.js
+// node_modules/nanoid/index.browser.js
 var nanoid = /* @__PURE__ */ __name((size = 21) => {
   let id = "";
   let bytes = crypto.getRandomValues(new Uint8Array(size |= 0));
@@ -13615,6 +13615,93 @@ var trainingSessions = sqliteTable("training_sessions", {
   notes: text("notes"),
   startedAt: text("started_at").default(sql`CURRENT_TIMESTAMP`),
   completedAt: text("completed_at")
+});
+var fileUploads = sqliteTable("file_uploads", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  originalName: text("original_name").notNull(),
+  fileName: text("file_name").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileType: text("file_type").notNull(),
+  // 'audio' | 'subtitle' | 'document'
+  mimeType: text("mime_type").notNull(),
+  r2ObjectKey: text("r2_object_key").notNull(),
+  status: text("status").notNull().default("uploading"),
+  // 'uploading' | 'completed' | 'failed'
+  errorMessage: text("error_message"),
+  metadata: text("metadata"),
+  // JSON string for additional info
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  completedAt: text("completed_at")
+});
+var dataOperationLogs = sqliteTable("data_operation_logs", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  operationType: text("operation_type").notNull(),
+  // 'import' | 'export'
+  operationSubtype: text("operation_subtype").notNull(),
+  // 'audio_import' | 'subtitle_import' | 'database_export' | 'file_export'
+  status: text("status").notNull().default("pending"),
+  // 'pending' | 'processing' | 'completed' | 'failed'
+  totalItems: integer("total_items").default(0),
+  processedItems: integer("processed_items").default(0),
+  successItems: integer("success_items").default(0),
+  failedItems: integer("failed_items").default(0),
+  errorMessage: text("error_message"),
+  resultData: text("result_data"),
+  // JSON string for operation results
+  metadata: text("metadata"),
+  // JSON string for additional info
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  startedAt: text("started_at"),
+  completedAt: text("completed_at")
+});
+var taskQueue = sqliteTable("task_queue", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  taskType: text("task_type").notNull(),
+  // 'file_processing' | 'data_export' | 'batch_import'
+  taskData: text("task_data").notNull(),
+  // JSON string with task parameters
+  status: text("status").notNull().default("pending"),
+  // 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled'
+  priority: integer("priority").notNull().default(5),
+  // 1-10, lower number = higher priority
+  attempts: integer("attempts").notNull().default(0),
+  maxAttempts: integer("max_attempts").notNull().default(3),
+  errorMessage: text("error_message"),
+  result: text("result"),
+  // JSON string with task results
+  scheduledAt: text("scheduled_at").default(sql`CURRENT_TIMESTAMP`),
+  startedAt: text("started_at"),
+  completedAt: text("completed_at"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`)
+});
+var importTemplates = sqliteTable("import_templates", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  templateType: text("template_type").notNull(),
+  // 'audio_batch' | 'subtitle_batch' | 'material_metadata'
+  templateSchema: text("template_schema").notNull(),
+  // JSON schema definition
+  sampleData: text("sample_data"),
+  // JSON sample data
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdBy: text("created_by").notNull().references(() => users.id),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
+});
+var systemConfigs = sqliteTable("system_configs", {
+  id: text("id").primaryKey(),
+  configKey: text("config_key").notNull().unique(),
+  configValue: text("config_value").notNull(),
+  configType: text("config_type").notNull().default("string"),
+  // 'string' | 'number' | 'boolean' | 'json'
+  description: text("description"),
+  isEditable: integer("is_editable", { mode: "boolean" }).notNull().default(true),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
 });
 
 // src/index.ts
@@ -14013,6 +14100,245 @@ app.get("/api/admin/training-sessions", authMiddleware, adminMiddleware, async (
     }
   }).from(trainingSessions).leftJoin(users, eq(trainingSessions.userId, users.id)).leftJoin(audioMaterials, eq(trainingSessions.materialId, audioMaterials.id));
   return c.json(sessions);
+});
+app.post("/api/admin/data-management/upload", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  try {
+    const formData = await c.req.formData();
+    const file = formData.get("file");
+    const fileType = formData.get("fileType");
+    const metadata = formData.get("metadata");
+    if (!file) {
+      return c.json({ error: "No file provided" }, 400);
+    }
+    const allowedTypes = {
+      audio: ["audio/mpeg", "audio/wav", "audio/mp3", "audio/m4a"],
+      subtitle: ["text/plain", "text/vtt", "application/x-subrip"],
+      document: ["application/json", "text/csv", "application/vnd.ms-excel"]
+    };
+    if (!allowedTypes[fileType]?.includes(file.type)) {
+      return c.json({ error: "Invalid file type" }, 400);
+    }
+    const fileId = nanoid();
+    const fileName = `${fileId}_${file.name}`;
+    const r2ObjectKey = `uploads/${fileType}/${fileName}`;
+    const uploadRecord = {
+      id: fileId,
+      userId: payload.userId,
+      originalName: file.name,
+      fileName,
+      fileSize: file.size,
+      fileType,
+      mimeType: file.type,
+      r2ObjectKey,
+      status: "uploading",
+      metadata: metadata || null
+    };
+    await db.insert(fileUploads).values(uploadRecord);
+    const arrayBuffer = await file.arrayBuffer();
+    await c.env.R2_BUCKET.put(r2ObjectKey, arrayBuffer, {
+      httpMetadata: {
+        contentType: file.type
+      }
+    });
+    await db.update(fileUploads).set({
+      status: "completed",
+      completedAt: (/* @__PURE__ */ new Date()).toISOString()
+    }).where(eq(fileUploads.id, fileId));
+    return c.json({
+      success: true,
+      fileId,
+      message: "File uploaded successfully"
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+    return c.json({ error: "Upload failed" }, 500);
+  }
+});
+app.get("/api/admin/data-management/uploads", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const uploads = await db.select().from(fileUploads).orderBy(fileUploads.createdAt);
+  return c.json(uploads);
+});
+app.post("/api/admin/data-management/batch-import", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  fileIds: external_exports.array(external_exports.string()),
+  importType: external_exports.enum(["audio_materials", "subtitles", "metadata"]),
+  options: external_exports.object({
+    categoryId: external_exports.string().optional(),
+    difficulty: external_exports.string().optional(),
+    autoProcess: external_exports.boolean().default(true)
+  }).optional()
+})), async (c) => {
+  const { fileIds, importType, options } = c.req.valid("json");
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  try {
+    const operationId = nanoid();
+    const operationLog = {
+      id: operationId,
+      userId: payload.userId,
+      operationType: "import",
+      operationSubtype: `${importType}_import`,
+      status: "pending",
+      totalItems: fileIds.length,
+      metadata: JSON.stringify({ fileIds, options })
+    };
+    await db.insert(dataOperationLogs).values(operationLog);
+    const taskId = nanoid();
+    const task = {
+      id: taskId,
+      userId: payload.userId,
+      taskType: "batch_import",
+      taskData: JSON.stringify({
+        operationId,
+        fileIds,
+        importType,
+        options
+      }),
+      priority: 3
+    };
+    await db.insert(taskQueue).values(task);
+    return c.json({
+      success: true,
+      operationId,
+      taskId,
+      message: "Batch import started"
+    });
+  } catch (error) {
+    console.error("Batch import error:", error);
+    return c.json({ error: "Batch import failed" }, 500);
+  }
+});
+app.post("/api/admin/data-management/export", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  exportType: external_exports.enum(["database", "files", "materials"]),
+  format: external_exports.enum(["sql", "json", "zip"]),
+  filters: external_exports.object({
+    dateRange: external_exports.object({
+      start: external_exports.string().optional(),
+      end: external_exports.string().optional()
+    }).optional(),
+    categories: external_exports.array(external_exports.string()).optional(),
+    users: external_exports.array(external_exports.string()).optional()
+  }).optional()
+})), async (c) => {
+  const { exportType, format, filters } = c.req.valid("json");
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  try {
+    const operationId = nanoid();
+    const operationLog = {
+      id: operationId,
+      userId: payload.userId,
+      operationType: "export",
+      operationSubtype: `${exportType}_export`,
+      status: "pending",
+      metadata: JSON.stringify({ exportType, format, filters })
+    };
+    await db.insert(dataOperationLogs).values(operationLog);
+    const taskId = nanoid();
+    const task = {
+      id: taskId,
+      userId: payload.userId,
+      taskType: "data_export",
+      taskData: JSON.stringify({
+        operationId,
+        exportType,
+        format,
+        filters
+      }),
+      priority: 2
+    };
+    await db.insert(taskQueue).values(task);
+    return c.json({
+      success: true,
+      operationId,
+      taskId,
+      message: "Export started"
+    });
+  } catch (error) {
+    console.error("Export error:", error);
+    return c.json({ error: "Export failed" }, 500);
+  }
+});
+app.get("/api/admin/data-management/operations", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const operations = await db.select().from(dataOperationLogs).orderBy(dataOperationLogs.createdAt);
+  return c.json(operations);
+});
+app.get("/api/admin/data-management/tasks", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const tasks = await db.select().from(taskQueue).orderBy(taskQueue.createdAt);
+  return c.json(tasks);
+});
+app.patch("/api/admin/data-management/tasks/:taskId/cancel", authMiddleware, adminMiddleware, async (c) => {
+  const taskId = c.req.param("taskId");
+  const db = drizzle(c.env.DB);
+  try {
+    await db.update(taskQueue).set({
+      status: "cancelled",
+      completedAt: (/* @__PURE__ */ new Date()).toISOString()
+    }).where(eq(taskQueue.id, taskId));
+    return c.json({ success: true, message: "Task cancelled" });
+  } catch (error) {
+    console.error("Cancel task error:", error);
+    return c.json({ error: "Failed to cancel task" }, 500);
+  }
+});
+app.get("/api/admin/data-management/templates", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const templates = await db.select().from(importTemplates).where(eq(importTemplates.isActive, true));
+  return c.json(templates);
+});
+app.post("/api/admin/data-management/templates", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  name: external_exports.string(),
+  description: external_exports.string().optional(),
+  templateType: external_exports.enum(["audio_batch", "subtitle_batch", "material_metadata"]),
+  templateSchema: external_exports.string(),
+  sampleData: external_exports.string().optional()
+})), async (c) => {
+  const { name, description, templateType, templateSchema, sampleData } = c.req.valid("json");
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  try {
+    const templateId = nanoid();
+    const template = {
+      id: templateId,
+      name,
+      description: description || null,
+      templateType,
+      templateSchema,
+      sampleData: sampleData || null,
+      createdBy: payload.userId
+    };
+    await db.insert(importTemplates).values(template);
+    return c.json({ success: true, templateId, message: "Template created" });
+  } catch (error) {
+    console.error("Create template error:", error);
+    return c.json({ error: "Failed to create template" }, 500);
+  }
+});
+app.get("/api/admin/data-management/configs", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const configs = await db.select().from(systemConfigs);
+  return c.json(configs);
+});
+app.patch("/api/admin/data-management/configs/:configKey", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  configValue: external_exports.string()
+})), async (c) => {
+  const configKey = c.req.param("configKey");
+  const { configValue } = c.req.valid("json");
+  const db = drizzle(c.env.DB);
+  try {
+    await db.update(systemConfigs).set({
+      configValue,
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    }).where(eq(systemConfigs.configKey, configKey));
+    return c.json({ success: true, message: "Config updated" });
+  } catch (error) {
+    console.error("Update config error:", error);
+    return c.json({ error: "Failed to update config" }, 500);
+  }
 });
 var src_default = app;
 
