@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { trainingProgress, podcastEpisodes, podcastSeries } from '@/db/schema';
 
 export async function GET(request: NextRequest) {
@@ -10,22 +10,20 @@ export async function GET(request: NextRequest) {
 
     // 获取用户最近训练的材料所属的系列
     const recentProgress = await db
-      .select({
-        seriesId: podcastEpisodes.seriesId,
-      })
+      .select()
       .from(trainingProgress)
       .innerJoin(
         podcastEpisodes,
         eq(trainingProgress.materialId, podcastEpisodes.id)
       )
       .where(eq(trainingProgress.userId, userId))
-      .orderBy(trainingProgress.lastTrainedAt, 'desc')
+      .orderBy(desc(trainingProgress.lastTrainedAt))
       .limit(1);
 
     let currentSeries = null;
 
     if (recentProgress.length > 0) {
-      const seriesId = recentProgress[0].seriesId;
+      const seriesId = String((recentProgress[0] as any).podcastEpisodes.seriesId);
 
       // 获取系列详情
       const seriesData = await db

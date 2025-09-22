@@ -1,5 +1,5 @@
 import { drizzle } from 'drizzle-orm/d1';
-import { drizzle as drizzleSqlite } from 'drizzle-orm/sqlite';
+import { drizzle as drizzleSqlite } from 'drizzle-orm/better-sqlite3';
 import Database from 'better-sqlite3';
 import * as schema from '@/db/schema';
 
@@ -9,7 +9,7 @@ export function getDb() {
 
   if (db) {
     // 在Cloudflare Workers环境中
-    return drizzle(db, { schema });
+    return drizzle(db, { schema }) as any;
   }
 
   // 开发环境：使用SQLite数据库
@@ -20,7 +20,7 @@ export function getDb() {
 
     if (isDevelopment && dbPath) {
       const sqlite = new Database(dbPath);
-      return drizzleSqlite(sqlite, { schema });
+      return drizzleSqlite(sqlite, { schema }) as any;
     }
   } catch (error) {
     console.error('Failed to initialize development database:', error);
