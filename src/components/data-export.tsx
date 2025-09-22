@@ -248,8 +248,8 @@ export default function DataExport() {
                   <Checkbox
                     id={table.id}
                     checked={exportOptions.tables.includes(table.id)}
-                    onCheckedChange={(checked) => 
-                      handleTableSelection(table.id, checked as boolean)
+                    onCheckedChange={(checked: boolean) => 
+                      handleTableSelection(table.id, checked)
                     }
                   />
                   <div className="flex-1">
@@ -273,8 +273,8 @@ export default function DataExport() {
             <Checkbox
               id="includeFiles"
               checked={exportOptions.includeFiles}
-              onCheckedChange={(checked) => 
-                setExportOptions(prev => ({ ...prev, includeFiles: checked as boolean }))
+              onCheckedChange={(checked: boolean) => 
+                setExportOptions(prev => ({ ...prev, includeFiles: checked }))
               }
             />
             <label htmlFor="includeFiles" className="text-sm font-medium">
