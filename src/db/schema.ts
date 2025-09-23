@@ -54,6 +54,11 @@ export const audioMaterials = sqliteTable('audio_materials', {
   difficulty: text('difficulty').notNull(), // 'beginner' | 'intermediate' | 'advanced'
   durationSeconds: integer('duration_seconds'),
   status: text('status').default('processing'), // 'processing' | 'ready' | 'error'
+  // 播客系列相关字段
+  seriesId: text('series_id').references(() => categories.id), // 引用categories表，用于播客系列
+  episodeNumber: integer('episode_number'), // 集数编号
+  originalFilename: text('original_filename'), // 原始文件名
+  metadata: text('metadata'), // JSON格式的元数据
   createdAt: text('created_at').default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
 });

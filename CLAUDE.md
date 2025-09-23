@@ -57,15 +57,52 @@ src/
 
 ### Database Schema Architecture
 
-The application uses a unified material-based approach with the following key tables:
+The application uses a **unified material-based approach** that consolidates all audio content into a single table structure:
+
+#### Core Tables
 
 - **users**: User accounts with role-based access (`member`/`super_admin`)
 - **activation_codes**: User activation system
-- **audio_materials**: Centralized table for all audio content (replaces separate podcast tables)
-- **categories**: Material categorization (JLPT levels, content types)
-- **tags**: Flexible tagging system
+- **audio_materials**: **Unified table for all audio content** (podcasts, JLPT materials, movies, etc.)
+- **categories**: Material categorization (JLPT levels, podcast series, content types)
+- **tags**: Flexible tagging system with many-to-many relationship
 - **training_progress**: User progress tracking per material
 - **training_sessions**: Complete training session records
+
+#### Unified Audio Materials Structure
+
+The `audio_materials` table serves as the central repository for all audio content:
+
+```typescript
+// Key fields in audio_materials table
+{
+  id: string                    // Unique material ID
+  userId: string                // Owner of the material
+  categoryId: string            // References categories.id
+  title: string                 // Material title
+  description?: string          // Optional description
+  r2ObjectKey: string          // R2 storage key for audio file
+  subtitleR2Key?: string       // R2 storage key for subtitle file
+  difficulty: string           // 'beginner' | 'intermediate' | 'advanced'
+  durationSeconds?: number     // Audio duration
+  status: string               // 'processing' | 'ready' | 'error'
+
+  // Podcast-specific fields (for series organization)
+  seriesId?: string            // References categories.id (for podcast series)
+  episodeNumber?: number       // Episode number within series
+  originalFilename?: string    // Original uploaded filename
+  metadata?: string            // JSON metadata (additional info)
+}
+```
+
+#### Material Organization Strategy
+
+1. **General Materials**: Use `categoryId` for broad categorization (JLPT N1, N2, etc.)
+2. **Podcast Series**:
+   - Podcast series stored as categories with `type='podcast'`
+   - Individual episodes use `seriesId` to reference the series category
+   - `episodeNumber` for ordering within series
+3. **Flexible Tagging**: Use `material_tags` junction table for cross-cutting concerns
 
 ### API Architecture
 
@@ -89,13 +126,42 @@ Key component categories:
 
 ### Database Operations
 
-Always use Drizzle ORM with prepared statements:
+Always use Drizzle ORM with prepared statements. Here are common patterns for the unified material system:
 
 ```typescript
-// Good: Use Drizzle ORM
-const result = await db.select().from(audioMaterials).where(eq(audioMaterials.id, materialId));
+// Query all materials for a user
+const userMaterials = await db.select()
+  .from(audioMaterials)
+  .where(eq(audioMaterials.userId, userId));
 
-// Avoid: Raw SQL unless absolutely necessary
+// Query podcast episodes in a series
+const seriesEpisodes = await db.select()
+  .from(audioMaterials)
+  .where(and(
+    eq(audioMaterials.seriesId, seriesId),
+    isNotNull(audioMaterials.episodeNumber)
+  ))
+  .orderBy(audioMaterials.episodeNumber);
+
+// Query materials by category (e.g., JLPT N3)
+const jlptMaterials = await db.select()
+  .from(audioMaterials)
+  .innerJoin(categories, eq(audioMaterials.categoryId, categories.id))
+  .where(eq(categories.name, 'JLPT N3'));
+
+// Create a new podcast episode
+await db.insert(audioMaterials).values({
+  id: nanoid(),
+  userId: userId,
+  categoryId: generalPodcastCategoryId,  // General podcast category
+  seriesId: specificSeriesCategoryId,    // Specific series category
+  episodeNumber: 15,
+  title: 'Episode 15: Advanced Grammar',
+  r2ObjectKey: 'podcasts/series-123/episode-15.mp3',
+  subtitleR2Key: 'podcasts/series-123/episode-15.json',
+  difficulty: 'intermediate',
+  status: 'ready'
+});
 ```
 
 ### API Route Structure
@@ -158,7 +224,13 @@ bucket_name = "mimi-train-storage"
 
 ## Important Notes
 
-- **Unified Material System**: The codebase recently migrated from separate podcast tables to a unified `audio_materials` table
+- **Unified Material System**: All audio content (podcasts, JLPT materials, movies, vlogs) is stored in the `audio_materials` table
+- **Migration History**: The codebase migrated from separate `podcast_series`/`podcast_episodes` tables to the unified system (migrations 0009-0011)
+- **Podcast Organization**:
+  - Series information stored as categories with `type='podcast'`
+  - Episodes linked via `seriesId` field pointing to series category
+  - Maintains episode ordering with `episodeNumber` field
+- **R2 Storage Structure**: Audio files organized by content type (`podcasts/`, `jlpt/`, etc.)
 - **Cloudflare Integration**: Heavy reliance on Cloudflare ecosystem (Workers, D1, R2)
 - **File Processing**: Batch upload scripts in `/scripts/` directory for content management
 - **Admin Features**: Comprehensive admin panel for user and content management
@@ -171,3 +243,11 @@ bucket_name = "mimi-train-storage"
 - Check user authentication and authorization on protected routes
 - Handle Cloudflare Workers runtime limitations (CPU time, memory)
 - Use proper error handling for async database operations
+
+### Material System Specific Pitfalls
+
+- **Series vs Category Confusion**: Remember that podcast series are stored as categories with `type='podcast'`, while `seriesId` in materials points to these series categories
+- **Episode Numbering**: Always check for existing episode numbers when creating new podcast episodes to avoid conflicts
+- **R2 Key Patterns**: Maintain consistent R2 storage paths (`podcasts/{seriesId}/{filename}` for podcasts, `jlpt/{level}/{filename}` for JLPT materials)
+- **Metadata Field**: The `metadata` field contains JSON strings - always parse/stringify when reading/writing
+- **Null Series ID**: Non-podcast materials should have `seriesId` and `episodeNumber` as null

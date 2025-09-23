@@ -104,19 +104,27 @@ src/
 ### 核心业务表
 - `users`：用户账号、角色（`member`/`super_admin`）、激活状态
 - `activation_codes`：激活码、使用者与时间
-- `podcast_series`：播客系列信息（标题、描述、语言、总集数）
-- `podcast_episodes`：播客集数信息（标题、描述、音频/字幕R2键、时长）
-- `training_progress`：用户训练进度（播放位置、循环次数、笔记、难度评分）
-- `training_sessions`：训练会话记录（训练模式、时长、完成率）
-- `categories`：材料分类（JLPT等级、主题分类）
+- `audio_materials`：**统一音频材料表**（包含播客、JLPT材料、电影片段等所有音频内容）
+- `categories`：材料分类（JLPT等级、播客系列、主题分类）
 - `tags`：标签系统
 - `material_tags`：材料标签关联
+- `training_progress`：用户训练进度（播放位置、循环次数、笔记、难度评分）
+- `training_sessions`：训练会话记录（训练模式、时长、完成率）
+- `transcript_segments`：字幕分段数据
+
+### 统一材料架构说明
+项目已从分离的播客表结构迁移到统一的 `audio_materials` 表：
+- **播客系列**：存储为 `categories` 表中 `type='podcast'` 的记录
+- **播客集数**：存储在 `audio_materials` 表中，通过 `seriesId` 关联到系列分类
+- **其他材料**：JLPT材料、电影片段等直接使用 `categoryId` 分类
+- **标签系统**：通过 `material_tags` 表实现多对多标签关联
 
 ### 表关系说明
-- 一个 `podcast_series` 包含多个 `podcast_episodes`
+- 一个播客系列（作为 `category`）包含多个播客集数（`audio_materials` 记录）
 - 一个 `user` 可以有多个 `training_progress` 记录
-- 每个 `training_progress` 对应一个 `podcast_episodes`
+- 每个 `training_progress` 对应一个 `audio_materials` 记录
 - `training_sessions` 记录用户完整的训练会话
+- 所有音频文件通过 `r2ObjectKey` 和 `subtitleR2Key` 引用 R2 存储
 
 > 具体字段以 Drizzle 迁移为准（生成于 `migrations/`）。
 
