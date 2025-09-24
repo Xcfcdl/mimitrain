@@ -5,7 +5,7 @@ import type { TranscriptSegmentDTO } from "@/types/materials";
 interface SubtitlePanelProps {
   transcript: TranscriptSegmentDTO[];
   currentTime: number;
-  onSeek?: (position: number) => void;
+  onSeek?: (_position: number) => void;
 }
 
 export function SubtitlePanel({ transcript, currentTime, onSeek }: SubtitlePanelProps) {

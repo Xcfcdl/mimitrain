@@ -25,6 +25,7 @@ export default function TrainingPage() {
     setPlaybackRate,
     saveProgress,
     reset,
+    initialPosition,
   } = useTrainingStore();
   const [seekTarget, setSeekTarget] = useState<number | null>(null);
   const [lastSavedPosition, setLastSavedPosition] = useState(0);
@@ -45,8 +46,8 @@ export default function TrainingPage() {
   }, [seekTarget]);
 
   useEffect(() => {
-    setLastSavedPosition(0);
-  }, [material?.id]);
+    setLastSavedPosition(initialPosition);
+  }, [material?.id, initialPosition]);
 
   useEffect(() => {
     if (!material) return;

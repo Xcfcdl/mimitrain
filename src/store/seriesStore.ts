@@ -10,9 +10,9 @@ interface SeriesState {
   error: string | null;
   fetchSeries: () => Promise<void>;
   fetchCurrentSeries: () => Promise<void>;
-  fetchSeriesDetail: (seriesId: string) => Promise<SeriesDetail | null>;
-  fetchSeriesMaterials: (seriesId: string) => Promise<SeriesMaterialSummary[]>;
-  setCurrentSeries: (seriesId: string) => Promise<void>;
+  fetchSeriesDetail: (_seriesId: string) => Promise<SeriesDetail | null>;
+  fetchSeriesMaterials: (_seriesId: string) => Promise<SeriesMaterialSummary[]>;
+  setCurrentSeries: (_seriesId: string) => Promise<void>;
   resetError: () => void;
 }
 
@@ -21,7 +21,7 @@ const defaultHeaders = {
   "Content-Type": "application/json",
 };
 
-type SetState = (partial: Partial<SeriesState>) => void;
+type SetState = (_partial: Partial<SeriesState>) => void;
 
 type GetState = () => SeriesState;
 

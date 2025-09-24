@@ -404,6 +404,7 @@ POST /api/ratings                // 提交难度评分
 - ✅ `pnpm build` （沙箱）已通过，仍存在 Next.js 关于多 lockfile 的告警，后续考虑设置 `outputFileTracingRoot` 或清理冗余 lockfile
 - ✅ `next.config.ts` 设置 `outputFileTracingRoot` 为仓库根目录，Next 构建不再提示多 lockfile 告警
 - ✅ `pnpm lint` 切换到 ESLint CLI（`eslint .`），并使用 flat config + `@typescript-eslint` 规则集；目前仅剩允许的 warning 待后续逐步清理
+- ✅ 新增 `GET /api/materials/[materialId]/progress` 与前端自动恢复播放进度，训练页进入即定位到上次观看时间
 
 ---
 

@@ -20,3 +20,12 @@ export interface TranscriptSegmentDTO {
   textTranslation: string | null;
   wordTimings: unknown[] | null;
 }
+
+export interface MaterialProgressDTO {
+  userId: string;
+  materialId: string;
+  lastPlayedPositionSeconds: number;
+  completedLoops: number;
+  notes: string | null;
+  lastTrainedAt: string;
+}

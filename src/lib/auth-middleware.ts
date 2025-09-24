@@ -10,8 +10,8 @@ export interface User {
 export interface AuthContext {
   user: User | null
   isAuthenticated: boolean
-  hasPermission: (permission: string) => boolean
-  hasRole: (role: string) => boolean
+  hasPermission: (_permission: string) => boolean
+  hasRole: (_role: string) => boolean
 }
 
 // 权限常量
@@ -120,7 +120,7 @@ export function createAuthContext(user: User | null): AuthContext {
 
 // 权限验证中间件
 export function withAuth(
-  handler: (request: NextRequest, context: AuthContext) => Promise<NextResponse>,
+  handler: (_request: NextRequest, _context: AuthContext) => Promise<NextResponse>,
   options: {
     requiredPermissions?: string[]
     requiredRole?: string
@@ -167,7 +167,7 @@ export function withAuth(
 
 // 超级管理员权限验证
 export function requireSuperAdmin(
-  handler: (request: NextRequest, context: AuthContext) => Promise<NextResponse>
+  handler: (_request: NextRequest, _context: AuthContext) => Promise<NextResponse>
 ) {
   return withAuth(handler, {
     requiredRole: 'super_admin'
@@ -176,7 +176,7 @@ export function requireSuperAdmin(
 
 // 管理员权限验证
 export function requireAdmin(
-  handler: (request: NextRequest, context: AuthContext) => Promise<NextResponse>
+  handler: (_request: NextRequest, _context: AuthContext) => Promise<NextResponse>
 ) {
   return withAuth(handler, {
     requiredRole: 'admin'
@@ -185,7 +185,7 @@ export function requireAdmin(
 
 // 数据管理权限验证
 export function requireDataManagement(
-  handler: (request: NextRequest, context: AuthContext) => Promise<NextResponse>
+  handler: (_request: NextRequest, _context: AuthContext) => Promise<NextResponse>
 ) {
   return withAuth(handler, {
     requiredPermissions: [PERMISSIONS.DATA_EXPORT, PERMISSIONS.DATA_IMPORT]

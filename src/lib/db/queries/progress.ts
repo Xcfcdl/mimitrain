@@ -19,6 +19,30 @@ export interface TrainingProgressDTO {
   lastTrainedAt: string;
 }
 
+export async function getTrainingProgressByMaterial(
+  userId: string,
+  materialId: string
+): Promise<TrainingProgressDTO | null> {
+  const db = getDb();
+
+  const [progress] = await db
+    .select({
+      userId: trainingProgress.userId,
+      materialId: trainingProgress.materialId,
+      lastPlayedPositionSeconds: trainingProgress.lastPlayedPositionSeconds,
+      completedLoops: trainingProgress.completedLoops,
+      notes: trainingProgress.notes,
+      lastTrainedAt: trainingProgress.lastTrainedAt,
+    })
+    .from(trainingProgress)
+    .where(
+      and(eq(trainingProgress.userId, userId), eq(trainingProgress.materialId, materialId))
+    )
+    .limit(1);
+
+  return progress ?? null;
+}
+
 export async function updateTrainingProgress(payload: UpdateProgressPayload): Promise<TrainingProgressDTO> {
   const db = getDb();
   const now = new Date().toISOString();

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { useSyncExternalStore } from "react";
 
 export type StateCreator<TState, TSetState = SetState<TState>, TGetState = GetState<TState>, TStore = StoreApi<TState>> = (

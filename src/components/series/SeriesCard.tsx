@@ -9,7 +9,7 @@ import { Clock, ListChecks } from "lucide-react";
 
 interface SeriesCardProps {
   series: SeriesSummary;
-  onSelect?: (seriesId: string) => void;
+  onSelect?: (_seriesId: string) => void;
 }
 
 export function SeriesCard({ series, onSelect }: SeriesCardProps) {

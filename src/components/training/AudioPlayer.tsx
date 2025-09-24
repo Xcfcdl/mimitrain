@@ -10,8 +10,8 @@ interface AudioPlayerProps {
   title?: string;
   initialPosition?: number;
   initialPlaybackRate?: number;
-  onProgressChange?: (position: number, duration: number) => void;
-  onPlaybackRateChange?: (rate: number) => void;
+  onProgressChange?: (_position: number, _duration: number) => void;
+  onPlaybackRateChange?: (_rate: number) => void;
   seekTo?: number | null;
 }
 

@@ -8,7 +8,7 @@ import { Search } from "lucide-react";
 
 interface SeriesListProps {
   series: SeriesSummary[];
-  onSelectSeries?: (seriesId: string) => void;
+  onSelectSeries?: (_seriesId: string) => void;
   isLoading?: boolean;
 }
 

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { MaterialDetail, TranscriptSegmentDTO } from "@/types/materials";
+import type { MaterialDetail, MaterialProgressDTO, TranscriptSegmentDTO } from "@/types/materials";
 import { DEMO_USER_ID } from "@/lib/api/constants";
 
 interface TrainingState {
@@ -9,10 +9,11 @@ interface TrainingState {
   error: string | null;
   currentTime: number;
   playbackRate: number;
-  loadMaterial: (materialId: string) => Promise<void>;
-  setCurrentTime: (time: number) => void;
-  setPlaybackRate: (rate: number) => void;
-  saveProgress: (materialId: string, positionSeconds: number) => Promise<void>;
+  initialPosition: number;
+  loadMaterial: (_materialId: string) => Promise<void>;
+  setCurrentTime: (_time: number) => void;
+  setPlaybackRate: (_rate: number) => void;
+  saveProgress: (_materialId: string, _positionSeconds: number) => Promise<void>;
   reset: () => void;
 }
 
@@ -32,20 +33,42 @@ export const useTrainingStore = create<TrainingState>((set) => ({
   error: null,
   currentTime: 0,
   playbackRate: 1,
+  initialPosition: 0,
 
   async loadMaterial(materialId: string) {
     try {
       set({ isLoading: true, error: null, material: null, transcript: [] });
-      const [material, transcript] = await Promise.all([
+      const [material, transcript, progress] = await Promise.all([
         fetchJson<MaterialDetail>(`/api/materials/${materialId}`, {
           headers: { "x-user-id": DEMO_USER_ID },
         }),
         fetchJson<TranscriptSegmentDTO[]>(`/api/materials/${materialId}/transcript`, {
           headers: { "x-user-id": DEMO_USER_ID },
         }),
+        (async () => {
+          const response = await fetch(`/api/materials/${materialId}/progress`, {
+            headers: { "x-user-id": DEMO_USER_ID },
+          });
+          if (response.status === 404) {
+            return null;
+          }
+          if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || response.statusText);
+          }
+          return (await response.json()) as MaterialProgressDTO;
+        })(),
       ]);
 
-      set({ material, transcript, isLoading: false, currentTime: 0 });
+      const initialPosition = progress?.lastPlayedPositionSeconds ?? 0;
+
+      set({
+        material,
+        transcript,
+        isLoading: false,
+        currentTime: initialPosition,
+        initialPosition,
+      });
     } catch (error) {
       console.error(error);
       set({
@@ -80,6 +103,6 @@ export const useTrainingStore = create<TrainingState>((set) => ({
   },
 
   reset() {
-    set({ material: null, transcript: [], currentTime: 0, playbackRate: 1, error: null });
+    set({ material: null, transcript: [], currentTime: 0, playbackRate: 1, error: null, initialPosition: 0 });
   },
 }));

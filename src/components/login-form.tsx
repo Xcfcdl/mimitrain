@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 
 interface LoginFormProps {
-  onSubmit: (data: { email: string; password: string; activationCode?: string }) => Promise<void>
+  onSubmit: (_data: { email: string; password: string; activationCode?: string }) => Promise<void>
   isLoading?: boolean
   error?: string
   needsActivation?: boolean
