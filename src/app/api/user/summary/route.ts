@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { eq, sum, count, and, gte, desc } from 'drizzle-orm';
-import { trainingProgress, trainingSessions, users } from '@/db/schema';
+import { trainingProgress, trainingSessions } from '@/db/schema';
+import { getRequestUserId } from '@/lib/api/user';
 
 export async function GET(request: NextRequest) {
   try {
     const db = getDb();
 
     // 从请求头获取用户ID（实际项目中会从JWT token中解析）
-    const userId = request.headers.get('x-user-id') || 'demo-user-id';
+    const userId = getRequestUserId(request);
 
     // 获取用户总训练时长（从training_sessions表）
     const totalTimeResult = await db

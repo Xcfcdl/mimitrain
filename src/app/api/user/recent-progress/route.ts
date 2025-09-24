@@ -1,45 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
-import { eq, and, desc } from 'drizzle-orm';
-import { trainingProgress, audioMaterials } from '@/db/schema';
+import { eq, desc } from 'drizzle-orm';
+import { trainingProgress, audioMaterials, categories } from '@/db/schema';
+import { getRequestUserId } from '@/lib/api/user';
 
 export async function GET(request: NextRequest) {
   try {
     const db = getDb();
-    const userId = request.headers.get('x-user-id') || 'demo-user-id';
+    const userId = getRequestUserId(request);
 
     // 获取用户最近的训练记录
     const recentProgress = await db
       .select({
-        id: trainingProgress.id,
         materialId: trainingProgress.materialId,
         lastPlayedPositionSeconds: trainingProgress.lastPlayedPositionSeconds,
         lastTrainedAt: trainingProgress.lastTrainedAt,
         materialTitle: audioMaterials.title,
         materialDuration: audioMaterials.durationSeconds,
+        seriesTitle: categories.name,
       })
       .from(trainingProgress)
       .innerJoin(
         audioMaterials,
         eq(trainingProgress.materialId, audioMaterials.id)
       )
+      .leftJoin(categories, eq(audioMaterials.categoryId, categories.id))
       .where(eq(trainingProgress.userId, userId))
       .orderBy(desc(trainingProgress.lastTrainedAt))
       .limit(5);
 
     // 格式化返回数据
-    const formattedProgress = recentProgress.map((p: {
-      id: number
-      lastPlayedPositionSeconds: number | null
-      lastTrainedAt: string
-      materialTitle: string
-      materialDuration: number | null
-    }) => ({
-      id: p.id,
+    const formattedProgress = recentProgress.map((p) => ({
+      id: p.materialId,
+      materialId: p.materialId,
       materialTitle: p.materialTitle,
-      seriesTitle: '标准训练材料',
-      position: p.lastPlayedPositionSeconds || 0,
-      duration: p.materialDuration || 0,
+      seriesTitle: p.seriesTitle ?? '未分类系列',
+      position: Number(p.lastPlayedPositionSeconds ?? 0),
+      duration: Number(p.materialDuration ?? 0),
       trainedAt: p.lastTrainedAt,
     }));
 

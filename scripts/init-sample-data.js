@@ -16,26 +16,23 @@ try {
   console.log('用户可能已存在');
 }
 
-// 使用已知的Miku播客系列ID
-const seriesId = 'ef430a2e-0c8d-4b6d-a8dd-3c15945b3469';
-console.log(`使用播客系列ID: ${seriesId}`);
-
 try {
-  // 获取该系列的前5个集数
-  const episodesResult = execSync(`wrangler d1 execute mimi-train-db --command="SELECT id, title, duration_seconds FROM podcast_episodes WHERE series_id = '${seriesId}' LIMIT 5;" --local`, {
+  // 获取任意可用的训练材料
+  const episodesResult = execSync(
+    "wrangler d1 execute mimi-train-db --command=\"SELECT id, title, duration_seconds, category_id FROM audio_materials LIMIT 5;\" --local",
     encoding: 'utf8'
   });
 
   // 提取集数ID和其他信息
-  const episodeMatches = episodesResult.match(/"id":\s*"([a-f0-9-]{36})"/g) || [];
-  const episodeIds = episodeMatches.map(match => match.match(/([a-f0-9-]{36})/)[1]);
-  console.log(`找到 ${episodeIds.length} 个集数`);
+  const episodeMatches = Array.from(episodesResult.matchAll(/"id":\s*"([a-f0-9-]{36})"/g));
+  const episodeIds = episodeMatches.map(match => match[1]);
+  console.log(`找到 ${episodeIds.length} 个材料`);
 
   if (episodeIds.length > 0) {
     // 为每个集数创建训练进度
     episodeIds.forEach((episodeId, index) => {
       try {
-        const progressSql = `INSERT OR IGNORE INTO training_progress (user_id, material_id, last_played_position_seconds, completed_loops, last_trained_at, is_completed) VALUES ('demo-user-id', '${episodeId}', ${index * 60}, ${index}, datetime('now', '-${index} days'), ${index === 0 ? 1 : 0});`;
+        const progressSql = `INSERT OR IGNORE INTO training_progress (user_id, material_id, last_played_position_seconds, completed_loops, last_trained_at) VALUES ('demo-user-id', '${episodeId}', ${index * 60}, ${index}, datetime('now', '-${index} days'));`;
         execSync(`wrangler d1 execute mimi-train-db --command="${progressSql}" --local`, {
           stdio: 'pipe'
         });
@@ -61,7 +58,7 @@ try {
     console.log('🎉 示例数据初始化完成！');
     console.log('现在可以测试Dashboard页面了：http://localhost:3001/dashboard');
   } else {
-    console.log('❌ 未找到播客集数数据');
+    console.log('❌ 未找到训练材料数据');
   }
 } catch (error) {
   console.error('初始化示例数据失败:', error.message);

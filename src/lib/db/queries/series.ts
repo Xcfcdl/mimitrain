@@ -1,0 +1,160 @@
+import { eq, sum, count, isNotNull, sql } from 'drizzle-orm';
+import { getDb } from '@/lib/db';
+import { audioMaterials, categories, userSeriesPreferences } from '@/db/schema';
+import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from '@/types/series';
+
+export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
+  const db = getDb();
+
+  const [preference] = await db
+    .select({ seriesId: userSeriesPreferences.seriesId })
+    .from(userSeriesPreferences)
+    .where(eq(userSeriesPreferences.userId, userId))
+    .limit(1);
+
+  const stats = await db
+    .select({
+      seriesId: audioMaterials.categoryId,
+      totalMaterials: count(audioMaterials.id).as('totalMaterials'),
+      totalDurationSeconds: sum(audioMaterials.durationSeconds).as('totalDurationSeconds'),
+    })
+    .from(audioMaterials)
+    .where(isNotNull(audioMaterials.categoryId))
+    .groupBy(audioMaterials.categoryId);
+
+  const statsMap = new Map<string, { totalMaterials: number; totalDurationSeconds: number }>();
+  for (const row of stats) {
+    const totalMaterials = Number(row.totalMaterials ?? 0);
+    const totalDurationSeconds = Number(row.totalDurationSeconds ?? 0);
+    if (row.seriesId) {
+      statsMap.set(row.seriesId, { totalMaterials, totalDurationSeconds });
+    }
+  }
+
+  const seriesRows = await db
+    .select({
+      id: categories.id,
+      title: categories.name,
+      description: categories.description,
+      createdAt: categories.createdAt,
+    })
+    .from(categories)
+    .where(eq(categories.type, 'podcast'))
+    .orderBy(sql`${categories.createdAt} DESC`);
+
+  return seriesRows.map((row) => {
+    const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
+    return {
+      id: row.id,
+      title: row.title,
+      description: row.description ?? null,
+      createdAt: row.createdAt ?? null,
+      totalMaterials: metrics.totalMaterials,
+      totalDurationSeconds: metrics.totalDurationSeconds,
+      isCurrent: preference?.seriesId === row.id,
+    } satisfies SeriesSummary;
+  });
+}
+
+export async function getSeriesById(userId: string, seriesId: string): Promise<SeriesDetail | null> {
+  const db = getDb();
+
+  const [seriesRow] = await db
+    .select({
+      id: categories.id,
+      title: categories.name,
+      description: categories.description,
+      createdAt: categories.createdAt,
+    })
+    .from(categories)
+    .where(eq(categories.id, seriesId))
+    .limit(1);
+
+  if (!seriesRow) {
+    return null;
+  }
+
+  const [metrics] = await db
+    .select({
+      totalMaterials: count(audioMaterials.id).as('totalMaterials'),
+      totalDurationSeconds: sum(audioMaterials.durationSeconds).as('totalDurationSeconds'),
+    })
+    .from(audioMaterials)
+    .where(eq(audioMaterials.categoryId, seriesId));
+
+  const [preference] = await db
+    .select({ seriesId: userSeriesPreferences.seriesId })
+    .from(userSeriesPreferences)
+    .where(eq(userSeriesPreferences.userId, userId))
+    .limit(1);
+
+  return {
+    id: seriesRow.id,
+    title: seriesRow.title,
+    description: seriesRow.description ?? null,
+    createdAt: seriesRow.createdAt ?? null,
+    totalMaterials: Number(metrics?.totalMaterials ?? 0),
+    totalDurationSeconds: Number(metrics?.totalDurationSeconds ?? 0),
+    isCurrent: preference?.seriesId === seriesId,
+  } satisfies SeriesDetail;
+}
+
+export async function getSeriesMaterials(seriesId: string): Promise<SeriesMaterialSummary[]> {
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      id: audioMaterials.id,
+      title: audioMaterials.title,
+      description: audioMaterials.description,
+      durationSeconds: audioMaterials.durationSeconds,
+      episodeNumber: audioMaterials.episodeNumber,
+      subtitleR2Key: audioMaterials.subtitleR2Key,
+      difficulty: audioMaterials.difficulty,
+      updatedAt: audioMaterials.updatedAt,
+    })
+    .from(audioMaterials)
+    .where(eq(audioMaterials.categoryId, seriesId))
+    .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
+
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    description: row.description ?? null,
+    durationSeconds: row.durationSeconds ?? null,
+    episodeNumber: row.episodeNumber ?? null,
+    hasTranscript: Boolean(row.subtitleR2Key),
+    difficulty: row.difficulty ?? null,
+    updatedAt: row.updatedAt ?? null,
+  } satisfies SeriesMaterialSummary));
+}
+
+export async function setUserCurrentSeries(userId: string, seriesId: string) {
+  const db = getDb();
+
+  await db
+    .insert(userSeriesPreferences)
+    .values({ userId, seriesId, updatedAt: new Date().toISOString() })
+    .onConflictDoUpdate({
+      target: userSeriesPreferences.userId,
+      set: {
+        seriesId,
+        updatedAt: new Date().toISOString(),
+      },
+    });
+}
+
+export async function getUserCurrentSeries(userId: string): Promise<SeriesDetail | null> {
+  const db = getDb();
+  const [preference] = await db
+    .select({ seriesId: userSeriesPreferences.seriesId })
+    .from(userSeriesPreferences)
+    .where(eq(userSeriesPreferences.userId, userId))
+    .limit(1);
+
+  if (!preference?.seriesId) {
+    return null;
+  }
+
+  return getSeriesById(userId, preference.seriesId);
+}

@@ -71,6 +71,13 @@
       "when": 1758608479420,
       "tag": "0009_nifty_betty_brant",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1769300000000,
+      "tag": "0012_add_user_series_preferences",
+      "breakpoints": true
     }
   ]
 }

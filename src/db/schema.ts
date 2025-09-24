@@ -110,6 +110,12 @@ export const trainingSessions = sqliteTable('training_sessions', {
   completedAt: text('completed_at'),
 });
 
+export const userSeriesPreferences = sqliteTable('user_series_preferences', {
+  userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  seriesId: text('series_id').notNull().references(() => categories.id, { onDelete: 'cascade' }),
+  updatedAt: text('updated_at').default(sql`CURRENT_TIMESTAMP`),
+});
+
 // 文件上传记录表
 export const fileUploads = sqliteTable('file_uploads', {
   id: text('id').primaryKey(),
@@ -203,6 +209,7 @@ export const tables = {
   trainingProgress,
   userSessions,
   trainingSessions,
+  userSeriesPreferences,
   fileUploads,
   dataOperationLogs,
   taskQueue,

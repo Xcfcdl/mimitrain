@@ -15,29 +15,75 @@ export interface AuthState {
   isAuthenticated: boolean
 }
 
+function getStoredAuth() {
+  if (typeof window === 'undefined') {
+    return { token: null as string | null, user: null as User | null }
+  }
+
+  const token = window.localStorage.getItem('token')
+  const rawUser = window.localStorage.getItem('user')
+
+  if (!rawUser) {
+    return { token, user: null }
+  }
+
+  try {
+    const parsed = JSON.parse(rawUser) as User
+    return { token, user: parsed }
+  } catch (error) {
+    console.warn('Failed to parse stored user info, clearing cache', error)
+    window.localStorage.removeItem('user')
+    return { token, user: null }
+  }
+}
+
+function clearStoredAuth() {
+  if (typeof window === 'undefined') return
+  window.localStorage.removeItem('token')
+  window.localStorage.removeItem('user')
+}
+
 export function useAuth() {
-  const [authState, setAuthState] = useState<AuthState>({
-    user: null,
-    isLoading: true,
-    isAuthenticated: false
+  const [authState, setAuthState] = useState<AuthState>(() => {
+    const stored = getStoredAuth()
+    return {
+      user: stored.user,
+      isLoading: true,
+      isAuthenticated: Boolean(stored.token && stored.user)
+    }
   })
 
   // 检查用户认证状态
   const checkAuthStatus = useCallback(async () => {
+    const stored = getStoredAuth()
     try {
+      const headers: HeadersInit = {}
+      if (stored.token) {
+        headers['Authorization'] = `Bearer ${stored.token}`
+      }
+
       const response = await fetch('/api/auth/me', {
         method: 'GET',
-        credentials: 'include'
+        credentials: 'include',
+        headers
       })
 
       if (response.ok) {
         const userData = await response.json()
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('user', JSON.stringify(userData))
+          if (stored.token) {
+            window.localStorage.setItem('token', stored.token)
+          }
+        }
+
         setAuthState({
           user: userData,
           isLoading: false,
           isAuthenticated: true
         })
       } else {
+        clearStoredAuth()
         setAuthState({
           user: null,
           isLoading: false,
@@ -46,6 +92,7 @@ export function useAuth() {
       }
     } catch (error) {
       console.error('Failed to check auth status:', error)
+      clearStoredAuth()
       setAuthState({
         user: null,
         isLoading: false,
@@ -57,13 +104,21 @@ export function useAuth() {
   // 登出
   const logout = useCallback(async () => {
     try {
+      const stored = getStoredAuth()
+      const headers: HeadersInit = {}
+      if (stored.token) {
+        headers['Authorization'] = `Bearer ${stored.token}`
+      }
+
       await fetch('/api/auth/logout', {
         method: 'POST',
-        credentials: 'include'
+        credentials: 'include',
+        headers
       })
     } catch (error) {
       console.error('Logout failed:', error)
     } finally {
+      clearStoredAuth()
       setAuthState({
         user: null,
         isLoading: false,

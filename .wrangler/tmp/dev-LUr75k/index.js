@@ -16027,6 +16027,11 @@ var trainingSessions = sqliteTable("training_sessions", {
   startedAt: text("started_at").default(sql`CURRENT_TIMESTAMP`),
   completedAt: text("completed_at")
 });
+var userSeriesPreferences = sqliteTable("user_series_preferences", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  seriesId: text("series_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
+});
 var fileUploads = sqliteTable("file_uploads", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id),
