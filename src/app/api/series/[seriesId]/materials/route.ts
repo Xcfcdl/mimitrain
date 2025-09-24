@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSeriesMaterials } from '@/lib/db/queries/series';
 
 interface Params {
-  params: {
+  params: Promise<{
     seriesId: string;
-  };
+  }>;
 }
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    const materials = await getSeriesMaterials(params.seriesId);
+    const { seriesId } = await params;
+    const materials = await getSeriesMaterials(seriesId);
     return NextResponse.json(materials);
   } catch (error) {
     console.error('Failed to fetch series materials', error);

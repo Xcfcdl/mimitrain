@@ -397,6 +397,13 @@ POST /api/ratings                // 提交难度评分
 - ✅ 首页登录状态检测接入 `useAuth` 缓存，未过期会话直接展示 `UserMenu` 下拉（`src/hooks/use-auth.ts`）
 - ✅ 本地存储与 Worker 会话同步处理，登出时清空缓存并附带 Bearer Token
 - ⚠️ 未处理项目范围的 `next lint` TypeScript 解析问题，后续需迁移到 ESLint CLI
+- ✅ 修正 `/api/materials/[materialId]` 及 `/api/materials/[materialId]/transcript` 路由，按 Next.js v15 要求等待 `params` 后再读取 `materialId`
+- ⚠️ `pnpm build` 在沙箱内因无法访问 `fonts.googleapis.com` 的 `Geist` 字体而失败，需在可联网环境或提供本地字体时再次验证
+- ✅ `/api/progress/[materialId]`、`/api/series/[seriesId]` 及子路由改为 `await params` 并补充 Zod / 类型推断，消除 Next.js 构建类型错误
+- ✅ `useAuth` 新增用户数据类型守卫，避免 `response.json()` 返回 `unknown` 导致的运行与构建风险
+- ✅ `pnpm build` （沙箱）已通过，仍存在 Next.js 关于多 lockfile 的告警，后续考虑设置 `outputFileTracingRoot` 或清理冗余 lockfile
+- ✅ `next.config.ts` 设置 `outputFileTracingRoot` 为仓库根目录，Next 构建不再提示多 lockfile 告警
+- ✅ `pnpm lint` 切换到 ESLint CLI（`eslint .`），并使用 flat config + `@typescript-eslint` 规则集；目前仅剩允许的 warning 待后续逐步清理
 
 ---
 

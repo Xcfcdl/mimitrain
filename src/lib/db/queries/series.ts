@@ -3,6 +3,24 @@ import { getDb } from '@/lib/db';
 import { audioMaterials, categories, userSeriesPreferences } from '@/db/schema';
 import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from '@/types/series';
 
+type SeriesRow = {
+  id: string;
+  title: string | null;
+  description: string | null;
+  createdAt: string | null;
+};
+
+type SeriesMaterialRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  durationSeconds: number | null;
+  episodeNumber: number | null;
+  subtitleR2Key: string | null;
+  difficulty: string | null;
+  updatedAt: string | null;
+};
+
 export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
   const db = getDb();
 
@@ -31,7 +49,7 @@ export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
     }
   }
 
-  const seriesRows = await db
+  const seriesRows: SeriesRow[] = await db
     .select({
       id: categories.id,
       title: categories.name,
@@ -46,7 +64,7 @@ export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
     const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
     return {
       id: row.id,
-      title: row.title,
+      title: row.title ?? '未命名系列',
       description: row.description ?? null,
       createdAt: row.createdAt ?? null,
       totalMaterials: metrics.totalMaterials,
@@ -90,7 +108,7 @@ export async function getSeriesById(userId: string, seriesId: string): Promise<S
 
   return {
     id: seriesRow.id,
-    title: seriesRow.title,
+    title: seriesRow.title ?? '未命名系列',
     description: seriesRow.description ?? null,
     createdAt: seriesRow.createdAt ?? null,
     totalMaterials: Number(metrics?.totalMaterials ?? 0),
@@ -102,7 +120,7 @@ export async function getSeriesById(userId: string, seriesId: string): Promise<S
 export async function getSeriesMaterials(seriesId: string): Promise<SeriesMaterialSummary[]> {
   const db = getDb();
 
-  const rows = await db
+  const rows: SeriesMaterialRow[] = await db
     .select({
       id: audioMaterials.id,
       title: audioMaterials.title,
@@ -119,7 +137,7 @@ export async function getSeriesMaterials(seriesId: string): Promise<SeriesMateri
 
   return rows.map((row) => ({
     id: row.id,
-    title: row.title,
+    title: row.title ?? '未命名材料',
     description: row.description ?? null,
     durationSeconds: row.durationSeconds ?? null,
     episodeNumber: row.episodeNumber ?? null,

@@ -4,13 +4,22 @@ import { eq, desc } from 'drizzle-orm';
 import { trainingProgress, audioMaterials, categories } from '@/db/schema';
 import { getRequestUserId } from '@/lib/api/user';
 
+type RecentProgressRow = {
+  materialId: string;
+  lastPlayedPositionSeconds: number | null;
+  lastTrainedAt: string | null;
+  materialTitle: string | null;
+  materialDuration: number | null;
+  seriesTitle: string | null;
+};
+
 export async function GET(request: NextRequest) {
   try {
     const db = getDb();
     const userId = getRequestUserId(request);
 
     // 获取用户最近的训练记录
-    const recentProgress = await db
+    const recentProgress: RecentProgressRow[] = await db
       .select({
         materialId: trainingProgress.materialId,
         lastPlayedPositionSeconds: trainingProgress.lastPlayedPositionSeconds,

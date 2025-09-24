@@ -3,15 +3,16 @@ import { getSeriesById } from '@/lib/db/queries/series';
 import { getRequestUserId } from '@/lib/api/user';
 
 interface Params {
-  params: {
+  params: Promise<{
     seriesId: string;
-  };
+  }>;
 }
 
 export async function GET(request: NextRequest, { params }: Params) {
   try {
     const userId = getRequestUserId(request);
-    const series = await getSeriesById(userId, params.seriesId);
+    const { seriesId } = await params;
+    const series = await getSeriesById(userId, seriesId);
 
     if (!series) {
       return NextResponse.json({ error: '系列不存在' }, { status: 404 });

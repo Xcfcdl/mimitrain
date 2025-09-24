@@ -3,6 +3,15 @@ import { getDb } from '@/lib/db';
 import { audioMaterials, categories, transcriptSegments } from '@/db/schema';
 import type { MaterialDetail, TranscriptSegmentDTO } from '@/types/materials';
 
+type TranscriptSegmentRow = {
+  id: number | null;
+  startTime: number;
+  endTime: number;
+  textOriginal: string;
+  textTranslation: string | null;
+  wordTimings: string | null;
+};
+
 export async function getMaterialById(materialId: string): Promise<MaterialDetail | null> {
   const db = getDb();
 
@@ -47,7 +56,7 @@ export async function getMaterialById(materialId: string): Promise<MaterialDetai
 export async function getTranscriptByMaterialId(materialId: string): Promise<TranscriptSegmentDTO[]> {
   const db = getDb();
 
-  const segments = await db
+  const segments: TranscriptSegmentRow[] = await db
     .select({
       id: transcriptSegments.id,
       startTime: transcriptSegments.startTime,

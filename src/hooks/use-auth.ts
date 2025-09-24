@@ -15,6 +15,20 @@ export interface AuthState {
   isAuthenticated: boolean
 }
 
+function isUser(payload: unknown): payload is User {
+  if (!payload || typeof payload !== 'object') {
+    return false
+  }
+
+  const candidate = payload as Partial<User>
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.email === 'string' &&
+    (candidate.role === 'member' || candidate.role === 'super_admin') &&
+    typeof candidate.isActive === 'boolean'
+  )
+}
+
 function getStoredAuth() {
   if (typeof window === 'undefined') {
     return { token: null as string | null, user: null as User | null }
@@ -69,7 +83,19 @@ export function useAuth() {
       })
 
       if (response.ok) {
-        const userData = await response.json()
+        const payload = await response.json()
+        if (!isUser(payload)) {
+          console.warn('Invalid user payload received, clearing auth cache')
+          clearStoredAuth()
+          setAuthState({
+            user: null,
+            isLoading: false,
+            isAuthenticated: false
+          })
+          return
+        }
+
+        const userData = payload
         if (typeof window !== 'undefined') {
           window.localStorage.setItem('user', JSON.stringify(userData))
           if (stored.token) {

@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getMaterialById } from '@/lib/db/queries/materials';
 
 interface Params {
-  params: {
+  params: Promise<{
     materialId: string;
-  };
+  }>;
 }
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    const material = await getMaterialById(params.materialId);
+    const { materialId } = await params;
+    const material = await getMaterialById(materialId);
     if (!material) {
       return NextResponse.json({ error: '训练材料不存在' }, { status: 404 });
     }

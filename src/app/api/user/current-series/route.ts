@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getRequestUserId } from '@/lib/api/user';
 import { getSeriesById, getUserCurrentSeries, setUserCurrentSeries } from '@/lib/db/queries/series';
+
+const setCurrentSeriesSchema = z.object({
+  seriesId: z.string().trim().min(1, 'seriesId 为必填项'),
+});
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,12 +24,14 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const userId = getRequestUserId(request);
-    const body = await request.json();
-    const seriesId = String(body.seriesId ?? '').trim();
+    const rawBody = await request.json();
+    const parsed = setCurrentSeriesSchema.safeParse(rawBody);
 
-    if (!seriesId) {
+    if (!parsed.success) {
       return NextResponse.json({ error: 'seriesId 为必填项' }, { status: 400 });
     }
+
+    const { seriesId } = parsed.data;
 
     const series = await getSeriesById(userId, seriesId);
     if (!series) {

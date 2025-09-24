@@ -1,27 +1,57 @@
-// ESLint Flat Config for Next.js + TypeScript
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import js from '@eslint/js';
+import tsPlugin from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
+import globals from 'globals';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const typeCheckedRules = tsPlugin.configs['flat/recommended-type-checked'];
+const projectFiles = ['src/**/*.{ts,tsx,js,jsx}'];
+
 export default [
   {
-    files: ["**/*.{ts,tsx}"]
-  },
-  {
+    files: projectFiles,
     languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "module"
+      parser: tsParser,
+      parserOptions: {
+        project: path.join(__dirname, 'tsconfig.json'),
+        tsconfigRootDir: __dirname,
+      },
+      globals: {
+        ...globals.browser,
+        ...globals.es2021,
+        ...globals.node,
+        React: 'readonly',
+        R2Bucket: 'readonly',
+        D1Database: 'readonly',
+      },
     },
-    linterOptions: { reportUnusedDisableDirectives: true },
+    plugins: {
+      '@typescript-eslint': tsPlugin,
+    },
     rules: {
-      // 基本规则：保持严格但避免过度噪音
-      "no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
-      "no-undef": "off"
-    }
+      ...js.configs.recommended.rules,
+      ...typeCheckedRules.rules,
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-redeclare': 'off',
+    },
   },
   {
     ignores: [
-      "node_modules/**",
-      ".next/**",
-      "out/**",
-      "build/**",
-      "next-env.d.ts"
-    ]
-  }
+      '.next/**',
+      '.wrangler/**',
+      'node_modules/**',
+      'out/**',
+      'build/**',
+      'scripts/**',
+      'activation_code_system/**',
+      'public/**',
+      'migrations/**',
+      'postcss.config.mjs',
+      'next-env.d.ts',
+    ],
+  },
 ];
