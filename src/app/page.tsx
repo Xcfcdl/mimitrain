@@ -1,8 +1,14 @@
+"use client"
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserMenu } from "@/components/user-menu";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Home() {
+  const { user, isLoading, isAuthenticated, logout } = useAuth();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
@@ -13,12 +19,22 @@ export default function Home() {
             <span className="text-sm text-muted-foreground">耳トレ</span>
           </div>
           <div className="flex items-center space-x-4">
-            <Link href="/dashboard">
-              <Button variant="outline">Dashboard</Button>
-            </Link>
-            <Link href="/login">
-              <Button>登录 / 注册</Button>
-            </Link>
+            {isLoading ? (
+              <div className="animate-pulse">
+                <div className="h-8 w-8 bg-gray-200 rounded-full"></div>
+              </div>
+            ) : isAuthenticated && user ? (
+              <>
+                <Link href="/dashboard">
+                  <Button variant="outline">Dashboard</Button>
+                </Link>
+                <UserMenu user={user} onLogout={logout} />
+              </>
+            ) : (
+              <Link href="/login">
+                <Button>登录 / 注册</Button>
+              </Link>
+            )}
           </div>
         </nav>
       </header>
@@ -32,11 +48,19 @@ export default function Home() {
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
             自带材料，精听训练，跟读练习，听写训练 - 让您的日语听力水平快速提升
           </p>
-          <Link href="/login">
-            <Button size="lg" className="text-lg px-8 py-3">
-              开始训练
-            </Button>
-          </Link>
+          {isAuthenticated && user ? (
+            <Link href="/dashboard">
+              <Button size="lg" className="text-lg px-8 py-3">
+                进入 Dashboard
+              </Button>
+            </Link>
+          ) : (
+            <Link href="/login">
+              <Button size="lg" className="text-lg px-8 py-3">
+                开始训练
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Features */}

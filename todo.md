@@ -412,3 +412,73 @@ POST /api/ratings                // 提交难度评分
 ---
 
 *最后更新：2025-01-22*
+
+---
+
+## 🧭 下一步行动清单（2025-09-24）
+
+### 1) 会员端 API 与数据访问基线
+- 数据访问
+  - [新建] src/lib/db/queries/series.ts：getSeriesList()、getSeriesById(id)、getSeriesMaterials(id)
+  - [新建] src/lib/db/queries/materials.ts：getMaterialById(id)、getTranscriptByMaterialId(id)
+  - [新建] src/lib/db/queries/progress.ts：updateTrainingProgress({ materialId, userId, currentTime, ... })
+- API（Next App Router）
+  - [新建] GET /api/series → 调用 queries 返回会员可见系列摘要
+  - [新建] GET /api/series/[id] → 返回系列元数据
+  - [新建] GET /api/series/[id]/materials → 系列下材料列表
+  - [新建] PATCH /api/user/current-series → 设定会员当前系列（原计划中不存在，需要补齐）
+  - [新建] GET /api/materials/[id] → 材料详情（音频 R2 Key、基础元数据）
+  - [新建] GET /api/materials/[id]/transcript → 字幕 JSON
+  - [新建] PATCH /api/progress/[id] → 更新训练进度（播放时间、完成状态）
+- 认证
+  - [复用/扩展] `@/lib/auth-middleware` 以校验会员身份，限制仅访问本人数据
+
+### 2) 系列管理页面（会员端）
+- 页面
+  - [新建] src/app/series/page.tsx：系列列表页（卡片式、搜索/筛选、支持分页）
+  - [新建] src/app/series/[id]/page.tsx：系列详情页（材料列表、设为当前系列、状态提示）
+- 组件
+  - [新建] src/components/series/SeriesCard.tsx
+  - [新建] src/components/series/SeriesList.tsx
+  - [新建] src/components/series/MaterialList.tsx
+  - [迁移] 提炼 src/components/podcast-series-manager.tsx 的可复用 UI，彻底移除对 admin/podcast/* 的依赖
+
+### 3) 训练体验骨架
+- 页面
+  - [新建] src/app/training/[materialId]/page.tsx：播放器 + 字幕面板基础布局
+- 组件
+  - [新建] src/components/training/AudioPlayer.tsx（播放/暂停、进度条、倍速选项）
+  - [新建] src/components/training/SubtitlePanel.tsx（字幕渲染占位、滚动定位）
+  - [预留] ProgressControls / ModeSwitch 等后续增强位点
+- 数据交互
+  - 首次渲染加载材料、字幕、历史进度；退出或定时调用 PATCH /api/progress/[id]
+
+### 4) 状态管理（Zustand 最小实现）
+- 依赖
+  - [新增] 安装 zustand
+- Store
+  - [新建] store/seriesStore.ts：currentSeries、seriesList、filters、loadSeries()/setCurrentSeries()
+  - [新建] store/trainingStore.ts：currentMaterial、isPlaying、currentTime、playbackRate、saveProgress()
+- 数据流
+  - 系列页 → seriesStore.loadSeries()
+  - 详情页 → seriesStore.loadSeriesMaterials(); PATCH 成功后同步 Dashboard
+  - 训练页 → trainingStore.init(material)、监听播放器事件写回状态
+
+### 5) 清理与迁移
+- [迁移] podcast-series-manager.tsx 的布局/样式进入会员端组件；移除对 http://localhost:8787 admin API 的硬编码
+- [修正] scripts/init-sample-data.js 不再引用撤销的 podcast_* 表；改用 audio_materials 结构
+- [校验] 所有前台请求统一指向 `/api/series` / `/api/materials`；Dashboard 链接不再 404
+
+### 骨架优先创建建议（按顺序）
+1. 创建 queries 层 + 对应 `/api/series`、`/api/materials`、`/api/progress`、`PATCH /api/user/current-series`
+2. 搭建 `/series` 与 `/series/[id]` 页面、抽离 Series 系列组件
+3. 搭建 `/training/[materialId]` 页面骨架及 AudioPlayer / SubtitlePanel 基础功能
+4. 引入并接入 Zustand store（seriesStore、trainingStore），串联页面数据流
+5. 完成遗留组件/脚本迁移与清理，确认前台不再依赖 admin 端点
+
+### 验收标准（近期）
+- 系列列表可加载、搜索、设定当前系列；API 只暴露会员可见字段
+- 训练页可播放音频、调整倍速、保存进度；退出后重新进入可恢复状态
+- Dashboard 中的系列/训练入口可用，无跨端点 404，legacy admin 组件引用清零
+
+</attempt_content>

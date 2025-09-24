@@ -294,6 +294,18 @@ app.post('/api/auth/logout', authMiddleware, async (c) => {
   return c.json({ message: 'Logged out successfully' })
 })
 
+app.get('/api/auth/me', authMiddleware, async (c) => {
+  const payload = c.get('jwtPayload')
+
+  // Return user info from JWT payload (already validated by authMiddleware)
+  return c.json({
+    id: payload.userId,
+    email: payload.email,
+    role: payload.role,
+    isActive: true // If we reach here, user session is valid
+  })
+})
+
 // Admin routes
 app.get('/api/admin/users', authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB)
