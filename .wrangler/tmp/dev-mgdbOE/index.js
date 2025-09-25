@@ -3857,7 +3857,7 @@ var init_transcript_parser = __esm({
           const totalDuration = data.segments.length > 0 ? Math.max(...data.segments.map((s) => s.end)) : 0;
           const allWords = data.segments.flatMap((s) => s.words || []);
           const wordCount = allWords.length;
-          const averageConfidence = wordCount > 0 ? allWords.reduce((sum2, word) => sum2 + word.score, 0) / wordCount : 0;
+          const averageConfidence = wordCount > 0 ? allWords.reduce((sum3, word) => sum3 + word.score, 0) / wordCount : 0;
           return {
             totalDuration: Math.round(totalDuration),
             wordCount,
@@ -8518,6 +8518,10 @@ function count3(expression) {
   return sql`count(${expression || sql.raw("*")})`.mapWith(Number);
 }
 __name(count3, "count");
+function sum(expression) {
+  return sql`sum(${expression})`.mapWith(String);
+}
+__name(sum, "sum");
 
 // node_modules/drizzle-orm/sqlite-core/columns/common.js
 init_strip_cf_connecting_ip_header();
@@ -16120,6 +16124,202 @@ var systemConfigs = sqliteTable("system_configs", {
   updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`)
 });
 
+// src/lib/admin-series.ts
+init_strip_cf_connecting_ip_header();
+init_modules_watch_stub();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+init_performance2();
+function toSummary(row, statsMap) {
+  const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
+  return {
+    id: row.id,
+    title: row.name ?? "\u672A\u547D\u540D\u7CFB\u5217",
+    description: row.description ?? null,
+    createdAt: row.createdAt ?? null,
+    totalMaterials: metrics.totalMaterials,
+    totalDurationSeconds: metrics.totalDurationSeconds,
+    isCurrent: false
+  };
+}
+__name(toSummary, "toSummary");
+async function listPodcastSeries(db) {
+  const seriesRows = await db.select({
+    id: categories.id,
+    name: categories.name,
+    description: categories.description,
+    createdAt: categories.createdAt
+  }).from(categories).where(eq(categories.type, "podcast"));
+  const stats = await db.select({
+    categoryId: audioMaterials.categoryId,
+    totalMaterials: count3(audioMaterials.id).as("totalMaterials"),
+    totalDurationSeconds: sum(audioMaterials.durationSeconds).as("totalDurationSeconds")
+  }).from(audioMaterials).groupBy(audioMaterials.categoryId);
+  const statsMap = /* @__PURE__ */ new Map();
+  for (const row of stats) {
+    if (!row.categoryId)
+      continue;
+    statsMap.set(row.categoryId, {
+      totalMaterials: Number(row.totalMaterials ?? 0),
+      totalDurationSeconds: Number(row.totalDurationSeconds ?? 0)
+    });
+  }
+  return seriesRows.map((row) => toSummary(row, statsMap));
+}
+__name(listPodcastSeries, "listPodcastSeries");
+async function getPodcastSeries(db, seriesId) {
+  const [row] = await db.select({
+    id: categories.id,
+    name: categories.name,
+    description: categories.description,
+    createdAt: categories.createdAt
+  }).from(categories).where(and(eq(categories.type, "podcast"), eq(categories.id, seriesId)));
+  if (!row)
+    return null;
+  const stats = await db.select({
+    totalMaterials: count3(audioMaterials.id).as("totalMaterials"),
+    totalDurationSeconds: sum(audioMaterials.durationSeconds).as("totalDurationSeconds")
+  }).from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId));
+  const totalMaterials = Number(stats[0]?.totalMaterials ?? 0);
+  const totalDurationSeconds = Number(stats[0]?.totalDurationSeconds ?? 0);
+  return {
+    id: row.id,
+    title: row.name ?? "\u672A\u547D\u540D\u7CFB\u5217",
+    description: row.description ?? null,
+    createdAt: row.createdAt ?? null,
+    totalMaterials,
+    totalDurationSeconds,
+    isCurrent: false
+  };
+}
+__name(getPodcastSeries, "getPodcastSeries");
+async function createPodcastSeries(db, payload) {
+  const id = payload.id ?? nanoid();
+  await db.insert(categories).values({
+    id,
+    type: "podcast",
+    name: payload.name,
+    description: payload.description ?? null,
+    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null
+  });
+  const detail = await getPodcastSeries(db, id);
+  if (!detail) {
+    throw new Error("Failed to load series after creation");
+  }
+  return detail;
+}
+__name(createPodcastSeries, "createPodcastSeries");
+async function updatePodcastSeries(db, seriesId, payload) {
+  await db.update(categories).set({
+    name: payload.name,
+    description: payload.description ?? null,
+    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null
+  }).where(and(eq(categories.id, seriesId), eq(categories.type, "podcast")));
+  const detail = await getPodcastSeries(db, seriesId);
+  if (!detail) {
+    throw new Error("Series not found after update");
+  }
+  return detail;
+}
+__name(updatePodcastSeries, "updatePodcastSeries");
+async function deletePodcastSeries(db, seriesId) {
+  await db.delete(audioMaterials).where(eq(audioMaterials.categoryId, seriesId));
+  await db.delete(categories).where(and(eq(categories.id, seriesId), eq(categories.type, "podcast")));
+}
+__name(deletePodcastSeries, "deletePodcastSeries");
+async function listMaterialsBySeries(db, seriesId) {
+  const rows = await db.select({
+    id: audioMaterials.id,
+    title: audioMaterials.title,
+    description: audioMaterials.description,
+    durationSeconds: audioMaterials.durationSeconds,
+    episodeNumber: audioMaterials.episodeNumber,
+    hasTranscript: sql`CASE WHEN ${audioMaterials.subtitleR2Key} IS NULL THEN 0 ELSE 1 END`.mapWith(Number).as("hasTranscript"),
+    difficulty: audioMaterials.difficulty,
+    updatedAt: audioMaterials.updatedAt
+  }).from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId)).orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title ?? "\u672A\u547D\u540D\u6750\u6599",
+    description: row.description ?? null,
+    durationSeconds: row.durationSeconds ?? null,
+    episodeNumber: row.episodeNumber ?? null,
+    hasTranscript: Boolean(row.hasTranscript),
+    difficulty: row.difficulty ?? null,
+    updatedAt: row.updatedAt ?? null
+  }));
+}
+__name(listMaterialsBySeries, "listMaterialsBySeries");
+async function createMaterial(db, payload) {
+  const id = payload.id ?? nanoid();
+  await db.insert(audioMaterials).values({
+    id,
+    userId: payload.userId,
+    categoryId: payload.seriesId,
+    title: payload.title,
+    description: payload.description ?? null,
+    r2ObjectKey: payload.r2ObjectKey,
+    subtitleR2Key: payload.subtitleR2Key ?? null,
+    difficulty: payload.difficulty ?? "beginner",
+    durationSeconds: payload.durationSeconds ?? null,
+    status: payload.status ?? "ready",
+    seriesId: payload.seriesId,
+    episodeNumber: payload.episodeNumber ?? null,
+    originalFilename: payload.originalFilename ?? null,
+    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null
+  });
+  return getMaterialSummary(db, id);
+}
+__name(createMaterial, "createMaterial");
+async function getMaterialSummary(db, materialId) {
+  const [row] = await db.select({
+    id: audioMaterials.id,
+    title: audioMaterials.title,
+    description: audioMaterials.description,
+    durationSeconds: audioMaterials.durationSeconds,
+    episodeNumber: audioMaterials.episodeNumber,
+    hasTranscript: sql`CASE WHEN ${audioMaterials.subtitleR2Key} IS NULL THEN 0 ELSE 1 END`.mapWith(Number).as("hasTranscript"),
+    difficulty: audioMaterials.difficulty,
+    updatedAt: audioMaterials.updatedAt
+  }).from(audioMaterials).where(eq(audioMaterials.id, materialId));
+  if (!row) {
+    throw new Error("Material not found");
+  }
+  return {
+    id: row.id,
+    title: row.title ?? "\u672A\u547D\u540D\u6750\u6599",
+    description: row.description ?? null,
+    durationSeconds: row.durationSeconds ?? null,
+    episodeNumber: row.episodeNumber ?? null,
+    hasTranscript: Boolean(row.hasTranscript),
+    difficulty: row.difficulty ?? null,
+    updatedAt: row.updatedAt ?? null
+  };
+}
+__name(getMaterialSummary, "getMaterialSummary");
+async function updateMaterial(db, materialId, payload) {
+  await db.update(audioMaterials).set({
+    title: payload.title,
+    description: payload.description ?? null,
+    r2ObjectKey: payload.r2ObjectKey,
+    subtitleR2Key: payload.subtitleR2Key ?? null,
+    difficulty: payload.difficulty ?? void 0,
+    durationSeconds: payload.durationSeconds ?? null,
+    status: payload.status,
+    seriesId: payload.seriesId,
+    categoryId: payload.seriesId,
+    episodeNumber: payload.episodeNumber ?? null,
+    originalFilename: payload.originalFilename ?? null,
+    metadata: payload.metadata ? JSON.stringify(payload.metadata) : null
+  }).where(eq(audioMaterials.id, materialId));
+  return getMaterialSummary(db, materialId);
+}
+__name(updateMaterial, "updateMaterial");
+async function deleteMaterial(db, materialId) {
+  await db.delete(audioMaterials).where(eq(audioMaterials.id, materialId));
+}
+__name(deleteMaterial, "deleteMaterial");
+
 // src/index.ts
 var app = new Hono2();
 app.use("*", cors({
@@ -16798,35 +16998,143 @@ app.post("/api/admin/podcast/batch-upload", authMiddleware, adminMiddleware, zVa
 app.get("/api/admin/podcast/series", authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB);
   try {
-    const cats = await db.select().from(categories).where(eq(categories.type, "podcast"));
-    const results = [];
-    for (const cat of cats) {
-      const mats = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, cat.id));
-      results.push({
-        id: cat.id,
-        title: cat.name,
-        author: "",
-        language: "ja",
-        totalEpisodes: mats.length,
-        totalDuration: mats.reduce((s, m) => s + (m.durationSeconds || 0), 0),
-        createdAt: cat.createdAt
-      });
-    }
-    return c.json(results);
+    const data = await listPodcastSeries(db);
+    return c.json(data);
   } catch (error3) {
     console.error("\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25:", error3);
     return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u7CFB\u5217\u5931\u8D25" }, 500);
   }
 });
-app.get("/api/admin/podcast/series/:seriesId/episodes", authMiddleware, adminMiddleware, async (c) => {
+app.get("/api/admin/podcast/series/:seriesId", authMiddleware, adminMiddleware, async (c) => {
   const db = drizzle(c.env.DB);
+  const seriesId = c.req.param("seriesId");
   try {
-    const seriesId = c.req.param("seriesId");
-    const list = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId));
+    const detail = await getPodcastSeries(db, seriesId);
+    if (!detail) {
+      return c.json({ error: "\u7CFB\u5217\u4E0D\u5B58\u5728" }, 404);
+    }
+    return c.json(detail);
+  } catch (error3) {
+    console.error("\u83B7\u53D6\u7CFB\u5217\u8BE6\u60C5\u5931\u8D25:", error3);
+    return c.json({ error: "\u83B7\u53D6\u7CFB\u5217\u8BE6\u60C5\u5931\u8D25" }, 500);
+  }
+});
+app.post("/api/admin/podcast/series", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  id: external_exports.string().optional(),
+  name: external_exports.string().min(1),
+  description: external_exports.string().optional(),
+  metadata: external_exports.any().optional()
+})), async (c) => {
+  const db = drizzle(c.env.DB);
+  const body = c.req.valid("json");
+  try {
+    const detail = await createPodcastSeries(db, body);
+    return c.json(detail);
+  } catch (error3) {
+    console.error("\u521B\u5EFA\u7CFB\u5217\u5931\u8D25:", error3);
+    return c.json({ error: "\u521B\u5EFA\u7CFB\u5217\u5931\u8D25" }, 500);
+  }
+});
+app.patch("/api/admin/podcast/series/:seriesId", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  name: external_exports.string().min(1),
+  description: external_exports.string().optional(),
+  metadata: external_exports.any().optional()
+})), async (c) => {
+  const db = drizzle(c.env.DB);
+  const seriesId = c.req.param("seriesId");
+  const body = c.req.valid("json");
+  try {
+    const detail = await updatePodcastSeries(db, seriesId, body);
+    return c.json(detail);
+  } catch (error3) {
+    console.error("\u66F4\u65B0\u7CFB\u5217\u5931\u8D25:", error3);
+    return c.json({ error: "\u66F4\u65B0\u7CFB\u5217\u5931\u8D25" }, 500);
+  }
+});
+app.delete("/api/admin/podcast/series/:seriesId", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const seriesId = c.req.param("seriesId");
+  try {
+    await deletePodcastSeries(db, seriesId);
+    return c.json({ success: true });
+  } catch (error3) {
+    console.error("\u5220\u9664\u7CFB\u5217\u5931\u8D25:", error3);
+    return c.json({ error: "\u5220\u9664\u7CFB\u5217\u5931\u8D25" }, 500);
+  }
+});
+app.get("/api/admin/podcast/series/:seriesId/materials", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const seriesId = c.req.param("seriesId");
+  try {
+    const list = await listMaterialsBySeries(db, seriesId);
     return c.json(list);
   } catch (error3) {
-    console.error("\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25:", error3);
-    return c.json({ error: "\u83B7\u53D6\u64AD\u5BA2\u96C6\u6570\u5931\u8D25" }, 500);
+    console.error("\u83B7\u53D6\u7CFB\u5217\u6750\u6599\u5931\u8D25:", error3);
+    return c.json({ error: "\u83B7\u53D6\u7CFB\u5217\u6750\u6599\u5931\u8D25" }, 500);
+  }
+});
+app.post("/api/admin/podcast/series/:seriesId/materials", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  id: external_exports.string().optional(),
+  title: external_exports.string().min(1),
+  description: external_exports.string().optional(),
+  r2ObjectKey: external_exports.string().min(1),
+  subtitleR2Key: external_exports.string().optional().nullable(),
+  difficulty: external_exports.string().optional(),
+  durationSeconds: external_exports.number().optional().nullable(),
+  status: external_exports.string().optional(),
+  episodeNumber: external_exports.number().optional().nullable(),
+  originalFilename: external_exports.string().optional().nullable(),
+  metadata: external_exports.any().optional()
+})), async (c) => {
+  const db = drizzle(c.env.DB);
+  const payload = c.get("jwtPayload");
+  const seriesId = c.req.param("seriesId");
+  const body = c.req.valid("json");
+  try {
+    const material = await createMaterial(db, {
+      ...body,
+      seriesId,
+      userId: payload.userId
+    });
+    return c.json(material);
+  } catch (error3) {
+    console.error("\u521B\u5EFA\u6750\u6599\u5931\u8D25:", error3);
+    return c.json({ error: "\u521B\u5EFA\u6750\u6599\u5931\u8D25" }, 500);
+  }
+});
+app.patch("/api/admin/podcast/materials/:materialId", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({
+  title: external_exports.string().min(1).optional(),
+  description: external_exports.string().optional(),
+  r2ObjectKey: external_exports.string().optional(),
+  subtitleR2Key: external_exports.string().optional().nullable(),
+  difficulty: external_exports.string().optional(),
+  durationSeconds: external_exports.number().optional().nullable(),
+  status: external_exports.string().optional(),
+  episodeNumber: external_exports.number().optional().nullable(),
+  seriesId: external_exports.string().optional(),
+  originalFilename: external_exports.string().optional().nullable(),
+  metadata: external_exports.any().optional()
+})), async (c) => {
+  const db = drizzle(c.env.DB);
+  const materialId = c.req.param("materialId");
+  const body = c.req.valid("json");
+  try {
+    const material = await updateMaterial(db, materialId, body);
+    return c.json(material);
+  } catch (error3) {
+    console.error("\u66F4\u65B0\u6750\u6599\u5931\u8D25:", error3);
+    return c.json({ error: "\u66F4\u65B0\u6750\u6599\u5931\u8D25" }, 500);
+  }
+});
+app.delete("/api/admin/podcast/materials/:materialId", authMiddleware, adminMiddleware, async (c) => {
+  const db = drizzle(c.env.DB);
+  const materialId = c.req.param("materialId");
+  try {
+    await deleteMaterial(db, materialId);
+    return c.json({ success: true });
+  } catch (error3) {
+    console.error("\u5220\u9664\u6750\u6599\u5931\u8D25:", error3);
+    return c.json({ error: "\u5220\u9664\u6750\u6599\u5931\u8D25" }, 500);
   }
 });
 app.post("/api/admin/data-management/batch-import", authMiddleware, adminMiddleware, zValidator("json", external_exports.object({

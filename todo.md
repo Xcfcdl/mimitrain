@@ -241,35 +241,37 @@ POST /api/ratings                // 提交难度评分
 - [x] 创建必要的索引和约束
 
 ### 核心组件开发
-- [ ] `AudioPlayer` 组件
-- [ ] `SubtitlePanel` 组件
-- [ ] `SeriesCard` 组件
-- [ ] `MaterialList` 组件
+- [x] `AudioPlayer` 组件
+- [x] `SubtitlePanel` 组件
+- [x] `SeriesCard` 组件
+- [x] `MaterialList` 组件
 - [ ] `ProgressTracker` 组件
 - [ ] `NotesEditor` 组件
 - [ ] `TrainingStats` 组件
+- [x] `SeriesList` 组件
 
 ### 页面开发
 - [x] Dashboard页面 (`/dashboard`)
-- [ ] 系列列表页面 (`/series`)
-- [ ] 系列详情页面 (`/series/:id`)
-- [ ] 训练页面 (`/training/:id`)
+- [x] 系列列表页面 (`/series`)
+- [x] 系列详情页面 (`/series/:id`)
+- [x] 训练页面 (`/training/:id`)
 - [ ] 统计页面 (`/stats`)
 
 ### API开发
 - [x] 用户相关API (3个端点已实现: summary, current-series, recent-progress)
-- [ ] 系列相关API (4个端点)
-- [ ] 训练相关API (6个端点)
+- [x] 系列相关API (4个端点)
+- [x] 训练相关API - 材料读取 & 进度保存（已实现：GET detail/transcript/progress, PATCH progress）
+- [ ] 训练相关API - 会话与反馈（待实现：POST /api/sessions, POST /api/notes, POST /api/ratings）
 - [x] 数据验证和错误处理
 - [ ] API文档和测试
 
 ### 功能特性
-- [ ] 音频播放控制
-- [ ] 字幕同步显示
-- [ ] 点击字幕跳转
-- [ ] 进度自动保存
+- [x] 音频播放控制
+- [x] 字幕同步显示
+- [x] 点击字幕跳转
+- [x] 进度自动保存
 - [ ] AB循环功能
-- [ ] 倍速播放
+- [x] 倍速播放
 - [ ] 快捷键支持
 - [ ] 离线模式
 - [ ] 数据统计可视化
@@ -391,6 +393,20 @@ POST /api/ratings                // 提交难度评分
 
 ---
 
+### 2025-09-25 更新
+**会员端系列与训练体验打通：**
+
+- ✅ 新增 `src/lib/db/queries/{series,materials,progress}.ts`，统一封装会员端查询并兼容缺失表/字段的降级策略。
+- ✅ 构建 `/api/series` 全量端点与材料 API（详情/字幕/进度、`PATCH /api/progress/[id]`），全部遵循 `await params` 规范并接入用户身份校验。
+- ✅ 实作 `/series`、`/series/[seriesId]` 页面及 `SeriesCard`、`SeriesList`、`MaterialList` 组件，支持搜索、设为当前系列、缺数据提示。
+- ✅ 搭建 `/training/[materialId]` 页面骨架，集成 `AudioPlayer`、`SubtitlePanel`、自动间隔保存进度，并默认拼接 `NEXT_PUBLIC_WORKER_URL` 生成音频地址。
+- ✅ 引入 `store/seriesStore.ts`、`store/trainingStore.ts`（Zustand）桥接 API 与 UI，统一错误处理与状态缓存。
+- ✅ 提供 `scripts/migrate-podcast-data.(ts|js)` 幂等迁移脚本，支持 `--dry-run`，可将旧 podcast 数据写入 `categories` 与 `audio_materials`。
+- ⚠️ 管理后台仍依赖旧接口与字段，需按新数据结构重构后再验证上传/编辑流程。
+- ⚠️ 训练会话、笔记、评分相关 API 与组件暂未落地，待后续迭代补齐。
+
+---
+
 ### 2025-09-24 更新
 **会员端登录体验修复：**
 
@@ -432,74 +448,53 @@ POST /api/ratings                // 提交难度评分
 
 ---
 
-*最后更新：2025-01-22*
+*最后更新：2025-09-25*
 
 ---
 
-## 🧭 下一步行动清单（2025-09-24）
+## 🧭 下一步行动清单（2025-09-25）
 
-### 1) 会员端 API 与数据访问基线
-- 数据访问
-  - [新建] src/lib/db/queries/series.ts：getSeriesList()、getSeriesById(id)、getSeriesMaterials(id)
-  - [新建] src/lib/db/queries/materials.ts：getMaterialById(id)、getTranscriptByMaterialId(id)
-  - [新建] src/lib/db/queries/progress.ts：updateTrainingProgress({ materialId, userId, currentTime, ... })
-- API（Next App Router）
-  - [新建] GET /api/series → 调用 queries 返回会员可见系列摘要
-  - [新建] GET /api/series/[id] → 返回系列元数据
-  - [新建] GET /api/series/[id]/materials → 系列下材料列表
-  - [新建] PATCH /api/user/current-series → 设定会员当前系列（原计划中不存在，需要补齐）
-  - [新建] GET /api/materials/[id] → 材料详情（音频 R2 Key、基础元数据）
-  - [新建] GET /api/materials/[id]/transcript → 字幕 JSON
-  - [新建] PATCH /api/progress/[id] → 更新训练进度（播放时间、完成状态）
-- 认证
-  - [复用/扩展] `@/lib/auth-middleware` 以校验会员身份，限制仅访问本人数据
+### 1) 管理后台与上传链路适配
+- [重构] 将管理员端播客/材料管理页面切换到新的 Worker 接口（`/api/admin/podcast/*`），彻底移除对旧表和 localhost API 的依赖。
+- [校验] 串联上传流程（表单 → 上传脚本 → `scripts/upload-r2-files`），确保写入 `file_uploads`、`data_operation_logs` 与媒体元数据字段。
+- [联调] 上传成功后触发系列/材料缓存刷新，会员端系列与训练页可立即看到新内容。
 
-### 2) 系列管理页面（会员端）
-- 页面
-  - [新建] src/app/series/page.tsx：系列列表页（卡片式、搜索/筛选、支持分页）
-  - [新建] src/app/series/[id]/page.tsx：系列详情页（材料列表、设为当前系列、状态提示）
-- 组件
-  - [新建] src/components/series/SeriesCard.tsx
-  - [新建] src/components/series/SeriesList.tsx
-  - [新建] src/components/series/MaterialList.tsx
-  - [迁移] 提炼 src/components/podcast-series-manager.tsx 的可复用 UI，彻底移除对 admin/podcast/* 的依赖
+### 2) 数据迁移与校验
+- [执行] 在 Miniflare 与 Cloudflare 环境运行 `scripts/migrate-podcast-data.ts`（先 `--dry-run` 再实跑），同步旧的 `podcast_series`、`podcast_episodes` 数据。
+- [扩展] 如存在字幕 JSON，落盘到 `transcript_segments`; 缺失部分写入日志等待人工补录。
+- [验证] 通过脚本或 SQL 检查 `audio_materials` 的 `episode_number`、`duration_seconds`、`subtitle_r2_key` 等字段完整性，补写历史缺口。
 
-### 3) 训练体验骨架
-- 页面
-  - [新建] src/app/training/[materialId]/page.tsx：播放器 + 字幕面板基础布局
-- 组件
-  - [新建] src/components/training/AudioPlayer.tsx（播放/暂停、进度条、倍速选项）
-  - [新建] src/components/training/SubtitlePanel.tsx（字幕渲染占位、滚动定位）
-  - [预留] ProgressControls / ModeSwitch 等后续增强位点
-- 数据交互
-  - 首次渲染加载材料、字幕、历史进度；退出或定时调用 PATCH /api/progress/[id]
+### 3) Worker 材料写入链路增强
+- [补齐] 在 Worker 端 `createMaterial/updateMaterial` 中解析上传文件元数据，自动填充时长、R2 Key、字幕引用。
+- [记录] 将每次写入同步到 `file_uploads`、`data_operation_logs`、`admin_audit_logs`，保证可追踪。
+- [防护] 增加 Zod 校验与权限检查，阻断异常数据进入生产库。
 
-### 4) 状态管理（Zustand 最小实现）
-- 依赖
-  - [新增] 安装 zustand
-- Store
-  - [新建] store/seriesStore.ts：currentSeries、seriesList、filters、loadSeries()/setCurrentSeries()
-  - [新建] store/trainingStore.ts：currentMaterial、isPlaying、currentTime、playbackRate、saveProgress()
-- 数据流
-  - 系列页 → seriesStore.loadSeries()
-  - 详情页 → seriesStore.loadSeriesMaterials(); PATCH 成功后同步 Dashboard
-  - 训练页 → trainingStore.init(material)、监听播放器事件写回状态
+### 4) 训练体验强化
+- [新增] 完成 `ProgressTracker`、`TrainingStats`、`NotesEditor` 组件，实现个性化记录与统计。
+- [增强] `AudioPlayer` 支持快捷键与 AB 循环；字幕面板增加搜索、过滤与语言切换。
+- [联动] 将训练统计回流 Dashboard，验证自动刷新逻辑，无需手动刷新即可看到最新进度。
 
-### 5) 清理与迁移
-- [迁移] podcast-series-manager.tsx 的布局/样式进入会员端组件；移除对 http://localhost:8787 admin API 的硬编码
-- [修正] scripts/init-sample-data.js 不再引用撤销的 podcast_* 表；改用 audio_materials 结构
-- [校验] 所有前台请求统一指向 `/api/series` / `/api/materials`；Dashboard 链接不再 404
+### 5) 质量保障与工具链
+- [搭建] 引入 Vitest 基础测试，覆盖 queries、store、关键 hook。
+- [同步] 更新 `scripts/init-sample-data`、`scripts/upload-r2-files`，与新的表结构保持一致。
+- [验证] 定期核对 R2 对象与数据库记录数量，补齐缺失音频或字幕文件。
 
-### 骨架优先创建建议（按顺序）
-1. 创建 queries 层 + 对应 `/api/series`、`/api/materials`、`/api/progress`、`PATCH /api/user/current-series`
-2. 搭建 `/series` 与 `/series/[id]` 页面、抽离 Series 系列组件
-3. 搭建 `/training/[materialId]` 页面骨架及 AudioPlayer / SubtitlePanel 基础功能
-4. 引入并接入 Zustand store（seriesStore、trainingStore），串联页面数据流
-5. 完成遗留组件/脚本迁移与清理，确认前台不再依赖 admin 端点
+### 后续优先级建议（按顺序）
+1. 优先落地管理后台与上传链路适配，保障内容运营闭环。
+2. 随后执行数据迁移与校验，锁定单一真实数据源。
+3. 数据稳定后增强 Worker 写入链路，避免新内容再次缺字段。
+4. 最后集中资源完善训练体验与测试体系，提升会员端留存。
 
 ### 验收标准（近期）
-- 系列列表可加载、搜索、设定当前系列；API 只暴露会员可见字段
-- 训练页可播放音频、调整倍速、保存进度；退出后重新进入可恢复状态
-- Dashboard 中的系列/训练入口可用，无跨端点 404，legacy admin 组件引用清零
+- 管理端播客/材料页面全部切换到新 Worker 接口，旧接口调用为 0。
+- 数据迁移脚本在 Miniflare 与生产环境各执行一次，系列/材料/字幕记录与 R2 对象数量一致。
+- 训练页具备 AB 循环、快捷键、进度统计，Dashboard 自动同步训练数据无延迟。
+- Vitest 基础用例通过，CI 能验证核心 queries 与 store 行为。
+
+### 进行中（2025-09-25）
+- [x] 梳理管理端页面与组件，确认仍直接请求 `http://localhost:8787` 的接口清单。
+- [ ] 为 `/api/admin/podcast/*` 建立 Next.js 代理路由（统一读取 `WORKER_URL` + 透传鉴权头）。
+- [ ] 管理后台数据管理、系列管理组件改用新代理路由，移除直接访问 localhost 的 fetch。
+- [ ] 上传完成后刷新系列与材料缓存，验证会员端无需刷新即可看到新增内容。
 
 </attempt_content>

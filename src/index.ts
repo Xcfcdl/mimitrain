@@ -9,6 +9,7 @@ import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
 import { users, activationCodes, audioMaterials, categories, tags, materialTags, trainingProgress, trainingSessions, systemConfigs, dataOperationLogs, taskQueue, transcriptSegments, tables, userSessions, fileUploads, importTemplates } from './db/schema'
+import { listPodcastSeries, getPodcastSeries, createPodcastSeries, updatePodcastSeries, deletePodcastSeries, listMaterialsBySeries, createMaterial, updateMaterial, deleteMaterial } from './lib/admin-series'
 
 type Bindings = {
   DB: D1Database
@@ -899,46 +900,157 @@ app.post('/api/admin/podcast/batch-upload', authMiddleware, adminMiddleware, zVa
   }
 })
 
-  // 获取“系列”列表（使用分类 + 统计材料）
+  // 系列管理
   app.get('/api/admin/podcast/series', authMiddleware, adminMiddleware, async (c) => {
-  const db = drizzle(c.env.DB)
-  
-  try {
-    const cats = await db.select().from(categories).where(eq(categories.type, 'podcast'))
-    const results = [] as any[]
-    for (const cat of cats) {
-      const mats = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, cat.id))
-      results.push({
-        id: cat.id,
-        title: cat.name,
-        author: '',
-        language: 'ja',
-        totalEpisodes: mats.length,
-        totalDuration: mats.reduce((s, m: any) => s + (m.durationSeconds || 0), 0),
-        createdAt: cat.createdAt
-      })
+    const db = drizzle(c.env.DB)
+    try {
+      const data = await listPodcastSeries(db)
+      return c.json(data)
+    } catch (error) {
+      console.error('获取播客系列失败:', error)
+      return c.json({ error: '获取播客系列失败' }, 500)
     }
-    return c.json(results)
-  } catch (error) {
-    console.error('获取播客系列失败:', error)
-    return c.json({ error: '获取播客系列失败' }, 500)
-  }
-})
+  })
 
-  // 获取系列下的材料列表
-  app.get('/api/admin/podcast/series/:seriesId/episodes', authMiddleware, adminMiddleware, async (c) => {
-  const db = drizzle(c.env.DB)
-  
-  try {
+  app.get('/api/admin/podcast/series/:seriesId', authMiddleware, adminMiddleware, async (c) => {
+    const db = drizzle(c.env.DB)
     const seriesId = c.req.param('seriesId')
-    
-    const list = await db.select().from(audioMaterials).where(eq(audioMaterials.categoryId, seriesId))
-    return c.json(list)
-  } catch (error) {
-    console.error('获取播客集数失败:', error)
-    return c.json({ error: '获取播客集数失败' }, 500)
-  }
-})
+    try {
+      const detail = await getPodcastSeries(db, seriesId)
+      if (!detail) {
+        return c.json({ error: '系列不存在' }, 404)
+      }
+      return c.json(detail)
+    } catch (error) {
+      console.error('获取系列详情失败:', error)
+      return c.json({ error: '获取系列详情失败' }, 500)
+    }
+  })
+
+  app.post('/api/admin/podcast/series', authMiddleware, adminMiddleware, zValidator('json', z.object({
+    id: z.string().optional(),
+    name: z.string().min(1),
+    description: z.string().optional(),
+    metadata: z.any().optional(),
+  })), async (c) => {
+    const db = drizzle(c.env.DB)
+    const body = c.req.valid('json')
+    try {
+      const detail = await createPodcastSeries(db, body)
+      return c.json(detail)
+    } catch (error) {
+      console.error('创建系列失败:', error)
+      return c.json({ error: '创建系列失败' }, 500)
+    }
+  })
+
+  app.patch('/api/admin/podcast/series/:seriesId', authMiddleware, adminMiddleware, zValidator('json', z.object({
+    name: z.string().min(1),
+    description: z.string().optional(),
+    metadata: z.any().optional(),
+  })), async (c) => {
+    const db = drizzle(c.env.DB)
+    const seriesId = c.req.param('seriesId')
+    const body = c.req.valid('json')
+    try {
+      const detail = await updatePodcastSeries(db, seriesId, body)
+      return c.json(detail)
+    } catch (error) {
+      console.error('更新系列失败:', error)
+      return c.json({ error: '更新系列失败' }, 500)
+    }
+  })
+
+  app.delete('/api/admin/podcast/series/:seriesId', authMiddleware, adminMiddleware, async (c) => {
+    const db = drizzle(c.env.DB)
+    const seriesId = c.req.param('seriesId')
+    try {
+      await deletePodcastSeries(db, seriesId)
+      return c.json({ success: true })
+    } catch (error) {
+      console.error('删除系列失败:', error)
+      return c.json({ error: '删除系列失败' }, 500)
+    }
+  })
+
+  app.get('/api/admin/podcast/series/:seriesId/materials', authMiddleware, adminMiddleware, async (c) => {
+    const db = drizzle(c.env.DB)
+    const seriesId = c.req.param('seriesId')
+    try {
+      const list = await listMaterialsBySeries(db, seriesId)
+      return c.json(list)
+    } catch (error) {
+      console.error('获取系列材料失败:', error)
+      return c.json({ error: '获取系列材料失败' }, 500)
+    }
+  })
+
+  app.post('/api/admin/podcast/series/:seriesId/materials', authMiddleware, adminMiddleware, zValidator('json', z.object({
+    id: z.string().optional(),
+    title: z.string().min(1),
+    description: z.string().optional(),
+    r2ObjectKey: z.string().min(1),
+    subtitleR2Key: z.string().optional().nullable(),
+    difficulty: z.string().optional(),
+    durationSeconds: z.number().optional().nullable(),
+    status: z.string().optional(),
+    episodeNumber: z.number().optional().nullable(),
+    originalFilename: z.string().optional().nullable(),
+    metadata: z.any().optional(),
+  })), async (c) => {
+    const db = drizzle(c.env.DB)
+    const payload = c.get('jwtPayload')
+    const seriesId = c.req.param('seriesId')
+    const body = c.req.valid('json')
+    try {
+      const material = await createMaterial(db, {
+        ...body,
+        seriesId,
+        userId: payload.userId,
+      })
+      return c.json(material)
+    } catch (error) {
+      console.error('创建材料失败:', error)
+      return c.json({ error: '创建材料失败' }, 500)
+    }
+  })
+
+  app.patch('/api/admin/podcast/materials/:materialId', authMiddleware, adminMiddleware, zValidator('json', z.object({
+    title: z.string().min(1).optional(),
+    description: z.string().optional(),
+    r2ObjectKey: z.string().optional(),
+    subtitleR2Key: z.string().optional().nullable(),
+    difficulty: z.string().optional(),
+    durationSeconds: z.number().optional().nullable(),
+    status: z.string().optional(),
+    episodeNumber: z.number().optional().nullable(),
+    seriesId: z.string().optional(),
+    originalFilename: z.string().optional().nullable(),
+    metadata: z.any().optional(),
+  })), async (c) => {
+    const db = drizzle(c.env.DB)
+    const materialId = c.req.param('materialId')
+    const body = c.req.valid('json')
+    try {
+      const material = await updateMaterial(db, materialId, body)
+      return c.json(material)
+    } catch (error) {
+      console.error('更新材料失败:', error)
+      return c.json({ error: '更新材料失败' }, 500)
+    }
+  })
+
+  app.delete('/api/admin/podcast/materials/:materialId', authMiddleware, adminMiddleware, async (c) => {
+    const db = drizzle(c.env.DB)
+    const materialId = c.req.param('materialId')
+    try {
+      await deleteMaterial(db, materialId)
+      return c.json({ success: true })
+    } catch (error) {
+      console.error('删除材料失败:', error)
+      return c.json({ error: '删除材料失败' }, 500)
+    }
+  })
 
 // 批量导入处理
 app.post('/api/admin/data-management/batch-import', authMiddleware, adminMiddleware, zValidator('json', z.object({
