@@ -3,7 +3,13 @@ import { NextResponse } from 'next/server'
 export async function GET() {
   try {
     // 转发请求到 Cloudflare Worker
-    const response = await fetch('http://localhost:8787/api/auth/status', {
+    const base = (process.env.NEXT_PUBLIC_WORKER_URL || process.env.WORKER_URL || '').trim()
+    if (!base) {
+      // 环境未配置时降级为无用户，避免前端崩溃
+      return NextResponse.json({ hasUsers: false })
+    }
+    const workerUrl = base.replace(/\/+$/, '')
+    const response = await fetch(`${workerUrl}/api/auth/status`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

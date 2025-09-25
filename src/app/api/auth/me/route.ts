@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
 
-const WORKER_ORIGIN = process.env.NEXT_PUBLIC_WORKER_URL ?? 'http://localhost:8787'
+const BASE = (process.env.NEXT_PUBLIC_WORKER_URL || process.env.WORKER_URL || '').trim()
+const WORKER_ORIGIN = BASE ? BASE.replace(/\/+$/, '') : ''
 
 export async function GET(request: Request) {
   try {
+    if (!WORKER_ORIGIN) {
+      return NextResponse.json({ error: 'WORKER_UNAVAILABLE' }, { status: 503 })
+    }
     const response = await fetch(`${WORKER_ORIGIN}/api/auth/me`, {
       method: 'GET',
       headers: {

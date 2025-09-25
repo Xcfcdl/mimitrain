@@ -68,7 +68,7 @@ export default function TrainingPage() {
 
   const audioSrc = useMemo(() => {
     if (!material?.r2ObjectKey) return "";
-    const workerOrigin = process.env.NEXT_PUBLIC_WORKER_URL ?? 'http://localhost:8787';
+    const workerOrigin = process.env.NEXT_PUBLIC_WORKER_URL ?? '';
     if (/^https?:\/\//i.test(material.r2ObjectKey)) {
       return material.r2ObjectKey;
     }

@@ -89,7 +89,7 @@ export default function DataManagementPage() {
         ...(token && { 'Authorization': `Bearer ${token}` })
       }
       
-      const response = await fetch('http://localhost:8787/api/admin/stats', { headers })
+      const response = await fetch('/api/admin/stats', { headers })
       if (response.ok) {
         const stats = await response.json() as SystemStats
         setSystemStats(stats)
@@ -107,7 +107,7 @@ export default function DataManagementPage() {
         ...(token && { 'Authorization': `Bearer ${token}` })
       }
       
-      const response = await fetch('http://localhost:8787/api/admin/logs', { headers })
+      const response = await fetch('/api/admin/logs', { headers })
       if (response.ok) {
         const logs = await response.json() as OperationLog[]
         setOperationLogs(logs)

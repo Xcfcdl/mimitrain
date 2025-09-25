@@ -5,7 +5,15 @@ export async function POST(request: NextRequest) {
     const body = await request.json() as { email: string; password: string; activationCode?: string }
 
     // 转发请求到 Cloudflare Worker
-    const response = await fetch('http://localhost:8787/api/auth/login', {
+    const base = (process.env.NEXT_PUBLIC_WORKER_URL || process.env.WORKER_URL || '').trim()
+    if (!base) {
+      return NextResponse.json(
+        { error: 'WORKER_UNAVAILABLE', message: 'Worker URL is not configured' },
+        { status: 503 }
+      )
+    }
+    const workerUrl = base.replace(/\/+$/, '')
+    const response = await fetch(`${workerUrl}/api/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
