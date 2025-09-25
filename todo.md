@@ -405,6 +405,10 @@ POST /api/ratings                // 提交难度评分
 - ✅ `next.config.ts` 设置 `outputFileTracingRoot` 为仓库根目录，Next 构建不再提示多 lockfile 告警
 - ✅ `pnpm lint` 切换到 ESLint CLI（`eslint .`），并使用 flat config + `@typescript-eslint` 规则集；目前仅剩允许的 warning 待后续逐步清理
 - ✅ 新增 `GET /api/materials/[materialId]/progress` 与前端自动恢复播放进度，训练页进入即定位到上次观看时间
+- ✅ 清理会员端相关 lint 警告，将规则作用范围聚焦前台目录并消除全部 `no-unused-vars` 告警
+- ✅ `/api/auth/me` 在 Worker 服务不可用时返回 503，并支持通过 `NEXT_PUBLIC_WORKER_URL` 配置 Worker 地址
+- ✅ `/api/series`、`/api/series/[id]`、`PATCH /api/user/current-series` 遇到缺失的 `user_series_preferences` 表时自动降级：用基础数据构建响应并跳过持久化，避免会员端 500
+- ✅ 系列材料接口在历史数据库缺少 `audio_materials.episode_number` 时返回无集数但完整的材料列表，并记录提醒
 
 ---
 

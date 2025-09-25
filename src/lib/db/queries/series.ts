@@ -21,14 +21,31 @@ type SeriesMaterialRow = {
   updatedAt: string | null;
 };
 
+function isMissingPreferenceTable(error: unknown) {
+  return error instanceof Error && /no such table: user_series_preferences/i.test(error.message);
+}
+
+function isMissingColumn(error: unknown, columnName: string) {
+  return error instanceof Error && new RegExp(`no such column: .*${columnName}`, 'i').test(error.message);
+}
+
 export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
   const db = getDb();
 
-  const [preference] = await db
-    .select({ seriesId: userSeriesPreferences.seriesId })
-    .from(userSeriesPreferences)
-    .where(eq(userSeriesPreferences.userId, userId))
-    .limit(1);
+  let preference: { seriesId: string } | undefined;
+  try {
+    [preference] = await db
+      .select({ seriesId: userSeriesPreferences.seriesId })
+      .from(userSeriesPreferences)
+      .where(eq(userSeriesPreferences.userId, userId))
+      .limit(1);
+  } catch (error) {
+    if (!isMissingPreferenceTable(error)) {
+      throw error;
+    }
+    console.warn('user_series_preferences table missing; series list will omit current-series status');
+    preference = undefined;
+  }
 
   const stats = await db
     .select({
@@ -100,11 +117,20 @@ export async function getSeriesById(userId: string, seriesId: string): Promise<S
     .from(audioMaterials)
     .where(eq(audioMaterials.categoryId, seriesId));
 
-  const [preference] = await db
-    .select({ seriesId: userSeriesPreferences.seriesId })
-    .from(userSeriesPreferences)
-    .where(eq(userSeriesPreferences.userId, userId))
-    .limit(1);
+  let preference: { seriesId: string } | undefined;
+  try {
+    [preference] = await db
+      .select({ seriesId: userSeriesPreferences.seriesId })
+      .from(userSeriesPreferences)
+      .where(eq(userSeriesPreferences.userId, userId))
+      .limit(1);
+  } catch (error) {
+    if (!isMissingPreferenceTable(error)) {
+      throw error;
+    }
+    console.warn('user_series_preferences table missing; series detail will omit current-series status');
+    preference = undefined;
+  }
 
   return {
     id: seriesRow.id,
@@ -120,59 +146,109 @@ export async function getSeriesById(userId: string, seriesId: string): Promise<S
 export async function getSeriesMaterials(seriesId: string): Promise<SeriesMaterialSummary[]> {
   const db = getDb();
 
-  const rows: SeriesMaterialRow[] = await db
-    .select({
-      id: audioMaterials.id,
-      title: audioMaterials.title,
-      description: audioMaterials.description,
-      durationSeconds: audioMaterials.durationSeconds,
-      episodeNumber: audioMaterials.episodeNumber,
-      subtitleR2Key: audioMaterials.subtitleR2Key,
-      difficulty: audioMaterials.difficulty,
-      updatedAt: audioMaterials.updatedAt,
-    })
-    .from(audioMaterials)
-    .where(eq(audioMaterials.categoryId, seriesId))
-    .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
+  try {
+    const rows: SeriesMaterialRow[] = await db
+      .select({
+        id: audioMaterials.id,
+        title: audioMaterials.title,
+        description: audioMaterials.description,
+        durationSeconds: audioMaterials.durationSeconds,
+        episodeNumber: audioMaterials.episodeNumber,
+        subtitleR2Key: audioMaterials.subtitleR2Key,
+        difficulty: audioMaterials.difficulty,
+        updatedAt: audioMaterials.updatedAt,
+      })
+      .from(audioMaterials)
+      .where(eq(audioMaterials.categoryId, seriesId))
+      .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
 
-  return rows.map((row) => ({
-    id: row.id,
-    title: row.title ?? '未命名材料',
-    description: row.description ?? null,
-    durationSeconds: row.durationSeconds ?? null,
-    episodeNumber: row.episodeNumber ?? null,
-    hasTranscript: Boolean(row.subtitleR2Key),
-    difficulty: row.difficulty ?? null,
-    updatedAt: row.updatedAt ?? null,
-  } satisfies SeriesMaterialSummary));
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title ?? '未命名材料',
+      description: row.description ?? null,
+      durationSeconds: row.durationSeconds ?? null,
+      episodeNumber: row.episodeNumber ?? null,
+      hasTranscript: Boolean(row.subtitleR2Key),
+      difficulty: row.difficulty ?? null,
+      updatedAt: row.updatedAt ?? null,
+    } satisfies SeriesMaterialSummary));
+  } catch (error) {
+    if (!isMissingColumn(error, 'episode_number')) {
+      throw error;
+    }
+
+    console.warn('audio_materials.episode_number column missing; returning materials without episode info');
+    const fallbackRows = await db
+      .select({
+        id: audioMaterials.id,
+        title: audioMaterials.title,
+        description: audioMaterials.description,
+        durationSeconds: audioMaterials.durationSeconds,
+        episodeNumber: sql<number | null>`NULL`,
+        subtitleR2Key: audioMaterials.subtitleR2Key,
+        difficulty: audioMaterials.difficulty,
+        updatedAt: audioMaterials.updatedAt,
+      })
+      .from(audioMaterials)
+      .where(eq(audioMaterials.categoryId, seriesId))
+      .orderBy(audioMaterials.createdAt) as SeriesMaterialRow[];
+
+    return fallbackRows.map((row: SeriesMaterialRow) => ({
+      id: row.id,
+      title: row.title ?? '未命名材料',
+      description: row.description ?? null,
+      durationSeconds: row.durationSeconds ?? null,
+      episodeNumber: row.episodeNumber ?? null,
+      hasTranscript: Boolean(row.subtitleR2Key),
+      difficulty: row.difficulty ?? null,
+      updatedAt: row.updatedAt ?? null,
+    } satisfies SeriesMaterialSummary));
+  }
 }
 
 export async function setUserCurrentSeries(userId: string, seriesId: string) {
   const db = getDb();
 
-  await db
-    .insert(userSeriesPreferences)
-    .values({ userId, seriesId, updatedAt: new Date().toISOString() })
-    .onConflictDoUpdate({
-      target: userSeriesPreferences.userId,
-      set: {
-        seriesId,
-        updatedAt: new Date().toISOString(),
-      },
-    });
+  try {
+    await db
+      .insert(userSeriesPreferences)
+      .values({ userId, seriesId, updatedAt: new Date().toISOString() })
+      .onConflictDoUpdate({
+        target: userSeriesPreferences.userId,
+        set: {
+          seriesId,
+          updatedAt: new Date().toISOString(),
+        },
+      });
+  } catch (error) {
+    if (isMissingPreferenceTable(error)) {
+      console.warn('user_series_preferences table missing; skipping series preference persistence');
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function getUserCurrentSeries(userId: string): Promise<SeriesDetail | null> {
   const db = getDb();
-  const [preference] = await db
-    .select({ seriesId: userSeriesPreferences.seriesId })
-    .from(userSeriesPreferences)
-    .where(eq(userSeriesPreferences.userId, userId))
-    .limit(1);
 
-  if (!preference?.seriesId) {
-    return null;
+  try {
+    const [preference] = await db
+      .select({ seriesId: userSeriesPreferences.seriesId })
+      .from(userSeriesPreferences)
+      .where(eq(userSeriesPreferences.userId, userId))
+      .limit(1);
+
+    if (!preference?.seriesId) {
+      return null;
+    }
+
+    return getSeriesById(userId, preference.seriesId);
+  } catch (error) {
+    if (isMissingPreferenceTable(error)) {
+      console.warn('user_series_preferences table missing; returning null current series');
+      return null;
+    }
+    throw error;
   }
-
-  return getSeriesById(userId, preference.seriesId);
 }

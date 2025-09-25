@@ -30,7 +30,7 @@ export interface UseBoundStore<TState> {
   subscribe: StoreApi<TState>["subscribe"];
 }
 
-export function create<TState>(initializer: StateCreator<TState>): UseBoundStore<TState>; // eslint-disable-line @typescript-eslint/no-use-before-define
+export function create<TState>(initializer: StateCreator<TState>): UseBoundStore<TState>;
 export function create<TState>(initializer: StateCreator<TState>) {
   let state: TState;
   const listeners = new Set<SubscribeListener<TState>>();

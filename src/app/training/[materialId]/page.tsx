@@ -68,7 +68,13 @@ export default function TrainingPage() {
 
   const audioSrc = useMemo(() => {
     if (!material?.r2ObjectKey) return "";
-    return material.r2ObjectKey;
+    const workerOrigin = process.env.NEXT_PUBLIC_WORKER_URL ?? 'http://localhost:8787';
+    if (/^https?:\/\//i.test(material.r2ObjectKey)) {
+      return material.r2ObjectKey;
+    }
+    const origin = workerOrigin.replace(/\/+$/, '');
+    const key = material.r2ObjectKey.replace(/^\/+/, '');
+    return `${origin}/${key}`;
   }, [material?.r2ObjectKey]);
 
   if (isLoading) {
