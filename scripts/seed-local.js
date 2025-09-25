@@ -153,7 +153,8 @@ async function insertSeedData() {
     console.log('开始插入示例数据到本地SQLite数据库...');
     
     // 连接到本地SQLite数据库文件
-    const sqlite = new Database('.wrangler/state/v3/d1/miniflare-D1DatabaseObject/db.sqlite');
+    const targetPath = process.env.DEV_DB_PATH || './dev.sqlite';
+const sqlite = new Database(targetPath);
     
     // 插入用户数据
     const insertUser = sqlite.prepare(`

@@ -54,9 +54,41 @@ async function buildSeriesDetailWithoutPreference(seriesId: string): Promise<Ser
 }
 
 export async function GET(request: NextRequest, { params }: Params) {
+  const userId = getRequestUserId(request);
+  const { seriesId } = await params;
+
+  const workerUrl =
+    process.env.WORKER_URL ||
+    process.env.NEXT_PUBLIC_WORKER_URL ||
+    process.env.CLOUDFLARE_WORKER_URL;
+
+  // 优先代理到 Cloudflare Worker（D1）
+  if (workerUrl) {
+    try {
+      const base = workerUrl.replace(/\/+$/, '');
+      const res = await fetch(`${base}/api/series/${seriesId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': userId,
+        },
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        console.warn('Worker /api/series/:id 响应非 2xx：', res.status, text);
+        return NextResponse.json({ error: '获取系列详情失败' }, { status: res.status || 502 });
+      }
+
+      const data = await res.json();
+      return NextResponse.json(data);
+    } catch (error) {
+      console.warn('代理到 Worker 失败，回退到本地：', error);
+      // 继续回退到本地查询
+    }
+  }
+
   try {
-    const userId = getRequestUserId(request);
-    const { seriesId } = await params;
     const series = await getSeriesById(userId, seriesId);
 
     if (!series) {
@@ -67,7 +99,6 @@ export async function GET(request: NextRequest, { params }: Params) {
   } catch (error) {
     if (isPreferenceTableMissing(error)) {
       console.warn('user_series_preferences table missing; returning series detail without current flag');
-      const { seriesId } = await params;
       const fallback = await buildSeriesDetailWithoutPreference(seriesId);
       if (!fallback) {
         return NextResponse.json({ error: '系列不存在' }, { status: 404 });

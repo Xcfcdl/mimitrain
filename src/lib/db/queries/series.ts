@@ -29,22 +29,30 @@ function isMissingColumn(error: unknown, columnName: string) {
   return error instanceof Error && new RegExp(`no such column: .*${columnName}`, 'i').test(error.message);
 }
 
-export async function getSeriesList(userId: string): Promise<SeriesSummary[]> {
+interface GetSeriesListOptions {
+  forceBasicMode?: boolean;
+}
+
+export async function getSeriesList(userId: string, options?: GetSeriesListOptions): Promise<SeriesSummary[]> {
   const db = getDb();
 
   let preference: { seriesId: string } | undefined;
-  try {
-    [preference] = await db
-      .select({ seriesId: userSeriesPreferences.seriesId })
-      .from(userSeriesPreferences)
-      .where(eq(userSeriesPreferences.userId, userId))
-      .limit(1);
-  } catch (error) {
-    if (!isMissingPreferenceTable(error)) {
-      throw error;
+
+  // 强制基础模式跳过用户偏好查询
+  if (!options?.forceBasicMode) {
+    try {
+      [preference] = await db
+        .select({ seriesId: userSeriesPreferences.seriesId })
+        .from(userSeriesPreferences)
+        .where(eq(userSeriesPreferences.userId, userId))
+        .limit(1);
+    } catch (error) {
+      if (!isMissingPreferenceTable(error)) {
+        throw error;
+      }
+      console.warn('user_series_preferences table missing; series list will omit current-series status');
+      preference = undefined;
     }
-    console.warn('user_series_preferences table missing; series list will omit current-series status');
-    preference = undefined;
   }
 
   const stats = await db

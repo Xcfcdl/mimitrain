@@ -22,6 +22,8 @@ import { TaskQueue } from "@/components/task-queue"
 import { SuperAdminOnly } from "@/components/permission-gate"
 import { PodcastBatchUpload } from "@/components/podcast-batch-upload"
 import { PodcastSeriesManager } from "@/components/podcast-series-manager"
+import { useSeriesStore } from "@/store/seriesStore"
+import { refreshAppCache, refreshAfterUpload, getCacheRefreshHandlers } from "@/lib/cache-refresh"
 
 interface User {
   id: string
@@ -395,10 +397,48 @@ export default function AdminDashboard() {
     }
   }
 
-  const handleUploadComplete = (files: any[]) => {
-    loadOperationLogs()
-    loadSystemStats()
-    fetchData()
+  const handleUploadComplete = async (files: any[]) => {
+    try {
+      // 使用新的缓存刷新机制
+      await refreshAfterUpload('audio', { files });
+      loadOperationLogs();
+      loadSystemStats();
+      fetchData();
+    } catch (error) {
+      console.error('上传后缓存刷新失败:', error);
+      // 降级到旧的方式
+      try {
+        const { invalidateAllMaterials } = useSeriesStore.getState();
+        invalidateAllMaterials();
+      } catch (e) {
+        console.error("失效系列材料缓存失败:", e);
+      }
+    }
+  }
+
+  const handleBatchUploadComplete = async (results: { totalFiles: number; processedFiles: number }) => {
+    try {
+      console.log(`批量上传完成: 处理了 ${results.processedFiles}/${results.totalFiles} 个文件`);
+      // 使用新的缓存刷新机制
+      await refreshAfterUpload('batch', results);
+      loadOperationLogs();
+      loadSystemStats();
+      fetchData();
+    } catch (error) {
+      console.error('批量上传后缓存刷新失败:', error);
+      // 降级到旧的方式
+      try {
+        const { invalidateAllMaterials } = useSeriesStore.getState();
+        invalidateAllMaterials();
+      } catch (e) {
+        console.error("失效系列材料缓存失败:", e);
+      }
+    }
+  }
+
+  const handleBatchUploadError = (error: string) => {
+    console.error('批量上传失败:', error);
+    loadOperationLogs();
   }
 
   const handleUploadError = (error: string) => {
@@ -1430,7 +1470,10 @@ export default function AdminDashboard() {
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
-                          <PodcastBatchUpload />
+                          <PodcastBatchUpload
+                            onUploadComplete={handleBatchUploadComplete}
+                            onUploadError={handleBatchUploadError}
+                          />
                         </CardContent>
                       </Card>
                       

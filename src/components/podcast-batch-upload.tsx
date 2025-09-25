@@ -17,6 +17,11 @@ interface UploadProgress {
   error?: string
 }
 
+interface PodcastBatchUploadProps {
+  onUploadComplete?: (results: { totalFiles: number; processedFiles: number }) => void
+  onUploadError?: (error: string) => void
+}
+
 type BatchUploadResponse = {
   totalFiles?: number
   processedFiles?: number
@@ -29,7 +34,7 @@ function isBatchUploadResponse(data: unknown): data is BatchUploadResponse {
   return okNumber(d.totalFiles) && okNumber(d.processedFiles)
 }
 
-export function PodcastBatchUpload() {
+export function PodcastBatchUpload({ onUploadComplete, onUploadError }: PodcastBatchUploadProps) {
   const [directoryPath, setDirectoryPath] = useState("")
   const [seriesTitle, setSeriesTitle] = useState("")
   const [seriesAuthor, setSeriesAuthor] = useState("")
@@ -76,9 +81,22 @@ export function PodcastBatchUpload() {
           completed: json.processedFiles ?? 0,
           status: 'completed'
         })
+
+        // 通知上传完成
+        if (onUploadComplete) {
+          onUploadComplete({
+            totalFiles: json.totalFiles ?? 0,
+            processedFiles: json.processedFiles ?? 0
+          })
+        }
     } catch (error) {
       console.error('Upload failed:', error)
       setProgress(prev => ({ ...prev, status: 'error' }))
+
+      // 通知上传错误
+      if (onUploadError && error instanceof Error) {
+        onUploadError(error.message)
+      }
     }
   }
 

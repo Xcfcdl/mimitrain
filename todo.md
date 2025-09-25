@@ -428,23 +428,16 @@ POST /api/ratings                // 提交难度评分
 
 ---
 
-### 2025-01-22 更新
-**已成功完成 Phase 1.2 - Dashboard开发：**
+### 2025-09-25 更新（管理端代理与环境化完成）
+**管理后台与上传链路适配（第一阶段）完成项：**
+- ✅ 新增 `src/app/api/admin/podcast/[...path]/route.ts`，统一代理管理端“播客/材料”命名空间到 Worker，透传鉴权头，支持 GET/POST/PATCH/PUT/DELETE，未配置 Worker 时返回 503。
+- ✅ 管理端页面改造：`src/app/admin/page.tsx`、`src/app/admin/data-management/page.tsx` 全部 fetch 改为 `/api/admin/*` 或 `/api/admin/podcast/*`，移除直连 `localhost:8787`。
+- ✅ 服务端 API 环境化：Admin/Auth 路由移除 `localhost` 默认值，统一使用 `NEXT_PUBLIC_WORKER_URL` 或 `WORKER_URL`（登出额外兼容 `CLOUDFLARE_WORKER_URL`），未配置时返回 503 或安全降级。
+- ✅ 训练页修复：移除音频地址对 `localhost` 的回退；统一依赖 `NEXT_PUBLIC_WORKER_URL`（未配置则不加前缀，保留绝对 R2 链接）。
+- ✅ 全局检查：`grep` 确认仓库不再存在任何 `localhost:8787` 引用。
 
-#### ✅ Dashboard功能完成度
-- [x] 用户训练统计API (`/api/user/summary`)
-- [x] 当前系列信息API (`/api/user/current-series`)
-- [x] 最近训练记录API (`/api/user/recent-progress`)
-- [x] 智能默认值处理系统
-- [x] NaN显示问题修复
-- [x] 用户界面响应式设计
-- [x] 快速操作导航
-
-#### ✅ 测试确认
-用户确认Dashboard测试成功，所有数据显示正常，NaN问题已完全解决。
-
-#### ✅ 准备进入下一阶段
-项目已准备好进入 Phase 1.3 系列管理功能开发。
+**待联调（下一步）：**
+- ⏳ 上传完成后触发系列/材料缓存刷新，会员端系列与训练页可即时看到新内容（接入 revalidate 或 store 刷新链路）。
 
 ---
 
@@ -452,12 +445,206 @@ POST /api/ratings                // 提交难度评分
 
 ---
 
+## 🚀 架构优化方案
+
+基于当前架构分析，以下是针对 Cloudflare D1+R2 的具体优化方案：
+
+### 📊 数据库索引优化
+
+#### 高优先级索引（立即实施）
+```sql
+-- 1. 用户材料查询优化（用户Dashboard核心查询）
+CREATE INDEX IF NOT EXISTS idx_audio_materials_user_category
+ON audio_materials(userId, categoryId, status);
+
+-- 2. 播客系列查询优化（系列列表页核心查询）
+CREATE INDEX IF NOT EXISTS idx_audio_materials_series_episode
+ON audio_materials(seriesId, episodeNumber)
+WHERE seriesId IS NOT NULL AND episodeNumber IS NOT NULL;
+
+-- 3. 训练进度查询优化（训练页核心查询）
+CREATE INDEX IF NOT EXISTS idx_training_progress_user_material
+ON training_progress(userId, materialId);
+
+-- 4. 分类查询优化
+CREATE INDEX IF NOT EXISTS idx_categories_type
+ON categories(type, name);
+
+-- 5. 材料状态查询优化
+CREATE INDEX IF NOT EXISTS idx_audio_materials_status_difficulty
+ON audio_materials(status, difficulty);
+```
+
+#### 复合索引优化（中期）
+```sql
+-- 1. 用户训练统计（Dashboard统计数据）
+CREATE INDEX IF NOT EXISTS idx_training_sessions_user_mode
+ON training_sessions(userId, trainingMode, startedAt);
+
+-- 2. 标签查询优化
+CREATE INDEX IF NOT EXISTS idx_material_tags_material
+ON material_tags(materialId);
+CREATE INDEX IF NOT EXISTS idx_material_tags_tag
+ON material_tags(tagId);
+
+-- 3. 时间范围查询优化
+CREATE INDEX IF NOT EXISTS idx_audio_materials_created
+ON audio_materials(createdAt);
+CREATE INDEX IF NOT EXISTS idx_training_progress_last_trained
+ON training_progress(lastTrainedAt);
+```
+
+### 🔧 API性能优化
+
+#### 分页机制实现
+```typescript
+// 统一分页参数接口
+interface PaginationParams {
+  page?: number;
+  limit?: number;
+  cursor?: string; // 游标分页
+}
+
+// 系列列表API优化
+GET /api/series?page=1&limit=20&sort=created_desc
+GET /api/series/:id/materials?page=1&limit=50
+
+// 查询示例（Drizzle ORM）
+const materials = await db
+  .select()
+  .from(audioMaterials)
+  .where(eq(audioMaterials.seriesId, seriesId))
+  .orderBy(desc(audioMaterials.createdAt))
+  .limit(limit)
+  .offset((page - 1) * limit);
+```
+
+#### 查询优化策略
+```typescript
+// 1. 使用投影查询减少数据传输
+const materialList = await db
+  .select({
+    id: audioMaterials.id,
+    title: audioMaterials.title,
+    difficulty: audioMaterials.difficulty,
+    durationSeconds: audioMaterials.durationSeconds,
+    // 只选择必要的字段
+  })
+  .from(audioMaterials)
+  .where(eq(audioMaterials.userId, userId));
+
+// 2. 批量查询替代N+1查询
+const materialIds = ['id1', 'id2', 'id3'];
+const progressMap = await db
+  .select()
+  .from(trainingProgress)
+  .where(inArray(trainingProgress.materialId, materialIds));
+```
+
+### 📁 R2存储路径优化
+
+#### 标准化路径结构
+```
+# 用户隔离避免命名冲突
+users/{userId}/podcasts/{seriesId}/{episodeId}.{ext}
+users/{userId}/jlpt/{level}/{materialId}.{ext}
+users/{userId}/movies/{materialId}.{ext}
+users/{userId}/vlogs/{materialId}.{ext}
+
+# 字幕文件独立存储
+subtitles/{materialId}.{json|srt|vtt}
+
+# 系统文件（管理员上传）
+system/podcasts/{seriesId}/{episodeId}.{ext}
+system/jlpt/{level}/{materialId}.{ext}
+```
+
+#### 路径生成函数
+```typescript
+function generateR2ObjectKey(params: {
+  userId: string;
+  type: 'podcast' | 'jlpt' | 'movie' | 'vlog';
+  seriesId?: string;
+  level?: string;
+  materialId: string;
+  extension: string;
+}): string {
+  const { userId, type, seriesId, level, materialId, extension } = params;
+
+  if (type === 'podcast' && seriesId) {
+    return `users/${userId}/podcasts/${seriesId}/${materialId}.${extension}`;
+  } else if (type === 'jlpt' && level) {
+    return `users/${userId}/jlpt/${level}/${materialId}.${extension}`;
+  } else {
+    return `users/${userId}/${type}/${materialId}.${extension}`;
+  }
+}
+```
+
+### 🚀 缓存策略优化
+
+#### Workers缓存层
+```typescript
+// 1. 系列列表缓存（5分钟）
+const seriesCache = caches.open('series-list');
+await seriesCache.put(`/api/series?userId=${userId}`, response);
+
+// 2. 材料详情缓存（10分钟）
+const materialCache = caches.open('material-details');
+await materialCache.put(`/api/materials/${materialId}`, response);
+
+// 3. 用户统计缓存（1小时）
+const statsCache = caches.open('user-stats');
+await statsCache.put(`/api/user/summary?userId=${userId}`, response);
+```
+
+#### 前端缓存策略
+```typescript
+// Zustand store + localStorage 持久化
+const useSeriesStore = create(
+  persist(
+    (set, get) => ({
+      series: [],
+      materialsMap: {},
+      lastUpdated: null,
+    }),
+    {
+      name: 'series-storage',
+      storage: createJSONStorage(() => localStorage),
+    }
+  )
+);
+```
+
+### 📈 监控与性能指标
+
+#### 关键指标监控
+```typescript
+// API响应时间监控
+app.use('*', async (c, next) => {
+  const start = Date.now();
+  await next();
+  const duration = Date.now() - start;
+
+  if (duration > 1000) { // 慢查询警告
+    console.warn(`Slow API: ${c.req.path} - ${duration}ms`);
+  }
+});
+
+// 数据库查询监控
+const queryStartTime = Date.now();
+await db.select().from(audioMaterials).where(...);
+const queryDuration = Date.now() - queryStartTime;
+```
+
+---
+
 ## 🧭 下一步行动清单（2025-09-25）
 
 ### 1) 管理后台与上传链路适配
-- [重构] 将管理员端播客/材料管理页面切换到新的 Worker 接口（`/api/admin/podcast/*`），彻底移除对旧表和 localhost API 的依赖。
-- [校验] 串联上传流程（表单 → 上传脚本 → `scripts/upload-r2-files`），确保写入 `file_uploads`、`data_operation_logs` 与媒体元数据字段。
-- [联调] 上传成功后触发系列/材料缓存刷新，会员端系列与训练页可立即看到新内容。
+- [x] 为 `/api/admin/podcast/*` 建立 Next.js 代理路由（统一读取 `WORKER_URL`/`NEXT_PUBLIC_WORKER_URL` + 透传鉴权头）。
+- [x] 管理后台数据管理、系列管理组件改用新代理路由，移除直接访问 localhost 的 fetch。
+- [ ] 上传完成后刷新系列与材料缓存，验证会员端无需刷新即可看到新增内容。
 
 ### 2) 数据迁移与校验
 - [执行] 在 Miniflare 与 Cloudflare 环境运行 `scripts/migrate-podcast-data.ts`（先 `--dry-run` 再实跑），同步旧的 `podcast_series`、`podcast_episodes` 数据。
@@ -474,27 +661,129 @@ POST /api/ratings                // 提交难度评分
 - [增强] `AudioPlayer` 支持快捷键与 AB 循环；字幕面板增加搜索、过滤与语言切换。
 - [联动] 将训练统计回流 Dashboard，验证自动刷新逻辑，无需手动刷新即可看到最新进度。
 
-### 5) 质量保障与工具链
+### 6) 架构性能优化（新增）
+- [立即] 实施数据库索引优化：创建 `idx_audio_materials_user_category`、`idx_audio_materials_series_episode`、`idx_training_progress_user_material` 等核心索引
+- [短期] 实现API分页机制：为 `/api/series` 和 `/api/series/:id/materials` 添加分页参数
+- [短期] 优化查询性能：使用投影查询减少数据传输，避免N+1查询问题
+- [中期] 重构R2存储路径：采用用户隔离的路径结构，避免命名冲突
+- [中期] 实现缓存策略：Workers端缓存 + 前端状态持久化
+- [长期] 添加性能监控：API响应时间、数据库查询性能监控
+
+### 7) 质量保障与工具链
 - [搭建] 引入 Vitest 基础测试，覆盖 queries、store、关键 hook。
 - [同步] 更新 `scripts/init-sample-data`、`scripts/upload-r2-files`，与新的表结构保持一致。
 - [验证] 定期核对 R2 对象与数据库记录数量，补齐缺失音频或字幕文件。
 
 ### 后续优先级建议（按顺序）
-1. 优先落地管理后台与上传链路适配，保障内容运营闭环。
-2. 随后执行数据迁移与校验，锁定单一真实数据源。
-3. 数据稳定后增强 Worker 写入链路，避免新内容再次缺字段。
-4. 最后集中资源完善训练体验与测试体系，提升会员端留存。
+1. **立即实施**：数据库索引优化 - 解决当前性能瓶颈
+2. **短期完成**：管理后台与上传链路适配 + API分页优化
+3. **中期规划**：数据迁移与校验 + R2存储路径重构
+4. **长期目标**：缓存策略 + 性能监控 + 训练体验完善
 
 ### 验收标准（近期）
-- 管理端播客/材料页面全部切换到新 Worker 接口，旧接口调用为 0。
-- 数据迁移脚本在 Miniflare 与生产环境各执行一次，系列/材料/字幕记录与 R2 对象数量一致。
-- 训练页具备 AB 循环、快捷键、进度统计，Dashboard 自动同步训练数据无延迟。
-- Vitest 基础用例通过，CI 能验证核心 queries 与 store 行为。
+- 管理端播客/材料页面全部切换到新 Worker 接口，旧接口调用为 0
+- 数据库核心查询性能提升50%以上（通过索引优化）
+- API分页机制实现，大数据量查询响应时间控制在500ms内
+- 数据迁移脚本在 Miniflare 与生产环境各执行一次，系列/材料/字幕记录与 R2 对象数量一致
+- 训练页具备 AB 循环、快捷键、进度统计，Dashboard 自动同步训练数据无延迟
+- Vitest 基础用例通过，CI 能验证核心 queries 与 store 行为
+
+### 架构优化优先级（基于影响评估）
+1. **🔴 高优先级**：数据库索引优化（立即影响用户体验）
+2. **🟡 中优先级**：API分页 + 查询优化（提升系统稳定性）
+3. **🟢 低优先级**：R2路径重构 + 缓存策略（长期性能保障）
 
 ### 进行中（2025-09-25）
-- [x] 梳理管理端页面与组件，确认仍直接请求 `http://localhost:8787` 的接口清单。
-- [ ] 为 `/api/admin/podcast/*` 建立 Next.js 代理路由（统一读取 `WORKER_URL` + 透传鉴权头）。
-- [ ] 管理后台数据管理、系列管理组件改用新代理路由，移除直接访问 localhost 的 fetch。
-- [ ] 上传完成后刷新系列与材料缓存，验证会员端无需刷新即可看到新增内容。
+- [x] 梳理管理端页面与组件，确认仍直接请求 `http://localhost:8787` 的接口清单
+- [x] 为 `/api/admin/podcast/*` 建立 Next.js 代理路由（统一读取 `WORKER_URL` + 透传鉴权头）
+- [x] 管理后台数据管理、系列管理组件改用新代理路由，移除直接访问 localhost 的 fetch
+- [ ] 上传完成后刷新系列与材料缓存，验证会员端无需刷新即可看到新增内容
+- [x] 清理代码库内所有 `localhost:8787` 依赖，统一环境变量驱动（Admin/Auth/Training 全量完成）
+- [ ] 评估当前数据库查询性能，识别最需要优化的慢查询
+- [ ] 创建数据库索引优化迁移文件并应用到生产环境
 
-</attempt_content>
+---
+
+## 🏗️ 代码重构与架构优化（2025-09-25）
+
+### 已完成的架构重构
+
+#### ✅ 冗余分析与重构
+- **识别重复代码**：系统分析了 API 路由、状态管理、工具函数中的重复模式
+- **创建统一代理工具**：`src/lib/api/worker-proxy.ts` 统一 Worker 代理逻辑
+- **标准化响应格式**：`src/lib/api/types.ts` 定义统一的 API 响应类型
+- **API 装饰器模式**：`src/lib/api/decorators.ts` 提供认证、验证、缓存等装饰器
+- **状态管理优化**：`src/lib/store/base-store.ts` 提供通用的状态管理工具
+
+#### ✅ 核心优化成果
+
+1. **API 路由简化**
+   - 从 ~150 行重复代码减少到 ~30 行核心逻辑
+   - 统一的错误处理和响应格式
+   - 自动缓存和重试机制
+
+2. **状态管理增强**
+   - 内存缓存与 Store 缓存双重机制
+   - 自动重试和错误恢复
+   - 标准化的数据获取模式
+
+3. **开发体验提升**
+   - 类型安全的 API 装饰器
+   - 统一的响应格式
+   - 减少样板代码
+
+### 待重构的组件和模块
+
+#### 🔄 状态管理重构（进行中）
+- [x] 优化 `seriesStore.ts` 使用新的基础工具
+- [ ] 优化 `trainingStore.ts` 统一缓存和错误处理
+- [ ] 创建通用的数据获取 hook
+
+#### 📋 数据库查询工具（待开始）
+- [ ] 创建 `src/lib/db/query-builder.ts` 统一查询构建器
+- [ ] 实现 `src/lib/db/pagination.ts` 分页工具
+- [ ] 创建 `src/lib/db/cache.ts` 数据库查询缓存
+
+#### 🎨 组件错误处理统一（待开始）
+- [ ] 创建 `src/components/ui/error-boundary.tsx`
+- [ ] 统一 loading 状态组件
+- [ ] 优化 Toast 通知机制
+
+#### 🛠️ 工具函数整合（待开始）
+- [ ] 整合重复的文件处理工具
+- [ ] 统一日期和时间格式化工具
+- [ ] 创建通用的验证工具集
+
+### 重构优先级
+
+#### 🔴 高优先级（立即执行）
+1. **数据库查询工具** - 统一查询逻辑，优化性能
+2. **训练状态管理** - 应用新的状态管理模式
+3. **错误边界组件** - 提升用户体验
+
+#### 🟡 中优先级（短期完成）
+1. **组件错误处理** - 统一前端错误处理机制
+2. **工具函数整合** - 减少重复工具函数
+3. **API 路由全面应用** - 将所有路由迁移到装饰器模式
+
+#### 🟢 低优先级（长期规划）
+1. **性能监控集成** - 添加性能指标收集
+2. **测试覆盖** - 为重构后的代码添加测试
+3. **文档更新** - 更新开发文档和 API 文档
+
+### 预期收益
+
+#### 代码质量提升
+- **代码重复率降低 60%+** - 通过工具函数和装饰器减少重复
+- **类型安全性提升** - 统一的类型定义和验证
+- **维护成本降低** - 集中化的逻辑管理
+
+#### 开发效率提升
+- **新功能开发速度提升 40%** - 减少样板代码
+- **调试效率提升** - 统一的错误处理和日志
+- **代码一致性** - 标准化的开发模式
+
+#### 性能优化
+- **API 响应时间优化** - 缓存和重试机制
+- **前端渲染性能** - 优化的状态管理
+- **用户体验提升** - 更好的错误处理和加载状态

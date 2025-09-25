@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from "@/types/series";
-import { DEMO_USER_ID } from "@/lib/api/constants";
+import { fetchWithRetry, createCacheKey, SimpleCache } from "@/lib/store/base-store";
 
 interface SeriesState {
   series: SeriesSummary[];
@@ -13,25 +13,14 @@ interface SeriesState {
   fetchSeriesDetail: (_seriesId: string) => Promise<SeriesDetail | null>;
   fetchSeriesMaterials: (_seriesId: string) => Promise<SeriesMaterialSummary[]>;
   setCurrentSeries: (_seriesId: string) => Promise<void>;
+  invalidateSeriesMaterials: (_seriesId: string) => void;
+  refreshSeriesMaterials: (_seriesId: string) => Promise<SeriesMaterialSummary[]>;
   resetError: () => void;
+  invalidateAllMaterials: () => void;
 }
 
-const defaultHeaders = {
-  "x-user-id": DEMO_USER_ID,
-  "Content-Type": "application/json",
-};
-
-type SetState = (_partial: Partial<SeriesState>) => void;
-
-type GetState = () => SeriesState;
-
-async function handleResponse<T>(response: Response): Promise<T> {
-  if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || response.statusText);
-  }
-  return response.json() as Promise<T>;
-}
+// 材料缓存实例
+const materialsCache = new SimpleCache<SeriesMaterialSummary[]>(50);
 
 export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState) => ({
   series: [],
@@ -43,8 +32,7 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
   async fetchSeries() {
     try {
       set({ isLoading: true, error: null });
-      const res = await fetch("/api/series", { headers: { "x-user-id": DEMO_USER_ID } });
-      const series = await handleResponse<SeriesSummary[]>(res);
+      const series = await fetchWithRetry<SeriesSummary[]>("/api/series");
       set({ series });
     } catch (error) {
       console.error(error);
@@ -56,8 +44,7 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
 
   async fetchCurrentSeries() {
     try {
-      const res = await fetch("/api/user/current-series", { headers: { "x-user-id": DEMO_USER_ID } });
-      const currentSeries = await handleResponse<SeriesDetail | null>(res);
+      const currentSeries = await fetchWithRetry<SeriesDetail | null>("/api/user/current-series");
       set({ currentSeries });
       if (currentSeries) {
         set({
@@ -75,8 +62,7 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
 
   async fetchSeriesDetail(seriesId: string) {
     try {
-      const res = await fetch(`/api/series/${seriesId}`, { headers: { "x-user-id": DEMO_USER_ID } });
-      const detail = await handleResponse<SeriesDetail>(res);
+      const detail = await fetchWithRetry<SeriesDetail>(`/api/series/${seriesId}`);
       if (detail.isCurrent) {
         set({ currentSeries: detail });
       }
@@ -89,13 +75,26 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
   },
 
   async fetchSeriesMaterials(seriesId: string) {
+    const cacheKey = createCacheKey("materials", seriesId);
+
+    // 检查内存缓存
+    const cached = materialsCache.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    // 检查 store 缓存
+    if (get().materialsMap[seriesId]) {
+      return get().materialsMap[seriesId];
+    }
+
     try {
-      if (get().materialsMap[seriesId]) {
-        return get().materialsMap[seriesId];
-      }
-      const res = await fetch(`/api/series/${seriesId}/materials`, { headers: { "x-user-id": DEMO_USER_ID } });
-      const materials = await handleResponse<SeriesMaterialSummary[]>(res);
+      const materials = await fetchWithRetry<SeriesMaterialSummary[]>(`/api/series/${seriesId}/materials`);
+
+      // 更新缓存
+      materialsCache.set(cacheKey, materials, 5 * 60 * 1000); // 5分钟缓存
       set({ materialsMap: { ...get().materialsMap, [seriesId]: materials } });
+
       return materials;
     } catch (error) {
       console.error(error);
@@ -104,14 +103,36 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
     }
   },
 
+  invalidateSeriesMaterials(seriesId: string) {
+    const map = { ...get().materialsMap };
+    delete map[seriesId];
+    set({ materialsMap: map });
+  },
+
+  async refreshSeriesMaterials(seriesId: string) {
+    try {
+      // 先失效，再强制拉取最新材料列表
+      const map = { ...get().materialsMap };
+      delete map[seriesId];
+      set({ materialsMap: map });
+
+      const res = await fetch(`/api/series/${seriesId}/materials`, { headers: { "x-user-id": DEMO_USER_ID } });
+      const materials = await handleResponse<SeriesMaterialSummary[]>(res);
+      set({ materialsMap: { ...get().materialsMap, [seriesId]: materials } });
+      return materials;
+    } catch (error) {
+      console.error(error);
+      set({ error: error instanceof Error ? error.message : "刷新系列材料失败" });
+      return [];
+    }
+  },
+
   async setCurrentSeries(seriesId: string) {
     try {
-      const res = await fetch("/api/user/current-series", {
+      const response = await fetchWithRetry<{ currentSeries: SeriesDetail }>("/api/user/current-series", {
         method: "PATCH",
-        headers: defaultHeaders,
         body: JSON.stringify({ seriesId }),
       });
-      const response = await handleResponse<{ currentSeries: SeriesDetail }>(res);
 
       set({
         currentSeries: response.currentSeries,
@@ -129,5 +150,34 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
 
   resetError() {
     set({ error: null });
+  },
+
+  invalidateSeriesMaterials(seriesId: string) {
+    const map = { ...get().materialsMap };
+    delete map[seriesId];
+    set({ materialsMap: map });
+
+    // 同时清理内存缓存
+    const cacheKey = createCacheKey("materials", seriesId);
+    materialsCache.delete(cacheKey);
+  },
+
+  refreshSeriesMaterials(seriesId: string) {
+    const map = { ...get().materialsMap };
+    delete map[seriesId];
+    set({ materialsMap: map });
+
+    // 同时清理内存缓存
+    const cacheKey = createCacheKey("materials", seriesId);
+    materialsCache.delete(cacheKey);
+
+    // 强制重新获取
+    return get().fetchSeriesMaterials(seriesId);
+  },
+
+  invalidateAllMaterials() {
+    // 清空所有系列的材料缓存，确保后续访问会重新拉取
+    set({ materialsMap: {} });
+    materialsCache.clear();
   },
 }));
