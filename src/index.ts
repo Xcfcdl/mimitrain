@@ -33,14 +33,14 @@ app.use('*', cors({
 // Auth middleware with session validation
 const authMiddleware = async (c: any, next: any) => {
   const token = c.req.header('authorization')?.replace('Bearer ', '')
-  
+
   if (!token) {
     return c.json({ error: 'No token provided' }, 401)
   }
 
   try {
     const db = drizzle(c.env.DB)
-    
+
     // Check if session exists
     const session = await db.select().from(userSessions)
       .where(eq(userSessions.token, token))

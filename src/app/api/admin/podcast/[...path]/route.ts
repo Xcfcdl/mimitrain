@@ -13,8 +13,8 @@ function getWorkerUrl(): string | null {
 
 function buildTargetUrl(workerBase: string, segments: string[]): string {
   const joined = segments.filter(Boolean).join('/');
-  // Admin podcast namespace on worker side
-  const path = `/api/admin/podcast/${joined}`;
+  // Remove 'podcast' segment and route to actual worker endpoints
+  const path = `/api/admin/${joined}`;
   return `${workerBase}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
