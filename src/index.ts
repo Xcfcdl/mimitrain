@@ -23,9 +23,19 @@ type Variables = {
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
 
+// Basic health check route (no middleware)
+app.get('/', (c) => {
+  return c.json({
+    status: 'ok',
+    message: 'Mimi-Train API is running',
+    environment: c.env.ENVIRONMENT || 'unknown',
+    timestamp: new Date().toISOString()
+  })
+})
+
 // CORS middleware
 app.use('*', cors({
-  origin: ['http://localhost:3000', 'https://your-domain.com'],
+  origin: ['http://localhost:3000', 'http://localhost:3001', 'https://localhost:3001'],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowHeaders: ['Content-Type', 'Authorization'],
 }))
