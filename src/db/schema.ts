@@ -49,8 +49,8 @@ export const audioMaterials = sqliteTable('audio_materials', {
   categoryId: text('category_id').notNull().references(() => categories.id),
   title: text('title').notNull(),
   description: text('description'),
-  r2ObjectKey: text('r2_object_key').notNull(),
-  subtitleR2Key: text('subtitle_r2_key'),
+  r2ObjectKey: text('r2ObjectKey').notNull(),
+  subtitleR2Key: text('subtitleR2Key'),
   difficulty: text('difficulty').notNull(), // 'beginner' | 'intermediate' | 'advanced'
   durationSeconds: integer('duration_seconds'),
   status: text('status').default('processing'), // 'processing' | 'ready' | 'error'
@@ -125,7 +125,7 @@ export const fileUploads = sqliteTable('file_uploads', {
   fileSize: integer('file_size').notNull(),
   fileType: text('file_type').notNull(), // 'audio' | 'subtitle' | 'document'
   mimeType: text('mime_type').notNull(),
-  r2ObjectKey: text('r2_object_key').notNull(),
+  r2ObjectKey: text('r2ObjectKey').notNull(),
   status: text('status').notNull().default('uploading'), // 'uploading' | 'completed' | 'failed'
   errorMessage: text('error_message'),
   metadata: text('metadata'), // JSON string for additional info

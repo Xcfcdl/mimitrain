@@ -255,10 +255,11 @@ POST /api/ratings                // 提交难度评分
 - [x] 系列列表页面 (`/series`)
 - [x] 系列详情页面 (`/series/:id`)
 - [x] 训练页面 (`/training/:id`)
+- [x] 账户设置页面 (`/account`)
 - [ ] 统计页面 (`/stats`)
 
 ### API开发
-- [x] 用户相关API (3个端点已实现: summary, current-series, recent-progress)
+- [x] 用户相关API (6个端点已实现: summary, current-series, recent-progress, profile, stats, settings)
 - [x] 系列相关API (4个端点)
 - [x] 训练相关API - 材料读取 & 进度保存（已实现：GET detail/transcript/progress, PATCH progress）
 - [ ] 训练相关API - 会话与反馈（待实现：POST /api/sessions, POST /api/notes, POST /api/ratings）
@@ -274,6 +275,10 @@ POST /api/ratings                // 提交难度评分
 - [x] 倍速播放
 - [ ] 快捷键支持
 - [ ] 离线模式
+- [x] 用户账户管理
+- [x] 学习偏好设置
+- [x] 通知系统
+- [x] 隐私控制
 - [ ] 数据统计可视化
 
 ---
@@ -353,6 +358,66 @@ POST /api/ratings                // 提交难度评分
 
 ## 📝 开发日志
 
+### 2025-09-27 更新
+**会员账号系统与账户页面开发完成：**
+
+#### ✅ 会员账号页面设计
+- **创建了完整的会员账户管理系统** (`/account`)
+- **用户类型定义** (`src/types/user.ts`)：
+  - `UserProfile` - 用户基本信息
+  - `UserStats` - 用户使用统计
+  - `AccountSettings` - 账户设置配置
+- **账户页面功能** (`src/app/account/page.tsx`)：
+  - 个人资料管理（邮箱、角色、注册时间）
+  - 学习偏好设置（默认难度、播放速度、自动播放等）
+  - 通知设置（邮件通知、训练提醒、进度更新）
+  - 隐私设置（资料可见性、进度分享、数据收集）
+  - 使用统计展示（训练时长、完成材料、存储使用情况）
+
+#### ✅ 账户相关API开发
+- **用户资料API** (`/api/user/profile`) - 获取用户基本信息
+- **用户统计API** (`/api/user/stats`) - 获取使用统计和存储情况
+- **用户设置API** (`/api/user/settings`) - 获取和更新用户偏好设置
+- **数据验证** - 使用Zod进行参数验证，确保数据安全性
+- **元数据存储** - 用户设置存储在用户表的metadata字段中，支持JSON格式
+
+#### ✅ 界面特性
+- **响应式设计** - 适配桌面和移动端
+- **实时保存** - 设置更改后立即保存到服务器
+- **数据可视化** - 存储使用情况进度条展示
+- **分标签组织** - 个人资料、学习偏好、通知设置、隐私设置分离
+- **权限控制** - 根据用户角色显示不同的管理选项
+
+#### 🔧 技术实现要点
+- **类型安全** - 完整的TypeScript类型定义
+- **数据持久化** - 用户设置自动保存到数据库
+- **错误处理** - 完善的错误处理和用户反馈
+- **默认值策略** - 为新用户提供合理的默认设置
+- **存储限制** - 实现存储空间使用情况监控
+
+---
+
+### 2025-09-26 更新
+**架构优化与错误修复完成：**
+
+#### ✅ 统一架构简化
+- **统一数据管理** - 创建 `src/lib/db/queries/materials.ts` 合并系列和材料查询逻辑
+- **API路由优化** - 简化 `/api/series` 路由，移除不必要的代理模式
+- **字段命名统一** - 修复数据库字段命名不一致问题（snake_case → camelCase）
+- **上传系统重构** - 创建统一的单文件和批量上传接口
+
+#### ✅ 运行时错误修复
+- **SeriesList组件修复** - 解决 `filteredSeries.map is not a function` 错误
+- **分页响应处理** - 更新series store以正确处理分页API响应格式
+- **类型安全增强** - 改进API响应类型的类型定义和验证
+
+#### ✅ 开发体验优化
+- **开发环境支持** - 增强本地数据库开发支持
+- **错误处理改进** - 统一API错误处理和用户反馈机制
+- **文档更新** - 更新CLAUDE.md反映新的架构变化
+
+---
+
 ### 2025-01-22 更新
 **已完成 Phase 1.1 和 Phase 1.2：**
 
@@ -430,7 +495,7 @@ POST /api/ratings                // 提交难度评分
 
 ### 2025-09-25 更新（管理端代理与环境化完成）
 **管理后台与上传链路适配（第一阶段）完成项：**
-- ✅ 新增 `src/app/api/admin/podcast/[...path]/route.ts`，统一代理管理端“播客/材料”命名空间到 Worker，透传鉴权头，支持 GET/POST/PATCH/PUT/DELETE，未配置 Worker 时返回 503。
+- ✅ 新增 `src/app/api/admin/podcast/[...path]/route.ts`，统一代理管理端"播客/材料"命名空间到 Worker，透传鉴权头，支持 GET/POST/PATCH/PUT/DELETE，未配置 Worker 时返回 503。
 - ✅ 管理端页面改造：`src/app/admin/page.tsx`、`src/app/admin/data-management/page.tsx` 全部 fetch 改为 `/api/admin/*` 或 `/api/admin/podcast/*`，移除直连 `localhost:8787`。
 - ✅ 服务端 API 环境化：Admin/Auth 路由移除 `localhost` 默认值，统一使用 `NEXT_PUBLIC_WORKER_URL` 或 `WORKER_URL`（登出额外兼容 `CLOUDFLARE_WORKER_URL`），未配置时返回 503 或安全降级。
 - ✅ 训练页修复：移除音频地址对 `localhost` 的回退；统一依赖 `NEXT_PUBLIC_WORKER_URL`（未配置则不加前缀，保留绝对 R2 链接）。
@@ -441,7 +506,7 @@ POST /api/ratings                // 提交难度评分
 
 ---
 
-*最后更新：2025-09-25*
+*最后更新：2025-09-27*
 
 ---
 
@@ -645,6 +710,7 @@ const queryDuration = Date.now() - queryStartTime;
 - [x] 为 `/api/admin/podcast/*` 建立 Next.js 代理路由（统一读取 `WORKER_URL`/`NEXT_PUBLIC_WORKER_URL` + 透传鉴权头）。
 - [x] 管理后台数据管理、系列管理组件改用新代理路由，移除直接访问 localhost 的 fetch。
 - [ ] 上传完成后刷新系列与材料缓存，验证会员端无需刷新即可看到新增内容。
+
 
 ### 2) 数据迁移与校验
 - [执行] 在 Miniflare 与 Cloudflare 环境运行 `scripts/migrate-podcast-data.ts`（先 `--dry-run` 再实跑），同步旧的 `podcast_series`、`podcast_episodes` 数据。

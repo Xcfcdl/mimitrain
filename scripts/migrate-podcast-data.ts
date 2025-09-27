@@ -232,10 +232,10 @@ function main() {
 
     const podcastSeries: PodcastSeriesRow[] = db.prepare(
       `SELECT * FROM podcast_series`
-    ).all();
+    ).all() as PodcastSeriesRow[];
     const podcastEpisodes: PodcastEpisodeRow[] = db.prepare(
       `SELECT * FROM podcast_episodes`
-    ).all();
+    ).all() as PodcastEpisodeRow[];
 
     migrateCategories(db, podcastSeries, options.dryRun);
     migrateEpisodes(db, podcastEpisodes, options.defaultUserId, options.dryRun);

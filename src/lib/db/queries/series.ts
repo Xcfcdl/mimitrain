@@ -2,6 +2,7 @@ import { eq, sum, count, isNotNull, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { audioMaterials, categories, userSeriesPreferences } from '@/db/schema';
 import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from '@/types/series';
+import { PaginationParams, PaginatedResponse, calculateOffsetPagination } from '@/lib/utils/pagination';
 
 type SeriesRow = {
   id: string;
@@ -31,9 +32,10 @@ function isMissingColumn(error: unknown, columnName: string) {
 
 interface GetSeriesListOptions {
   forceBasicMode?: boolean;
+  pagination?: PaginationParams;
 }
 
-export async function getSeriesList(userId: string, options?: GetSeriesListOptions): Promise<SeriesSummary[]> {
+export async function getSeriesList(userId: string, options?: GetSeriesListOptions): Promise<SeriesSummary[] | PaginatedResponse<SeriesSummary>> {
   const db = getDb();
 
   let preference: { seriesId: string } | undefined;
@@ -74,7 +76,8 @@ export async function getSeriesList(userId: string, options?: GetSeriesListOptio
     }
   }
 
-  const seriesRows: SeriesRow[] = await db
+  // 构建基础查询
+  let baseQuery = db
     .select({
       id: categories.id,
       title: categories.name,
@@ -82,21 +85,63 @@ export async function getSeriesList(userId: string, options?: GetSeriesListOptio
       createdAt: categories.createdAt,
     })
     .from(categories)
-    .where(eq(categories.type, 'podcast'))
-    .orderBy(sql`${categories.createdAt} DESC`);
+    .where(eq(categories.type, 'podcast'));
 
-  return seriesRows.map((row) => {
-    const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
+  // 添加分页逻辑
+  if (options?.pagination) {
+    const { page = 1, limit = 20 } = options.pagination;
+    const offset = (page - 1) * limit;
+
+    // 获取总数
+    const [countResult] = await db
+      .select({ count: count() })
+      .from(categories)
+      .where(eq(categories.type, 'podcast'));
+
+    const totalItems = Number(countResult.count);
+
+    // 应用分页
+    const seriesRows: SeriesRow[] = await baseQuery
+      .orderBy(sql`${categories.createdAt} DESC`)
+      .limit(limit)
+      .offset(offset);
+
+    const seriesData = seriesRows.map((row) => {
+      const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
+      return {
+        id: row.id,
+        title: row.title ?? '未命名系列',
+        description: row.description ?? null,
+        createdAt: row.createdAt ?? null,
+        totalMaterials: metrics.totalMaterials,
+        totalDurationSeconds: metrics.totalDurationSeconds,
+        isCurrent: preference?.seriesId === row.id,
+      } satisfies SeriesSummary;
+    });
+
+    // 返回分页响应
     return {
-      id: row.id,
-      title: row.title ?? '未命名系列',
-      description: row.description ?? null,
-      createdAt: row.createdAt ?? null,
-      totalMaterials: metrics.totalMaterials,
-      totalDurationSeconds: metrics.totalDurationSeconds,
-      isCurrent: preference?.seriesId === row.id,
-    } satisfies SeriesSummary;
-  });
+      data: seriesData,
+      pagination: calculateOffsetPagination(page, limit, totalItems),
+    };
+  } else {
+    // 兼容旧版本，返回数组
+    const seriesRows: SeriesRow[] = await baseQuery
+      .orderBy(sql`${categories.createdAt} DESC`);
+
+    return seriesRows.map((row) => {
+      const metrics = statsMap.get(row.id) ?? { totalMaterials: 0, totalDurationSeconds: 0 };
+      return {
+        id: row.id,
+        title: row.title ?? '未命名系列',
+        description: row.description ?? null,
+        createdAt: row.createdAt ?? null,
+        totalMaterials: metrics.totalMaterials,
+        totalDurationSeconds: metrics.totalDurationSeconds,
+        isCurrent: preference?.seriesId === row.id,
+      } satisfies SeriesSummary;
+    });
+  }
 }
 
 export async function getSeriesById(userId: string, seriesId: string): Promise<SeriesDetail | null> {
@@ -151,11 +196,15 @@ export async function getSeriesById(userId: string, seriesId: string): Promise<S
   } satisfies SeriesDetail;
 }
 
-export async function getSeriesMaterials(seriesId: string): Promise<SeriesMaterialSummary[]> {
+export async function getSeriesMaterials(
+  seriesId: string,
+  options?: { pagination?: PaginationParams }
+): Promise<SeriesMaterialSummary[] | PaginatedResponse<SeriesMaterialSummary>> {
   const db = getDb();
 
   try {
-    const rows: SeriesMaterialRow[] = await db
+    // 构建基础查询
+    let baseQuery = db
       .select({
         id: audioMaterials.id,
         title: audioMaterials.title,
@@ -167,19 +216,59 @@ export async function getSeriesMaterials(seriesId: string): Promise<SeriesMateri
         updatedAt: audioMaterials.updatedAt,
       })
       .from(audioMaterials)
-      .where(eq(audioMaterials.categoryId, seriesId))
-      .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
+      .where(eq(audioMaterials.categoryId, seriesId));
 
-    return rows.map((row) => ({
-      id: row.id,
-      title: row.title ?? '未命名材料',
-      description: row.description ?? null,
-      durationSeconds: row.durationSeconds ?? null,
-      episodeNumber: row.episodeNumber ?? null,
-      hasTranscript: Boolean(row.subtitleR2Key),
-      difficulty: row.difficulty ?? null,
-      updatedAt: row.updatedAt ?? null,
-    } satisfies SeriesMaterialSummary));
+    // 添加分页逻辑
+    if (options?.pagination) {
+      const { page = 1, limit = 20 } = options.pagination;
+      const offset = (page - 1) * limit;
+
+      // 获取总数
+      const [countResult] = await db
+        .select({ count: count() })
+        .from(audioMaterials)
+        .where(eq(audioMaterials.categoryId, seriesId));
+
+      const totalItems = Number(countResult.count);
+
+      // 应用分页
+      const rows: SeriesMaterialRow[] = await baseQuery
+        .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt)
+        .limit(limit)
+        .offset(offset);
+
+      const materialsData = rows.map((row) => ({
+        id: row.id,
+        title: row.title ?? '未命名材料',
+        description: row.description ?? null,
+        durationSeconds: row.durationSeconds ?? null,
+        episodeNumber: row.episodeNumber ?? null,
+        hasTranscript: Boolean(row.subtitleR2Key),
+        difficulty: row.difficulty ?? null,
+        updatedAt: row.updatedAt ?? null,
+      } satisfies SeriesMaterialSummary));
+
+      // 返回分页响应
+      return {
+        data: materialsData,
+        pagination: calculateOffsetPagination(page, limit, totalItems),
+      };
+    } else {
+      // 兼容旧版本，返回数组
+      const rows: SeriesMaterialRow[] = await baseQuery
+        .orderBy(sql`CASE WHEN ${audioMaterials.episodeNumber} IS NULL THEN 1 ELSE 0 END`, audioMaterials.episodeNumber, audioMaterials.createdAt);
+
+      return rows.map((row) => ({
+        id: row.id,
+        title: row.title ?? '未命名材料',
+        description: row.description ?? null,
+        durationSeconds: row.durationSeconds ?? null,
+        episodeNumber: row.episodeNumber ?? null,
+        hasTranscript: Boolean(row.subtitleR2Key),
+        difficulty: row.difficulty ?? null,
+        updatedAt: row.updatedAt ?? null,
+      } satisfies SeriesMaterialSummary));
+    }
   } catch (error) {
     if (!isMissingColumn(error, 'episode_number')) {
       throw error;

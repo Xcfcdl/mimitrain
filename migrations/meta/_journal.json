@@ -69,14 +69,35 @@
       "idx": 9,
       "version": "6",
       "when": 1758608479420,
-      "tag": "0009_nifty_betty_brant",
+      "tag": "0009_optimize_training_schema",
       "breakpoints": true
     },
     {
       "idx": 10,
       "version": "6",
       "when": 1769300000000,
+      "tag": "0010_remove_podcast_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1769300001000,
+      "tag": "0011_fix_series_id_foreign_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1769300002000,
       "tag": "0012_add_user_series_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1769300003000,
+      "tag": "0013_add_performance_indexes",
       "breakpoints": true
     }
   ]

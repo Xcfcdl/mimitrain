@@ -184,7 +184,7 @@ async function uploadMultipart(audio?: FileInfo, subtitle?: FileInfo): Promise<{
     const text = await resp.text();
     throw new Error(`Upload failed ${resp.status}: ${text}`);
   }
-  const json = await resp.json();
+  const json = await resp.json() as any;
   return {
     audioR2Key: json?.audioR2Key,
     subtitleR2Key: json?.subtitleR2Key,

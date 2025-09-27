@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getRequestUserId } from '@/lib/api/user';
-import { getSeriesById, getUserCurrentSeries, setUserCurrentSeries } from '@/lib/db/queries/series';
+import { getSeriesById, getUserCurrentSeries, setUserCurrentSeries } from '@/lib/db/queries/materials';
 import type { SeriesDetail } from '@/types/series';
 
 const setCurrentSeriesSchema = z.object({

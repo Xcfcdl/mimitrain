@@ -33,6 +33,9 @@ npm run db:migrate       # Apply migrations to D1 database
 npm run db:studio        # Open Drizzle Studio (database GUI)
 npm run db:push          # Push schema changes directly
 
+# Development Database Setup
+npx tsx scripts/setup-dev-db-simple.ts  # Reset and setup local development database
+
 # Batch Operations
 npm run batch-upload     # Run podcast batch upload script
 ```
@@ -47,11 +50,17 @@ src/
 │   ├── (auth)/            # Authentication pages (login, register)
 │   ├── admin/             # Admin dashboard and management
 │   ├── dashboard/         # User dashboard
-│   ├── api/               # API routes (Next.js + Cloudflare Workers)
+│   ├── api/               # API routes (simplified unified architecture)
+│   │   ├── upload/        # Unified file upload endpoints
+│   │   ├── series/        # Series management APIs
+│   │   ├── materials/     # Material management APIs
+│   │   └── auth/          # Authentication APIs
 │   └── globals.css        # Global styles with CSS variables
 ├── components/            # Reusable UI components
 ├── db/                    # Database schema and migrations
 ├── lib/                   # Utilities and configurations
+│   ├── db/queries/        # Unified data management layer
+│   └── api/               # API utilities and middleware
 └── index.ts               # Cloudflare Workers entry point
 ```
 
@@ -106,13 +115,24 @@ The `audio_materials` table serves as the central repository for all audio conte
 
 ### API Architecture
 
-The application runs on Cloudflare Workers using Hono framework:
+The application uses a **simplified unified architecture** with direct Next.js API routes:
 
-- **Authentication**: JWT-based with middleware validation
-- **Route Structure**: RESTful APIs under `/api/`
+- **Authentication**: JWT-based with middleware validation via `getRequestUserId()`
+- **Route Structure**: RESTful APIs under `/api/` with simplified patterns
 - **Data Validation**: Zod schemas for all inputs
-- **Database**: Drizzle ORM with D1 SQLite
+- **Database**: Direct Drizzle ORM access (no proxy pattern overhead)
 - **File Storage**: R2 bucket integration for audio/subtitle files
+
+#### Key API Endpoints
+
+- `POST /api/upload` - Single file upload with validation
+- `POST /api/upload/batch` - Batch file upload with metadata
+- `GET /api/series` - List series with pagination
+- `GET /api/series/[id]` - Get series details
+- `GET /api/series/[id]/materials` - Get materials in a series
+- `GET /api/materials/[id]` - Get material details
+- `GET /api/materials/[id]/transcript` - Get material transcript
+- `GET /api/materials/[id]/progress` - Get user progress for material
 
 ### Frontend Components
 
@@ -126,59 +146,146 @@ Key component categories:
 
 ### Database Operations
 
-Always use Drizzle ORM with prepared statements. Here are common patterns for the unified material system:
+Use the **unified data management layer** in `src/lib/db/queries/materials.ts` for all database operations:
 
 ```typescript
-// Query all materials for a user
-const userMaterials = await db.select()
-  .from(audioMaterials)
-  .where(eq(audioMaterials.userId, userId));
+// Import unified query functions
+import {
+  getMaterialsByUser,
+  getSeriesList,
+  getSeriesById,
+  getSeriesMaterials,
+  createMaterial,
+  updateMaterial,
+  deleteMaterial,
+} from '@/lib/db/queries/materials';
 
-// Query podcast episodes in a series
-const seriesEpisodes = await db.select()
-  .from(audioMaterials)
-  .where(and(
-    eq(audioMaterials.seriesId, seriesId),
-    isNotNull(audioMaterials.episodeNumber)
-  ))
-  .orderBy(audioMaterials.episodeNumber);
+// Get materials for a user with pagination
+const materials = await getMaterialsByUser(userId, {
+  pagination: { page: 1, limit: 20 },
+  search: 'japanese',
+  difficulty: 'intermediate'
+});
 
-// Query materials by category (e.g., JLPT N3)
-const jlptMaterials = await db.select()
-  .from(audioMaterials)
-  .innerJoin(categories, eq(audioMaterials.categoryId, categories.id))
-  .where(eq(categories.name, 'JLPT N3'));
+// Get series list with pagination
+const series = await getSeriesList(userId, {
+  pagination: { page: 1, limit: 10 }
+});
 
-// Create a new podcast episode
-await db.insert(audioMaterials).values({
-  id: nanoid(),
-  userId: userId,
-  categoryId: generalPodcastCategoryId,  // General podcast category
-  seriesId: specificSeriesCategoryId,    // Specific series category
-  episodeNumber: 15,
+// Get series details
+const seriesDetails = await getSeriesById(userId, seriesId);
+
+// Get materials in a series
+const seriesMaterials = await getSeriesMaterials(seriesId, {
+  pagination: { page: 1, limit: 50 }
+});
+
+// Create a new material
+const newMaterial = await createMaterial(userId, {
   title: 'Episode 15: Advanced Grammar',
-  r2ObjectKey: 'podcasts/series-123/episode-15.mp3',
-  subtitleR2Key: 'podcasts/series-123/episode-15.json',
+  description: 'Advanced Japanese grammar lesson',
+  categoryId: generalPodcastCategoryId,
+  seriesId: specificSeriesCategoryId,
+  episodeNumber: 15,
   difficulty: 'intermediate',
-  status: 'ready'
+  r2ObjectKey: 'audio/episode-15.mp3',
+  subtitleR2Key: 'audio/episode-15.json',
 });
 ```
 
+The unified layer handles:
+- Database abstraction (D1 for production, SQLite for development)
+- Pagination and search
+- Error handling and fallbacks
+- Consistent response formats
+- Series and material relationships
+
 ### API Route Structure
 
-All API routes follow this pattern:
+All API routes follow this simplified pattern:
+- Direct database access via unified data management layer
+- Authentication via `getRequestUserId()` helper
 - Input validation with Zod schemas
-- Authentication/authorization checks
-- Business logic execution
-- Consistent error handling
+- Consistent error handling with proper HTTP status codes
+
+#### Example API Route Pattern
+
+```typescript
+import { NextRequest, NextResponse } from 'next/server';
+import { getRequestUserId } from '@/lib/api/user';
+import { getSeriesList } from '@/lib/db/queries/materials';
+import { extractPaginationParams } from '@/lib/utils/pagination';
+
+export async function GET(request: NextRequest) {
+  try {
+    // Authentication
+    const userId = getRequestUserId(request);
+    if (!userId) {
+      return NextResponse.json({ error: '未授权访问' }, { status: 401 });
+    }
+
+    const pagination = extractPaginationParams(request);
+    const result = await getSeriesList(userId, { pagination });
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error('Error in series API:', error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+```
 
 ### File Upload Processing
 
-The application supports batch file uploads with:
-- Audio file validation (MP3, WAV, etc.)
-- Subtitle file parsing (SRT, VTT)
-- R2 storage integration
-- Metadata extraction and database insertion
+The application provides **unified upload endpoints** with comprehensive validation:
+
+#### Single File Upload
+
+```typescript
+// POST /api/upload
+const formData = new FormData();
+formData.append('file', audioFile);
+formData.append('fileType', 'audio');
+formData.append('categoryId', categoryId);
+formData.append('title', 'My Audio Lesson');
+formData.append('difficulty', 'intermediate');
+
+const response = await fetch('/api/upload', {
+  method: 'POST',
+  body: formData,
+});
+```
+
+#### Batch File Upload
+
+```typescript
+// POST /api/upload/batch
+const formData = new FormData();
+files.forEach(file => formData.append('files', file));
+
+const metadata = {
+  files: [
+    { title: 'Lesson 1', difficulty: 'beginner' },
+    { title: 'Lesson 2', difficulty: 'intermediate' }
+  ],
+  defaultCategory: categoryId,
+  createSeries: { name: 'My Course', description: 'Course description' }
+};
+
+formData.append('metadata', JSON.stringify(metadata));
+
+const response = await fetch('/api/upload/batch', {
+  method: 'POST',
+  body: formData,
+});
+```
+
+#### Upload Features
+- **File Validation**: Audio (MP3, WAV, OGG, M4A) and subtitle (JSON, SRT, VTT) support
+- **Size Limits**: 100MB per file, 50 files per batch
+- **R2 Storage**: Automatic cloud storage integration
+- **Database Integration**: Automatic material and series creation
+- **Progress Tracking**: File upload status monitoring
+- **Error Handling**: Detailed error messages for failed uploads
 
 ### Authentication Flow
 
@@ -211,9 +318,16 @@ bucket_name = "mimi-train-storage"
 
 1. Install dependencies: `npm install`
 2. Configure `wrangler.toml` with your D1 database ID and R2 bucket
-3. Set up environment variables
-4. Run database migrations: `npm run db:migrate`
-5. Start development: `npm run dev`
+3. Set up environment variables in `.env.development`:
+   ```env
+   NODE_ENV=development
+   DEV_DB_PATH=./dev.sqlite
+   NEXT_PUBLIC_WORKER_URL=http://localhost:53090
+   ```
+4. Setup local development database: `npx tsx scripts/setup-dev-db-simple.ts`
+5. Start development servers:
+   - Terminal 1: `npm run dev` (Next.js on port 3001)
+   - Terminal 2: `npm run wrangler:dev` (Cloudflare Workers on port 53090)
 
 ## Testing and Quality Assurance
 
@@ -224,15 +338,25 @@ bucket_name = "mimi-train-storage"
 
 ## Important Notes
 
+### Architecture Improvements (2024)
+
+- **Simplified Unified Architecture**: Removed complex proxy patterns for direct database access
+- **Unified Data Management**: Single source of truth in `src/lib/db/queries/materials.ts`
+- **Consistent Field Naming**: Fixed database schema to use camelCase consistently (`r2ObjectKey`, `subtitleR2Key`)
+- **Enhanced Upload System**: New unified upload endpoints with validation and batch support
+- **Improved Error Handling**: Standardized error responses across all APIs
+
+### Legacy System Notes
+
 - **Unified Material System**: All audio content (podcasts, JLPT materials, movies, vlogs) is stored in the `audio_materials` table
 - **Migration History**: The codebase migrated from separate `podcast_series`/`podcast_episodes` tables to the unified system (migrations 0009-0011)
 - **Podcast Organization**:
   - Series information stored as categories with `type='podcast'`
   - Episodes linked via `seriesId` field pointing to series category
   - Maintains episode ordering with `episodeNumber` field
-- **R2 Storage Structure**: Audio files organized by content type (`podcasts/`, `jlpt/`, etc.)
+- **R2 Storage Structure**: Audio files organized by content type (`audio/`, `subtitle/`, etc.)
 - **Cloudflare Integration**: Heavy reliance on Cloudflare ecosystem (Workers, D1, R2)
-- **File Processing**: Batch upload scripts in `/scripts/` directory for content management
+- **File Processing**: Batch upload endpoints in `/api/upload/` for content management
 - **Admin Features**: Comprehensive admin panel for user and content management
 - **Mobile Responsive**: UI built with Tailwind CSS for responsive design
 

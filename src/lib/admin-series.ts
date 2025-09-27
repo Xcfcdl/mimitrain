@@ -1,4 +1,4 @@
-import { and, count, eq, sql, sum } from 'drizzle-orm';
+import { and, eq, sql, count, sum } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { audioMaterials, categories } from '@/db/schema';
 import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from '@/types/series';

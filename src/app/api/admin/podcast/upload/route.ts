@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 期望 Worker 返回 JSON：{ audioR2Key, subtitleR2Key }
-    const json = await resp.json();
+    const json = await resp.json() as Record<string, any>;
 
     // 成功上传后触发页面缓存失效，默认刷新 /series；也可通过环境变量配置多个路径（逗号分隔）
     const pathsToRevalidate = (process.env.NEXT_PUBLIC_REVALIDATE_PATHS || process.env.REVALIDATE_PATHS || '/series')

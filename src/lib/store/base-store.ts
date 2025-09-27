@@ -42,8 +42,19 @@ export interface ApiOperationOptions {
  */
 export async function handleApiResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    const message = await response.text().catch(() => response.statusText);
-    throw new Error(message || `HTTP ${response.status}`);
+    let errorMessage = '';
+    try {
+      const text = await response.text();
+      try {
+        const errorData = JSON.parse(text);
+        errorMessage = errorData.error?.message || errorData.message || text;
+      } catch {
+        errorMessage = text;
+      }
+    } catch {
+      errorMessage = response.statusText;
+    }
+    throw new Error(errorMessage || `HTTP ${response.status}`);
   }
 
   const data = await response.json();
@@ -51,9 +62,10 @@ export async function handleApiResponse<T>(response: Response): Promise<T> {
   // 处理新的标准化响应格式
   if (data && typeof data === 'object' && 'success' in data) {
     if (data.success) {
-      return data.data;
+      return (data as any).data;
     } else {
-      throw new Error(data.error?.message || '请求失败');
+      const errorData = (data as any).error || {};
+      throw new Error(errorData.message || (data as any).message || '请求失败');
     }
   }
 
@@ -172,12 +184,12 @@ export function createPersistentStore<T extends Record<string, any>>(
         version: options?.version || 1,
         storage: typeof window !== 'undefined'
           ? {
-              getItem: (name) => {
+              getItem: (name: string) => {
                 const item = localStorage.getItem(name);
                 return item ? JSON.parse(item) : null;
               },
-              setItem: (name, value) => localStorage.setItem(name, JSON.stringify(value)),
-              removeItem: (name) => localStorage.removeItem(name),
+              setItem: (name: string, value) => localStorage.setItem(name, JSON.stringify(value)),
+              removeItem: (name: string) => localStorage.removeItem(name),
             }
           : undefined,
       }
@@ -238,15 +250,15 @@ export class SimpleCache<T = any> {
     return item.data;
   }
 
+  has(key: string): boolean {
+    return this.get(key) !== null;
+  }
+
   delete(key: string): void {
     this.cache.delete(key);
   }
 
   clear(): void {
     this.cache.clear();
-  }
-
-  has(key: string): boolean {
-    return this.get(key) !== null;
   }
 }

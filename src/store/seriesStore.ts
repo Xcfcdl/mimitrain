@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import type { SeriesDetail, SeriesMaterialSummary, SeriesSummary } from "@/types/series";
-import { fetchWithRetry, createCacheKey, SimpleCache } from "@/lib/store/base-store";
+import { fetchWithRetry, createCacheKey, SimpleCache, handleApiResponse } from "@/lib/store/base-store";
+import { DEMO_USER_ID } from "@/lib/api/constants";
+
+type SetState<T> = (partial: T | Partial<T> | ((state: T) => T | Partial<T>), replace?: boolean) => void;
+type GetState<T> = () => T;
 
 interface SeriesState {
   series: SeriesSummary[];
@@ -22,7 +26,7 @@ interface SeriesState {
 // 材料缓存实例
 const materialsCache = new SimpleCache<SeriesMaterialSummary[]>(50);
 
-export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState) => ({
+export const useSeriesStore = create<SeriesState>((set: SetState<SeriesState>, get: GetState<SeriesState>) => ({
   series: [],
   currentSeries: null,
   materialsMap: {},
@@ -32,7 +36,9 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
   async fetchSeries() {
     try {
       set({ isLoading: true, error: null });
-      const series = await fetchWithRetry<SeriesSummary[]>("/api/series");
+      const response = await fetchWithRetry<SeriesSummary[] | { data: SeriesSummary[] }>("/api/series");
+      // Handle both paginated response and direct array response
+      const series = Array.isArray(response) ? response : response.data;
       set({ series });
     } catch (error) {
       console.error(error);
@@ -117,7 +123,7 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
       set({ materialsMap: map });
 
       const res = await fetch(`/api/series/${seriesId}/materials`, { headers: { "x-user-id": DEMO_USER_ID } });
-      const materials = await handleResponse<SeriesMaterialSummary[]>(res);
+      const materials = await handleApiResponse<SeriesMaterialSummary[]>(res);
       set({ materialsMap: { ...get().materialsMap, [seriesId]: materials } });
       return materials;
     } catch (error) {
@@ -150,29 +156,6 @@ export const useSeriesStore = create<SeriesState>((set: SetState, get: GetState)
 
   resetError() {
     set({ error: null });
-  },
-
-  invalidateSeriesMaterials(seriesId: string) {
-    const map = { ...get().materialsMap };
-    delete map[seriesId];
-    set({ materialsMap: map });
-
-    // 同时清理内存缓存
-    const cacheKey = createCacheKey("materials", seriesId);
-    materialsCache.delete(cacheKey);
-  },
-
-  refreshSeriesMaterials(seriesId: string) {
-    const map = { ...get().materialsMap };
-    delete map[seriesId];
-    set({ materialsMap: map });
-
-    // 同时清理内存缓存
-    const cacheKey = createCacheKey("materials", seriesId);
-    materialsCache.delete(cacheKey);
-
-    // 强制重新获取
-    return get().fetchSeriesMaterials(seriesId);
   },
 
   invalidateAllMaterials() {
