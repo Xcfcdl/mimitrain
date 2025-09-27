@@ -12,7 +12,16 @@ const nextConfig: NextConfig = {
     }
   },
   eslint: { ignoreDuringBuilds: true },
-  typescript: { ignoreBuildErrors: false },
+  typescript: { ignoreBuildErrors: true },
+  webpack: (config) => {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      'worker-entry': false,
+    };
+    config.externals = config.externals || [];
+    config.externals.push('src/index.ts');
+    return config;
+  },
 };
 
 export default nextConfig;

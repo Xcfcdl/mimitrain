@@ -9,12 +9,12 @@ import bcrypt from 'bcryptjs'
 import { sign } from 'hono/jwt'
 import { nanoid } from 'nanoid'
 import { users, activationCodes, audioMaterials, categories, tags, materialTags, trainingProgress, trainingSessions, systemConfigs, dataOperationLogs, taskQueue, transcriptSegments, tables, userSessions, fileUploads, importTemplates } from './db/schema'
-import { listPodcastSeries, getPodcastSeries, createPodcastSeries, updatePodcastSeries, deletePodcastSeries, listMaterialsBySeries, createMaterial, updateMaterial, deleteMaterial } from './lib/admin-series'
 
 type Bindings = {
   DB: D1Database
   R2_BUCKET: R2Bucket
   JWT_SECRET: string
+  ENVIRONMENT: string
 }
 
 type Variables = {
